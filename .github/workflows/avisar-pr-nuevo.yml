@@ -1,0 +1,17 @@
+name: Avisar PR nuevo al coordinador
+on:
+  pull_request:
+    types: [opened, ready_for_review]
+permissions:
+  pull-requests: write
+  issues: write
+jobs:
+  avisar:
+    if: github.event.pull_request.number != 3
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api repos/${{ github.repository }}/issues/3/comments \
+            -f body="Pull request nuevo para revisar: #${{ github.event.pull_request.number }} (${{ github.event.pull_request.head.ref }})"
