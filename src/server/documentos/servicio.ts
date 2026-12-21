@@ -47,6 +47,36 @@ function exigirGestionFondo(
   return actor;
 }
 
+function exigirSubidaOReemplazoDocumento(
+  usuario: UsuarioAcceso | null | undefined,
+  fondoId: string,
+  visibleParaInversionistas: boolean,
+): UsuarioAcceso {
+  const actor = exigirUsuario(usuario);
+  if (actor.rol === "ADMIN" || actor.rol === "BACKOFFICE") {
+    if (!puede(actor, "fondo:administrar", fondoId)) {
+      throw new ErrorPermisoDocumento(
+        "No tienes permiso para administrar documentos de este fondo.",
+      );
+    }
+    return actor;
+  }
+
+  if (actor.rol === "INVERSIONES") {
+    if (!puede(actor, "fondo:evaluar", fondoId)) {
+      throw new ErrorPermisoDocumento("No tienes permiso para subir documentos en este fondo.");
+    }
+    if (visibleParaInversionistas) {
+      throw new ErrorPermisoDocumento(
+        "El equipo de inversiones solo puede subir o reemplazar documentos internos.",
+      );
+    }
+    return actor;
+  }
+
+  throw new ErrorPermisoDocumento("No tienes permiso para gestionar documentos de este fondo.");
+}
+
 function obtenerFondosBackofficePermitidos(usuario: UsuarioAcceso): string[] | undefined {
   if (usuario.rol === "ADMIN") {
     return undefined;
@@ -103,7 +133,12 @@ export function crearServicioDocumentos(deps: DependenciasDocumentos) {
       usuario: UsuarioAcceso | null | undefined,
       input: EntradaSubirDocumento,
     ): Promise<DocumentoPublicoDTO> {
-      const actor = exigirGestionFondo(usuario, input.fondoId);
+      const visibleParaInversionistas = Boolean(input.visibleParaInversionistas);
+      const actor = exigirSubidaOReemplazoDocumento(
+        usuario,
+        input.fondoId,
+        visibleParaInversionistas,
+      );
 
       if (!esTipoDocumento(input.tipo)) {
         throw new ErrorValidacionDocumento("El tipo de documento seleccionado no es válido.");
@@ -132,7 +167,6 @@ export function crearServicioDocumentos(deps: DependenciasDocumentos) {
 
       const hashSha256 = calcularSha256(archivo.buffer);
       const ruta = construirClaveAlmacenamiento(input.fondoId, codigoDocumento, archivo.extension);
-      const visibleParaInversionistas = Boolean(input.visibleParaInversionistas);
 
       await almacenamiento.guardar(ruta, archivo.buffer, archivo.mimeType);
 
@@ -186,12 +220,16 @@ export function crearServicioDocumentos(deps: DependenciasDocumentos) {
         throw new ErrorDocumentoNoEncontrado();
       }
 
-      const actor = exigirGestionFondo(usuario, actual.fondoId);
-      const nombre = input.nombre ? validarNombreDocumento(input.nombre) : actual.nombre;
       const visibleParaInversionistas =
         input.visibleParaInversionistas !== undefined
           ? Boolean(input.visibleParaInversionistas)
           : actual.visibleParaInversionistas;
+      const actor = exigirSubidaOReemplazoDocumento(
+        usuario,
+        actual.fondoId,
+        actual.visibleParaInversionistas || visibleParaInversionistas,
+      );
+      const nombre = input.nombre ? validarNombreDocumento(input.nombre) : actual.nombre;
 
       const archivo = validarArchivoDocumento({
         nombreArchivo: input.nombreArchivo,
@@ -301,6 +339,8 @@ export function crearServicioDocumentos(deps: DependenciasDocumentos) {
       if (actor.rol === "ADMIN") {
         autorizado = puede(actor, "fondo:ver", doc.fondoId);
       } else if (actor.rol === "BACKOFFICE") {
+        autorizado = puede(actor, "fondo:ver", doc.fondoId);
+      } else if (actor.rol === "INVERSIONES" || actor.rol === "COMITE") {
         autorizado = puede(actor, "fondo:ver", doc.fondoId);
       } else if (actor.rol === "INVERSIONISTA") {
         if (doc.visibleParaInversionistas) {

@@ -521,13 +521,10 @@ describe("documentos por fondo, almacenamiento local y registro de auditoría", 
       }),
     ).rejects.toThrow(ErrorPermisoDocumento);
 
-    // Roles INVERSIONES y COMITE no pueden gestionar ni descargar vía este flujo
-    for (const rolSinAcceso of [INVERSIONES, COMITE, ADMIN_SIN_2FA]) {
-      await expect(servicio.descargarDocumento(rolSinAcceso, docVisibleF1V2.id)).rejects.toThrow(
-        ErrorPermisoDocumento,
-      );
+    // ADMIN sin 2FA no puede descargar ni subir; COMITE no puede subir
+    for (const rolSinSubida of [COMITE, ADMIN_SIN_2FA]) {
       await expect(
-        servicio.subirDocumento(rolSinAcceso, {
+        servicio.subirDocumento(rolSinSubida, {
           fondoId: "fondo-1",
           tipo: "OTRO",
           nombre: "No permitido",
@@ -537,6 +534,9 @@ describe("documentos por fondo, almacenamiento local y registro de auditoría", 
         }),
       ).rejects.toThrow(ErrorPermisoDocumento);
     }
+    await expect(servicio.descargarDocumento(ADMIN_SIN_2FA, docVisibleF1V2.id)).rejects.toThrow(
+      ErrorPermisoDocumento,
+    );
 
     // Cambiar visibilidad emite evento de auditoría
     const ocultado = await servicio.cambiarVisibilidadDocumento(
@@ -548,6 +548,132 @@ describe("documentos por fondo, almacenamiento local y registro de auditoría", 
     expect(estado.auditoria.some((a) => a.action === "DOCUMENTO_VISIBILIDAD_ACTUALIZADA")).toBe(
       true,
     );
+  });
+
+  it("permite a INVERSIONES subir/reemplazar solo internos en fondos asignados y a INVERSIONES/COMITE descargar con auditoría", async () => {
+    const pdfV1 = Buffer.from("Documento interno v1", "utf8");
+    const pdfV2 = Buffer.from("Documento interno v2", "utf8");
+
+    const docVisibleF1 = await servicio.subirDocumento(ADMIN, {
+      fondoId: "fondo-1",
+      tipo: "REGLAMENTO",
+      nombre: "Reglamento visible F1",
+      nombreArchivo: "reglamento-f1.pdf",
+      mimeType: "application/pdf",
+      contenido: pdfV1,
+      visibleParaInversionistas: true,
+    });
+
+    const docOcultoF2 = await servicio.subirDocumento(ADMIN, {
+      fondoId: "fondo-2",
+      tipo: "OTRO",
+      nombre: "Interno F2",
+      nombreArchivo: "interno-f2.pdf",
+      mimeType: "application/pdf",
+      contenido: pdfV1,
+      visibleParaInversionistas: false,
+    });
+
+    // INVERSIONES puede subir un documento interno en fondo asignado
+    const internoF1 = await servicio.subirDocumento(INVERSIONES, {
+      fondoId: "fondo-1",
+      tipo: "REPORTE",
+      nombre: "Evaluación interna F1",
+      nombreArchivo: "eval-f1.pdf",
+      mimeType: "application/pdf",
+      contenido: pdfV1,
+      visibleParaInversionistas: false,
+    });
+    expect(internoF1.visibleParaInversionistas).toBe(false);
+
+    // INVERSIONES puede reemplazar un documento interno manteniéndolo interno
+    const internoF1V2 = await servicio.reemplazarDocumento(INVERSIONES, internoF1.id, {
+      nombreArchivo: "eval-f1-v2.pdf",
+      mimeType: "application/pdf",
+      contenido: pdfV2,
+      visibleParaInversionistas: false,
+    });
+    expect(internoF1V2.version).toBe(2);
+    expect(internoF1V2.visibleParaInversionistas).toBe(false);
+
+    // INVERSIONES NO puede subir con visibleParaInversionistas: true
+    await expect(
+      servicio.subirDocumento(INVERSIONES, {
+        fondoId: "fondo-1",
+        tipo: "OTRO",
+        nombre: "Intento visible",
+        nombreArchivo: "x.pdf",
+        mimeType: "application/pdf",
+        contenido: pdfV1,
+        visibleParaInversionistas: true,
+      }),
+    ).rejects.toThrow(ErrorPermisoDocumento);
+
+    // INVERSIONES NO puede subir en fondo no asignado
+    await expect(
+      servicio.subirDocumento(INVERSIONES, {
+        fondoId: "fondo-2",
+        tipo: "OTRO",
+        nombre: "Intento fondo ajeno",
+        nombreArchivo: "x.pdf",
+        mimeType: "application/pdf",
+        contenido: pdfV1,
+        visibleParaInversionistas: false,
+      }),
+    ).rejects.toThrow(ErrorPermisoDocumento);
+
+    // INVERSIONES NO puede reemplazar un documento ya publicado para inversionistas
+    await expect(
+      servicio.reemplazarDocumento(INVERSIONES, docVisibleF1.id, {
+        nombreArchivo: "tamper.pdf",
+        mimeType: "application/pdf",
+        contenido: pdfV2,
+        visibleParaInversionistas: false,
+      }),
+    ).rejects.toThrow(ErrorPermisoDocumento);
+
+    // INVERSIONES NO puede volver visible un documento interno al reemplazarlo ni con cambiarVisibilidadDocumento
+    await expect(
+      servicio.reemplazarDocumento(INVERSIONES, internoF1V2.id, {
+        nombreArchivo: "eval-f1-v3.pdf",
+        mimeType: "application/pdf",
+        contenido: pdfV2,
+        visibleParaInversionistas: true,
+      }),
+    ).rejects.toThrow(ErrorPermisoDocumento);
+    await expect(
+      servicio.cambiarVisibilidadDocumento(INVERSIONES, internoF1V2.id, true),
+    ).rejects.toThrow(ErrorPermisoDocumento);
+
+    // INVERSIONES y COMITE descargan en fondo asignado (tanto interno como visible)
+    const descInv = await servicio.descargarDocumento(INVERSIONES, internoF1V2.id);
+    expect(descInv.bytes).toEqual(pdfV2);
+    const descCom = await servicio.descargarDocumento(COMITE, internoF1V2.id);
+    expect(descCom.bytes).toEqual(pdfV2);
+    const descComVis = await servicio.descargarDocumento(COMITE, docVisibleF1.id);
+    expect(descComVis.bytes).toEqual(pdfV1);
+
+    // INVERSIONES y COMITE NO descargan en fondo no asignado
+    await expect(servicio.descargarDocumento(INVERSIONES, docOcultoF2.id)).rejects.toThrow(
+      ErrorPermisoDocumento,
+    );
+    await expect(servicio.descargarDocumento(COMITE, docOcultoF2.id)).rejects.toThrow(
+      ErrorPermisoDocumento,
+    );
+
+    // Verificar eventos AuditLog completos
+    const accionesInv = estado.auditoria
+      .filter((a) => a.actorId === INVERSIONES.id)
+      .map((a) => a.action);
+    expect(accionesInv).toEqual([
+      "DOCUMENTO_SUBIDO",
+      "DOCUMENTO_REEMPLAZADO",
+      "DOCUMENTO_DESCARGADO",
+    ]);
+    const accionesCom = estado.auditoria
+      .filter((a) => a.actorId === COMITE.id)
+      .map((a) => a.action);
+    expect(accionesCom).toEqual(["DOCUMENTO_DESCARGADO", "DOCUMENTO_DESCARGADO"]);
   });
 
   it("restringe listarRegistrosAuditoria estrictamente a ADMIN y aplica filtros", async () => {

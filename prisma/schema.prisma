@@ -116,19 +116,40 @@ model CuentaBancariaFondo {
 }
 
 model Operacion {
-  id        String          @id @default(cuid())
-  fondoId   String          @map("fondo_id")
-  nombre    String
-  tipo      TipoOperacion
-  monto     Decimal         @db.Decimal(18, 2)
-  moneda    Moneda
-  estado    EstadoOperacion
-  createdAt DateTime        @default(now()) @map("created_at")
-  updatedAt DateTime        @updatedAt @map("updated_at")
+  id              String          @id @default(cuid())
+  fondoId         String?         @map("fondo_id")
+  nombre          String
+  tipo            TipoOperacion
+  monto           Decimal         @db.Decimal(18, 2)
+  moneda          Moneda
+  estado          EstadoOperacion
+  originadorId    String?         @map("originador_id")
+  etapa           EtapaOperacion  @default(PROSPECTO)
+  etapaDesde      DateTime        @default(now()) @map("etapa_desde")
+  responsableId   String?         @map("responsable_id")
+  proximaAccion   String?         @map("proxima_accion")
+  garantiaResumen String?         @map("garantia_resumen")
+  plazoMeses      Int?            @map("plazo_meses")
+  tasaAnual       Decimal?        @map("tasa_anual") @db.Decimal(5, 2)
+  tirProyecto     Decimal?        @map("tir_proyecto") @db.Decimal(6, 2)
+  vanProyecto     Decimal?        @map("van_proyecto") @db.Decimal(18, 2)
+  ltv             Decimal?        @db.Decimal(6, 2)
+  coberturaDeuda  Decimal?        @map("cobertura_deuda") @db.Decimal(6, 2)
+  preventaMinima  Decimal?        @map("preventa_minima") @db.Decimal(6, 2)
+  ratingInterno   String?         @map("rating_interno")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
 
-  fondo Fondo @relation(fields: [fondoId], references: [id], onDelete: Restrict)
+  fondo              Fondo?              @relation(fields: [fondoId], references: [id], onDelete: Restrict)
+  originador         Originador?         @relation(fields: [originadorId], references: [id], onDelete: SetNull)
+  responsable        User?               @relation("OperacionResponsable", fields: [responsableId], references: [id], onDelete: SetNull)
+  itemsSolicitud     ItemSolicitud[]
+  archivosEvaluacion ArchivoEvaluacion[]
 
   @@index([fondoId])
+  @@index([originadorId])
+  @@index([responsableId])
+  @@index([etapa])
   @@map("operaciones")
 }
 
@@ -260,10 +281,11 @@ model User {
   rol                 RolUsuario        @default(INVERSIONISTA)
   twoFactorEnabled    Boolean?          @default(false)
   requiereCambioClave Boolean           @default(false) @map("requiere_cambio_clave")
-  sessions            Session[]
-  accounts            Account[]
-  twoFactors          TwoFactor[]
-  asignaciones        AsignacionFondo[]
+  sessions             Session[]
+  accounts             Account[]
+  twoFactors           TwoFactor[]
+  asignaciones         AsignacionFondo[]
+  operacionesAsignadas Operacion[]       @relation("OperacionResponsable")
 
   @@map("user")
 }
@@ -394,7 +416,9 @@ model Documento {
   subidoPorCorreo           String        @map("subido_por_correo")
   createdAt                 DateTime      @default(now()) @map("created_at")
 
-  fondo Fondo @relation(fields: [fondoId], references: [id], onDelete: Restrict)
+  fondo              Fondo               @relation(fields: [fondoId], references: [id], onDelete: Restrict)
+  itemsSolicitud     ItemSolicitud[]
+  archivosEvaluacion ArchivoEvaluacion[]
 
   @@unique([fondoId, codigoDocumento, version])
   @@index([fondoId, esActual])
@@ -427,4 +451,81 @@ model ReporteMensual {
   @@unique([fondoId, mes])
   @@index([fondoId, estado])
   @@map("reportes_mensuales")
+}
+
+// === Originación ===
+
+enum EtapaOperacion {
+  PROSPECTO
+  INFORMACION
+  EVALUACION
+  COMITE
+  FORMALIZACION
+  DESEMBOLSADO
+}
+
+enum BloqueSolicitud {
+  EMPRESA
+  PLAFT
+  PROYECTO
+}
+
+enum EstadoItemSolicitud {
+  PENDIENTE
+  ENTREGADO
+  OBSERVADO
+  APROBADO
+}
+
+model Originador {
+  id               String   @id @default(cuid())
+  razonSocial      String   @map("razon_social")
+  ruc              String   @unique
+  contactoNombre   String   @map("contacto_nombre")
+  contactoCorreo   String   @map("contacto_correo")
+  contactoTelefono String?  @map("contacto_telefono")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  operaciones Operacion[]
+
+  @@map("originadores")
+}
+
+model ItemSolicitud {
+  id           String              @id @default(cuid())
+  operacionId  String              @map("operacion_id")
+  orden        Int                 @default(0)
+  bloque       BloqueSolicitud
+  item         String
+  solicitadoEn DateTime            @default(now()) @map("solicitado_en")
+  entregadoEn  DateTime?           @map("entregado_en")
+  revisor      String
+  estado       EstadoItemSolicitud @default(PENDIENTE)
+  observacion  String?
+  documentoId  String?             @map("documento_id")
+  createdAt    DateTime            @default(now()) @map("created_at")
+  updatedAt    DateTime            @updatedAt @map("updated_at")
+
+  operacion Operacion  @relation(fields: [operacionId], references: [id], onDelete: Cascade)
+  documento Documento? @relation(fields: [documentoId], references: [id], onDelete: SetNull)
+
+  @@index([operacionId, orden])
+  @@index([estado, entregadoEn])
+  @@map("items_solicitud")
+}
+
+model ArchivoEvaluacion {
+  id          String   @id @default(cuid())
+  operacionId String   @map("operacion_id")
+  categoria   String
+  documentoId String   @map("documento_id")
+  subidoPor   String   @map("subido_por")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  operacion Operacion @relation(fields: [operacionId], references: [id], onDelete: Cascade)
+  documento Documento @relation(fields: [documentoId], references: [id], onDelete: Restrict)
+
+  @@index([operacionId])
+  @@map("archivos_evaluacion")
 }

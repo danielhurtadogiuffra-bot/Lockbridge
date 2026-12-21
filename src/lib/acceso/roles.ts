@@ -27,7 +27,7 @@ export const ETIQUETA_ROL: Record<RolUsuario, string> = {
 
 const ROLES_POR_PORTAL: Record<PortalId, readonly RolUsuario[]> = {
   inversionista: ["INVERSIONISTA"],
-  equipo: ["INVERSIONES", "COMITE"],
+  equipo: ["INVERSIONES", "COMITE", "ADMIN"],
   backoffice: ["BACKOFFICE", "ADMIN"],
 };
 
