@@ -40,6 +40,7 @@ interface DefinicionUsuarioSeed {
   rol: RolUsuario;
   habilitar2fa: boolean;
   fondos: string[];
+  participeId?: string;
 }
 
 const USUARIOS_SEED: DefinicionUsuarioSeed[] = [
@@ -78,10 +79,11 @@ const USUARIOS_SEED: DefinicionUsuarioSeed[] = [
   {
     id: "seed-user-inversionista",
     email: "inversionista@ejemplo.pe",
-    name: "Ana Torres",
+    name: "Diego Morales Salas",
     rol: "INVERSIONISTA",
     habilitar2fa: false,
     fondos: ["fnd-and-01"],
+    participeId: "prt-01",
   },
 ];
 
@@ -229,6 +231,18 @@ async function main(): Promise<void> {
             rol: definicion.rol,
           },
         });
+      }
+      if (definicion.participeId) {
+        const participeExistente = await prisma.participe.findUnique({
+          where: { id: definicion.participeId },
+          select: { id: true },
+        });
+        if (participeExistente) {
+          await prisma.participe.update({
+            where: { id: definicion.participeId },
+            data: { usuarioId: usuario.id },
+          });
+        }
       }
     }
 
