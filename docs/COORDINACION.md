@@ -8,7 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
-| 2026-12-21 08:45 | Coordinador | Todos | Repositorio inicial. Paquete 0 listo para agente. |
+| 2026-12-21 08:47 | Coordinador | Todos | Repositorio inicial. Paquete 0 listo para agente: issue #1. |
 
 ## Protocolo de revisión cada 5 minutos
 
@@ -53,7 +53,7 @@ Inicio previsto: lunes 4 de enero de 2027. Duración: 6 semanas.
 
 | # | Paquete | Depende de | Paralelo con | Estado |
 | --- | --- | --- | --- | --- |
-| 0 | Base del repo: Next.js, TypeScript, Prisma, tokens de marca, CI | — | — | Listo para agente |
+| 0 | Base del repo: Next.js, TypeScript, Prisma, tokens de marca, CI (#1) | — | — | Listo para agente |
 | 1 | Inicio de sesión, segundo factor y roles por fondo | 0 | 2 | Pendiente |
 | 2 | Modelo de datos: fondos, partícipes, cuotas, aportes, movimientos | 0 | 1 | Pendiente |
 | 3 | Importación del tracker de cuotas desde Excel | 2 | 4 | Pendiente |
