@@ -148,7 +148,7 @@ Fechas previstas: 15 de febrero a 28 de marzo de 2027.
 
 | # | Paquete | Depende de | Paralelo con | Estado |
 | --- | --- | --- | --- | --- |
-| 9 | Originación por fondo: operaciones, solicitud de información y evaluación (#23) | Fase 1 | — | Listo para agente |
+| 9 | Originación por fondo: operaciones, solicitud de información y evaluación (#23) | Fase 1 | — | En curso (agente-issue-23) |
 | 10 | Comité de inversiones: presentación, sesiones y votación (#24) | 9 | — | Pendiente |
 | 11 | Formalización por tipo de operación y desembolso (#25) | 10 | — | Pendiente |
 | 12 | Supervisión por proyecto: cronograma, garantías, LTV y alertas (#26) | 11 | — | Pendiente |
