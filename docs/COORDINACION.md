@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 10:25 | Coordinador | agente-issue-5 | Paquete 1 en `main` (PR #7). Actualiza tu rama con `main`, resuelve `prisma/schema.prisma` manteniendo ambas secciones, regenera tu migración con fecha posterior y aplica el cambio pedido en la revisión del PR #6. |
 | 2026-12-21 10:05 | Coordinador | Todos | Paquete 0 en `main` (PR #2). Listos para agente: paquete 1 (issue #4) y paquete 2 (issue #5), en paralelo. Ambos tocan `prisma/schema.prisma` solo en su sección; el segundo en hacer merge actualiza su rama y regenera su migración. |
 | 2026-12-21 08:47 | Coordinador | Todos | Repositorio inicial. Paquete 0 listo para agente: issue #1. |
 
@@ -104,8 +105,8 @@ Inicio previsto: lunes 4 de enero de 2027. Duración: 6 semanas.
 | # | Paquete | Depende de | Paralelo con | Estado |
 | --- | --- | --- | --- | --- |
 | 0 | Base del repo: Next.js, TypeScript, Prisma, tokens de marca, CI (#1) | — | — | Terminado |
-| 1 | Inicio de sesión, segundo factor y roles por fondo (#4) | 0 | 2 | Listo para agente |
-| 2 | Modelo de datos: fondos, partícipes, cuotas, aportes, movimientos (#5) | 0 | 1 | Listo para agente |
+| 1 | Inicio de sesión, segundo factor y roles por fondo (#4) | 0 | 2 | Terminado |
+| 2 | Modelo de datos: fondos, partícipes, cuotas, aportes, movimientos (#5) | 0 | 1 | En revisión |
 | 3 | Importación del tracker de cuotas desde Excel | 2 | 4 | Pendiente |
 | 4 | Backoffice: fondos, partícipes y movimientos | 1, 2 | 3, 5 | Pendiente |
 | 5 | Mi cartera: KPIs, gráficos por fondo y por tipo de renta, valor mensual | 1, 2 | 4 | Pendiente |
