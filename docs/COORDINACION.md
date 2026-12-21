@@ -169,7 +169,7 @@ Se construye con adaptadores simulados de identidad y firma. Pasar a proveedores
 
 | # | Paquete | Depende de | Paralelo con | Estado |
 | --- | --- | --- | --- | --- |
-| 17 | Registro de inversionistas, ficha de cliente y perfil (#31) | 14 | — | Listo para agente |
+| 17 | Registro de inversionistas, ficha de cliente y perfil (#31) | 14 | — | En curso (agente-issue-31) |
 | 18 | Identidad, prueba de vida y revisión de cumplimiento (#32) | 17 | — | Pendiente |
 | 19 | Catálogo de fondos y ficha del fondo para decidir solo (#33) | 9, 12 | — | Pendiente |
 | 20 | Suscripción en línea con firma electrónica (#34) | 18, 19 | — | Pendiente |
