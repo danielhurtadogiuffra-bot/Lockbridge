@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { puedeAccederPortal, requiereSegundoFactor } from "@/lib/acceso";
+import { debeConfigurarSegundoFactor, puedeAccederPortal } from "@/lib/acceso";
 import {
   crearIndicadoresPorDefecto,
   serializarIndicadoresAutomaticos,
@@ -44,7 +44,7 @@ export default async function BackofficeOneSheetPage({
   if (!usuario) {
     redirect("/ingresar?destino=/backoffice/one-sheet");
   }
-  if (requiereSegundoFactor(usuario.rol) && !usuario.twoFactorEnabled) {
+  if (debeConfigurarSegundoFactor(usuario)) {
     redirect("/segundo-factor?configurar=1&destino=/backoffice/one-sheet");
   }
   if (!puedeAccederPortal(usuario.rol, "backoffice")) {

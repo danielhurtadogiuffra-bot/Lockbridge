@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { hashPassword, verifyPassword } from "better-auth/crypto";
-import { requiereSegundoFactor } from "../../lib/acceso";
+import { debeConfigurarSegundoFactor, requiereSegundoFactor } from "../../lib/acceso";
 import {
   calcularExpiracionInvitacion,
   construirEnlaceActivacion,
@@ -51,11 +51,7 @@ function exigirAdminActivo(actor: ActorAuditoria | null | undefined): ActorAudit
   if (!actor) {
     throw new ErrorUsuarioDominio("Debes iniciar sesión para continuar.", "NO_AUTENTICADO", 401);
   }
-  if (
-    actor.rol !== "ADMIN" ||
-    actor.requiereCambioClave ||
-    (requiereSegundoFactor(actor.rol) && !actor.twoFactorEnabled)
-  ) {
+  if (actor.rol !== "ADMIN" || actor.requiereCambioClave || debeConfigurarSegundoFactor(actor)) {
     throw new ErrorUsuarioDominio(
       "Solo un administrador con la cuenta activa puede gestionar usuarios.",
       "SIN_PERMISO",

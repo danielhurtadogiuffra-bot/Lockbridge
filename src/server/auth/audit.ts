@@ -4,6 +4,9 @@ import { prisma } from "./prisma";
 export type AccionAuditoriaAcceso =
   | "AUTH_LOGIN_SUCCESS"
   | "AUTH_LOGIN_2FA_SUCCESS"
+  | "AUTH_LOGIN_MICROSOFT_SUCCESS"
+  | "AUTH_MICROSOFT_REJECTED"
+  | "INVITACION_ACEPTADA"
   | "AUTH_2FA_ENABLED"
   | "AUTH_2FA_FAILED"
   | "AUTH_LOGOUT";

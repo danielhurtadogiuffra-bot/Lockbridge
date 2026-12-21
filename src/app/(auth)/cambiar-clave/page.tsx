@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import {
+  debeConfigurarSegundoFactor,
   portalPrincipalPorRol,
   puedeAccederPortal,
-  requiereSegundoFactor,
   resolverPortalDeRuta,
   validarDestinoInterno,
 } from "@/lib/acceso";
@@ -38,7 +38,7 @@ export default async function CambiarClavePage({ searchParams }: CambiarClavePag
     portalDestino && !puedeAccederPortal(usuario.rol, portalDestino) ? fallback : destinoSeguro;
 
   if (!usuario.requiereCambioClave) {
-    if (requiereSegundoFactor(usuario.rol) && !usuario.twoFactorEnabled) {
+    if (debeConfigurarSegundoFactor(usuario)) {
       const qs = new URLSearchParams({ configurar: "1", destino: destinoFinal });
       redirect(`/segundo-factor?${qs.toString()}`);
     }
