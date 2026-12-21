@@ -37,6 +37,7 @@ const HERRAMIENTAS_NAV: readonly HerramientaNavItem[] = [
   { href: "/backoffice/importar", label: "Importar cuotas" },
   { href: "/backoffice/one-sheet", label: "One Sheet" },
   { href: "/backoffice/documentos", label: "Documentos" },
+  { href: "/backoffice/usuarios", label: "Usuarios", soloAdmin: true },
   { href: "/backoffice/auditoria", label: "Auditoría", soloAdmin: true },
 ];
 

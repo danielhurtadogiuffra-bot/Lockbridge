@@ -22,6 +22,7 @@ export async function obtenerUsuarioDesdeHeaders(
       name: true,
       rol: true,
       twoFactorEnabled: true,
+      requiereCambioClave: true,
       asignaciones: {
         select: {
           fondoId: true,
@@ -41,6 +42,7 @@ export async function obtenerUsuarioDesdeHeaders(
     nombre: usuarioDb.name,
     rol: usuarioDb.rol,
     twoFactorEnabled: Boolean(usuarioDb.twoFactorEnabled),
+    requiereCambioClave: Boolean(usuarioDb.requiereCambioClave),
     asignaciones: usuarioDb.asignaciones
       .filter((asignacion) => esRolUsuario(asignacion.rol))
       .map((asignacion) => ({

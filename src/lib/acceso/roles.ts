@@ -90,7 +90,9 @@ export function validarDestinoInterno(
     rutaBase === "/salir" ||
     rutaBase === "/recuperar" ||
     rutaBase === "/segundo-factor" ||
-    rutaBase === "/acceso-denegado"
+    rutaBase === "/acceso-denegado" ||
+    rutaBase === "/cambiar-clave" ||
+    rutaBase === "/activar"
   ) {
     return fallback;
   }
