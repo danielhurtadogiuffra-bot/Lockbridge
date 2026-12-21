@@ -284,7 +284,7 @@ async function recorrerPestanasFondoAndino(page: Page): Promise<void> {
   await verificarSinOverflowHorizontal(page);
 
   await expect(page.getByRole("tab", { name: "Resumen" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByText("Cuentas bancarias del fondo")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cuentas bancarias del fondo" })).toBeVisible();
   await expect(page.getByText("BCP ···4102")).toBeVisible();
   await expect(page.getByText("Capital de trabajo Textil Valle Sur")).toBeVisible();
   await verificarSinOverflowHorizontal(page);
@@ -320,7 +320,7 @@ async function recorrerPestanasFondoAndino(page: Page): Promise<void> {
     "aria-selected",
     "true",
   );
-  await expect(page.getByText("Movimientos bancarios")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Movimientos bancarios" })).toBeVisible();
   await expect(page.getByText("Conciliado", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Pendiente", { exact: true }).first()).toBeVisible();
   await verificarSinOverflowHorizontal(page);
