@@ -56,6 +56,7 @@ tests/                     pruebas
 - No hay asambleas; hay **sesiones de seguimiento**.
 - Montos en `Decimal`, nunca en `float`. Moneda explícita (PEN o USD) en cada monto.
 - Toda acción que cambia datos queda en el registro de auditoría (quién, cuándo, qué).
+- Un usuario se vincula a su partícipe **solo** por `Participe.usuarioId`. Nunca buscar el partícipe por correo como respaldo.
 
 ## Textos visibles
 
