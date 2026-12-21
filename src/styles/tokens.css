@@ -1,0 +1,294 @@
+/*
+ * Archivo autogenerado desde docs/marca/tokens.json con `pnpm tokens:build`.
+ * No editar manualmente: modifica la fuente y vuelve a ejecutar el generador.
+ */
+
+@font-face {
+  font-family: "Michroma";
+  src: url("/brand/fonts/Michroma-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/brand/fonts/Poppins-Light.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/brand/fonts/Poppins-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/brand/fonts/Poppins-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/brand/fonts/Poppins-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/brand/fonts/Poppins-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/brand/fonts/Poppins-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Colores */
+  --color-navy: #213242;
+  --color-navy-80: #4D5B68;
+  --color-navy-60: #7A848E;
+  --color-navy-30: #BCC2C6;
+  --color-navy-10: #E9EAEC;
+  --color-blue: #00337C;
+  --color-blue-80: #335C96;
+  --color-blue-60: #6685B0;
+  --color-blue-30: #B2C2D8;
+  --color-blue-10: #E6EBF2;
+  --color-gray: #85959E;
+  --color-gray-80: #9DAAB1;
+  --color-gray-60: #B6BFC5;
+  --color-gray-30: #DADFE2;
+  --color-gray-10: #F3F4F5;
+  --color-gold: #F3CA4C;
+  --color-gold-80: #F5D570;
+  --color-gold-60: #F8DF94;
+  --color-gold-30: #FBEFC9;
+  --color-gold-10: #FEFAED;
+  --color-on-gold: #213242;
+  --color-bg: #F4F6F8;
+  --color-surface: #FFFFFF;
+  --color-surface-sunken: #EEF1F4;
+  --color-surface-inverse: #213242;
+  --color-ink: #213242;
+  --color-ink-2: #44535D;
+  --color-ink-muted: #5E6E78;
+  --color-ink-inverse: #FFFFFF;
+  --color-ink-inverse-2: #C9D2D8;
+  --color-line: #DDE3E8;
+  --color-line-strong: #85959E;
+  --color-action: #00337C;
+  --color-on-action: #FFFFFF;
+  --color-link: #00337C;
+  --color-accent: #F3CA4C;
+  --color-accent-ink: #8A6A00;
+  --color-focus-ring: #00337C;
+  --color-success: #2E7D4F;
+  --color-success-bg: #EAF5EE;
+  --color-warning: #A8481B;
+  --color-warning-bg: #FDF0E8;
+  --color-danger: #9B2C2C;
+  --color-danger-bg: #FBEAEA;
+  --color-info: #00337C;
+  --color-info-bg: #E6ECF5;
+  --color-chart-1: #00337C;
+  --color-chart-2: #213242;
+  --color-chart-3: #85959E;
+  --color-chart-4: #F3CA4C;
+  --color-chart-5: #6685B0;
+
+  /* Familias tipográficas */
+  --font-display: Michroma, "Arial Black", sans-serif;
+  --font-sans: Poppins, system-ui, "Segoe UI", sans-serif;
+
+  /* Escala tipográfica */
+  --text-display-xl-family: var(--font-display);
+  --text-display-xl-size: 44px;
+  --text-display-xl-line-height: 56px;
+  --text-display-xl-weight: 400;
+  --text-display-xl-tracking: 0.02em;
+  --text-display-l-family: var(--font-display);
+  --text-display-l-size: 32px;
+  --text-display-l-line-height: 42px;
+  --text-display-l-weight: 400;
+  --text-title-1-family: var(--font-display);
+  --text-title-1-size: 30px;
+  --text-title-1-line-height: 40px;
+  --text-title-1-weight: 400;
+  --text-title-2-family: var(--font-display);
+  --text-title-2-size: 22px;
+  --text-title-2-line-height: 30px;
+  --text-title-2-weight: 400;
+  --text-kicker-family: var(--font-display);
+  --text-kicker-size: 12px;
+  --text-kicker-line-height: 16px;
+  --text-kicker-weight: 400;
+  --text-kicker-tracking: 0.3em;
+  --text-heading-1-family: var(--font-sans);
+  --text-heading-1-size: 24px;
+  --text-heading-1-line-height: 32px;
+  --text-heading-1-weight: 600;
+  --text-heading-2-family: var(--font-sans);
+  --text-heading-2-size: 18px;
+  --text-heading-2-line-height: 26px;
+  --text-heading-2-weight: 600;
+  --text-heading-3-family: var(--font-sans);
+  --text-heading-3-size: 15px;
+  --text-heading-3-line-height: 22px;
+  --text-heading-3-weight: 600;
+  --text-body-lg-family: var(--font-sans);
+  --text-body-lg-size: 16px;
+  --text-body-lg-line-height: 26px;
+  --text-body-lg-weight: 400;
+  --text-body-family: var(--font-sans);
+  --text-body-size: 14px;
+  --text-body-line-height: 22px;
+  --text-body-weight: 400;
+  --text-body-sm-family: var(--font-sans);
+  --text-body-sm-size: 13px;
+  --text-body-sm-line-height: 20px;
+  --text-body-sm-weight: 400;
+  --text-caption-family: var(--font-sans);
+  --text-caption-size: 12px;
+  --text-caption-line-height: 16px;
+  --text-caption-weight: 500;
+  --text-eyebrow-family: var(--font-sans);
+  --text-eyebrow-size: 12px;
+  --text-eyebrow-line-height: 16px;
+  --text-eyebrow-weight: 600;
+  --text-eyebrow-tracking: 0.12em;
+  --text-label-family: var(--font-sans);
+  --text-label-size: 13px;
+  --text-label-line-height: 18px;
+  --text-label-weight: 500;
+  --text-kpi-family: var(--font-sans);
+  --text-kpi-size: 28px;
+  --text-kpi-line-height: 34px;
+  --text-kpi-weight: 600;
+  --text-body-light-family: var(--font-sans);
+  --text-body-light-size: 17px;
+  --text-body-light-line-height: 28px;
+  --text-body-light-weight: 300;
+
+  /* Espaciado */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-11: 44px;
+  --space-16: 64px;
+
+  /* Radios */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* Sombras */
+  --shadow-raised: 0 10px 28px rgba(33,50,66,0.14);
+  --shadow-drawer: -8px 0 24px rgba(0,0,0,0.15);
+
+  /* Layout */
+  --content-max: 1160px;
+  --sidebar-width: 248px;
+  --rail-width: 280px;
+  --control-height: 44px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #1A2835;
+  --color-surface: #213242;
+  --color-surface-sunken: #1A2835;
+  --color-surface-inverse: #FFFFFF;
+  --color-ink: #FFFFFF;
+  --color-ink-2: #C9D2D8;
+  --color-ink-muted: #9FB0BC;
+  --color-ink-inverse: #213242;
+  --color-ink-inverse-2: #44535D;
+  --color-line: #34495C;
+  --color-line-strong: #7A8C99;
+  --color-action: #F3CA4C;
+  --color-on-action: #213242;
+  --color-link: #A9BCD6;
+  --color-accent: #F3CA4C;
+  --color-accent-ink: #F3CA4C;
+  --color-focus-ring: #F3CA4C;
+  --color-success: #7DC49A;
+  --color-success-bg: #1F3A2E;
+  --color-warning: #F2A36B;
+  --color-warning-bg: #3D2C20;
+  --color-danger: #F0A3A3;
+  --color-danger-bg: #3D2228;
+  --color-info: #A9BCD6;
+  --color-info-bg: #23395A;
+  --color-chart-1: #6685B0;
+  --color-chart-2: #B2C2D8;
+  --color-chart-3: #9DAAB1;
+  --color-chart-4: #F3CA4C;
+  --color-chart-5: #4D5B68;
+  --shadow-raised: 0 10px 28px rgba(0,0,0,0.35);
+  --shadow-drawer: -8px 0 24px rgba(0,0,0,0.4);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-bg: #1A2835;
+    --color-surface: #213242;
+    --color-surface-sunken: #1A2835;
+    --color-surface-inverse: #FFFFFF;
+    --color-ink: #FFFFFF;
+    --color-ink-2: #C9D2D8;
+    --color-ink-muted: #9FB0BC;
+    --color-ink-inverse: #213242;
+    --color-ink-inverse-2: #44535D;
+    --color-line: #34495C;
+    --color-line-strong: #7A8C99;
+    --color-action: #F3CA4C;
+    --color-on-action: #213242;
+    --color-link: #A9BCD6;
+    --color-accent: #F3CA4C;
+    --color-accent-ink: #F3CA4C;
+    --color-focus-ring: #F3CA4C;
+    --color-success: #7DC49A;
+    --color-success-bg: #1F3A2E;
+    --color-warning: #F2A36B;
+    --color-warning-bg: #3D2C20;
+    --color-danger: #F0A3A3;
+    --color-danger-bg: #3D2228;
+    --color-info: #A9BCD6;
+    --color-info-bg: #23395A;
+    --color-chart-1: #6685B0;
+    --color-chart-2: #B2C2D8;
+    --color-chart-3: #9DAAB1;
+    --color-chart-4: #F3CA4C;
+    --color-chart-5: #4D5B68;
+    --shadow-raised: 0 10px 28px rgba(0,0,0,0.35);
+    --shadow-drawer: -8px 0 24px rgba(0,0,0,0.4);
+  }
+}
