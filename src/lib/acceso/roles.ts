@@ -1,0 +1,99 @@
+export const ROLES_USUARIO = [
+  "ADMIN",
+  "BACKOFFICE",
+  "INVERSIONES",
+  "COMITE",
+  "INVERSIONISTA",
+] as const;
+
+export type RolUsuario = (typeof ROLES_USUARIO)[number];
+
+export const ROLES_INTERNOS = [
+  "ADMIN",
+  "BACKOFFICE",
+  "INVERSIONES",
+  "COMITE",
+] as const satisfies readonly RolUsuario[];
+
+export type PortalId = "inversionista" | "equipo" | "backoffice";
+
+export const ETIQUETA_ROL: Record<RolUsuario, string> = {
+  ADMIN: "Administración",
+  BACKOFFICE: "Backoffice",
+  INVERSIONES: "Inversiones",
+  COMITE: "Comité de inversiones",
+  INVERSIONISTA: "Inversionista",
+};
+
+const ROLES_POR_PORTAL: Record<PortalId, readonly RolUsuario[]> = {
+  inversionista: ["INVERSIONISTA"],
+  equipo: ["INVERSIONES", "COMITE"],
+  backoffice: ["BACKOFFICE", "ADMIN"],
+};
+
+const CONJUNTO_ROLES_USUARIO = new Set<string>(ROLES_USUARIO);
+const CONJUNTO_ROLES_INTERNOS = new Set<string>(ROLES_INTERNOS);
+
+export function esRolUsuario(valor: unknown): valor is RolUsuario {
+  return typeof valor === "string" && CONJUNTO_ROLES_USUARIO.has(valor);
+}
+
+export function requiereSegundoFactor(rol: RolUsuario): boolean {
+  return CONJUNTO_ROLES_INTERNOS.has(rol);
+}
+
+export function portalPrincipalPorRol(rol: RolUsuario): string {
+  switch (rol) {
+    case "INVERSIONISTA":
+      return "/inversionista";
+    case "INVERSIONES":
+    case "COMITE":
+      return "/equipo";
+    case "BACKOFFICE":
+    case "ADMIN":
+      return "/backoffice";
+  }
+}
+
+export function rolesPermitidosParaPortal(portal: PortalId): readonly RolUsuario[] {
+  return ROLES_POR_PORTAL[portal];
+}
+
+export function puedeAccederPortal(rol: RolUsuario, portal: PortalId): boolean {
+  return ROLES_POR_PORTAL[portal].includes(rol);
+}
+
+export function resolverPortalDeRuta(pathname: string): PortalId | null {
+  if (pathname === "/inversionista" || pathname.startsWith("/inversionista/")) {
+    return "inversionista";
+  }
+  if (pathname === "/equipo" || pathname.startsWith("/equipo/")) {
+    return "equipo";
+  }
+  if (pathname === "/backoffice" || pathname.startsWith("/backoffice/")) {
+    return "backoffice";
+  }
+  return null;
+}
+
+export function validarDestinoInterno(
+  destino: string | null | undefined,
+  fallback: string,
+): string {
+  if (!destino || !destino.startsWith("/") || destino.startsWith("//") || destino.includes("\\")) {
+    return fallback;
+  }
+
+  const rutaBase = destino.split(/[?#]/)[0] ?? "";
+  if (
+    rutaBase === "/ingresar" ||
+    rutaBase === "/salir" ||
+    rutaBase === "/recuperar" ||
+    rutaBase === "/segundo-factor" ||
+    rutaBase === "/acceso-denegado"
+  ) {
+    return fallback;
+  }
+
+  return destino;
+}
