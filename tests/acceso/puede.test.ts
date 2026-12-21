@@ -57,7 +57,7 @@ describe("política de roles y portales", () => {
 
   it("restringe los roles permitidos por portal", () => {
     expect(rolesPermitidosParaPortal("inversionista")).toEqual(["INVERSIONISTA"]);
-    expect(rolesPermitidosParaPortal("equipo")).toEqual(["INVERSIONES", "COMITE"]);
+    expect(rolesPermitidosParaPortal("equipo")).toEqual(["INVERSIONES", "COMITE", "ADMIN"]);
     expect(rolesPermitidosParaPortal("backoffice")).toEqual(["BACKOFFICE", "ADMIN"]);
 
     expect(puedeAccederPortal("INVERSIONISTA", "inversionista")).toBe(true);
@@ -67,7 +67,7 @@ describe("política de roles y portales", () => {
     expect(puedeAccederPortal("INVERSIONES", "backoffice")).toBe(false);
     expect(puedeAccederPortal("BACKOFFICE", "inversionista")).toBe(false);
     expect(puedeAccederPortal("ADMIN", "backoffice")).toBe(true);
-    expect(puedeAccederPortal("ADMIN", "equipo")).toBe(false);
+    expect(puedeAccederPortal("ADMIN", "equipo")).toBe(true);
     expect(puedeAccederPortal("ADMIN", "inversionista")).toBe(false);
   });
 
@@ -162,7 +162,7 @@ describe("puede(usuario, accion, fondoId?)", () => {
     });
 
     expect(puede(admin, "portal:backoffice")).toBe(true);
-    expect(puede(admin, "portal:equipo")).toBe(false);
+    expect(puede(admin, "portal:equipo")).toBe(true);
     expect(puede(admin, "portal:inversionista")).toBe(false);
     expect(puede(admin, "auditoria:ver")).toBe(true);
     expect(puede(admin, "fondo:ver", "fondo-99")).toBe(true);

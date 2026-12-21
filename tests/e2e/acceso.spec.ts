@@ -209,9 +209,7 @@ test.describe("Acceso, segundo factor y roles por portal", () => {
     await page.getByRole("button", { name: "Verificar y continuar" }).click();
 
     await expect(page).toHaveURL(/\/equipo$/, { timeout: 15000 });
-    await expect(
-      page.getByRole("heading", { name: "Originación, comité y supervisión" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Fondo Andino Renta Fija I" })).toBeVisible();
 
     await page.goto("/backoffice");
     await expect(page).toHaveURL(/\/acceso-denegado$/);
