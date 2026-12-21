@@ -14,12 +14,15 @@ import { authClient } from "@/server/auth/client";
 
 interface IngresarFormProps {
   destinoInicial?: string;
+  microsoftHabilitado?: boolean;
+  errorInicial?: string | null;
 }
 
 interface EstadoSesion {
   autenticado: boolean;
   rol?: string;
   twoFactorEnabled?: boolean;
+  autenticadoConMicrosoft?: boolean;
   requiereConfigurar2fa?: boolean;
   requiereCambioClave?: boolean;
   destinoPrincipal?: string;
@@ -42,11 +45,25 @@ function resolverDestinoPermitido(destino: string | undefined, estado: EstadoSes
   return rutaSegura;
 }
 
-export function IngresarForm({ destinoInicial }: IngresarFormProps) {
+function construirCallbackMicrosoftLocal(destinoInicial?: string): string {
+  const destinoSeguro = validarDestinoInterno(destinoInicial, "");
+  if (!destinoSeguro) {
+    return "/ingresar?microsoft=1";
+  }
+  const params = new URLSearchParams({ microsoft: "1", destino: destinoSeguro });
+  return `/ingresar?${params.toString()}`;
+}
+
+export function IngresarForm({
+  destinoInicial,
+  microsoftHabilitado = false,
+  errorInicial = null,
+}: IngresarFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(errorInicial);
   const [cargando, setCargando] = useState(false);
+  const [cargandoMicrosoft, setCargandoMicrosoft] = useState(false);
 
   async function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -66,6 +83,12 @@ export function IngresarForm({ destinoInicial }: IngresarFormProps) {
       });
 
       if (resultado.error) {
+        if (resultado.error.code === "USAR_MICROSOFT_365") {
+          setError(
+            "Esta cuenta del equipo usa inicio de sesión con Microsoft 365. Haz clic en Entrar con Microsoft.",
+          );
+          return;
+        }
         setError(
           "El correo o la contraseña no coinciden. Verifica tus datos e intenta nuevamente.",
         );
@@ -117,6 +140,31 @@ export function IngresarForm({ destinoInicial }: IngresarFormProps) {
       setCargando(false);
     }
   }
+
+  async function manejarIngresoMicrosoft() {
+    setError(null);
+    setCargandoMicrosoft(true);
+    try {
+      const callbackURL = construirCallbackMicrosoftLocal(destinoInicial);
+      const resultado = await authClient.signIn.social({
+        provider: "microsoft",
+        callbackURL,
+        errorCallbackURL: "/ingresar",
+      });
+
+      if (resultado?.error) {
+        setError(
+          "No se pudo iniciar el acceso con Microsoft. Intenta nuevamente o ingresa con tu correo y contraseña.",
+        );
+        setCargandoMicrosoft(false);
+      }
+    } catch {
+      setError("Ocurrió un inconveniente al conectar con Microsoft. Intenta nuevamente.");
+      setCargandoMicrosoft(false);
+    }
+  }
+
+  const ocupado = cargando || cargandoMicrosoft;
 
   return (
     <section className="lb-auth-card" aria-labelledby="titulo-ingresar">
@@ -173,16 +221,49 @@ export function IngresarForm({ destinoInicial }: IngresarFormProps) {
           />
         </label>
 
-        <button type="submit" className="lb-auth-btn" disabled={cargando}>
+        <button type="submit" className="lb-auth-btn" disabled={ocupado}>
           {cargando ? "Verificando..." : "Ingresar"}
         </button>
       </form>
+
+      {microsoftHabilitado ? (
+        <div className="lb-auth-sso">
+          <div className="lb-auth-divider" role="separator">
+            <span>Acceso del equipo interno</span>
+          </div>
+          <button
+            type="button"
+            onClick={manejarIngresoMicrosoft}
+            className="lb-auth-btn lb-auth-btn--secondary lb-auth-btn--microsoft"
+            disabled={ocupado}
+          >
+            <svg
+              aria-hidden="true"
+              className="lb-auth-microsoft-icon"
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              fill="currentColor"
+            >
+              <rect x="0" y="0" width="7" height="7" rx="1" />
+              <rect x="9" y="0" width="7" height="7" rx="1" />
+              <rect x="0" y="9" width="7" height="7" rx="1" />
+              <rect x="9" y="9" width="7" height="7" rx="1" />
+            </svg>
+            {cargandoMicrosoft ? "Redirigiendo a Microsoft..." : "Entrar con Microsoft"}
+          </button>
+        </div>
+      ) : null}
 
       <div className="lb-auth-footer-links">
         <Link href="/recuperar" className="lb-auth-link">
           Recuperar contraseña
         </Link>
-        <span className="lb-auth-hint">Verificación en dos pasos para equipo interno</span>
+        <span className="lb-auth-hint">
+          {microsoftHabilitado
+            ? "Equipo interno: entra con Microsoft 365"
+            : "Verificación en dos pasos para equipo interno"}
+        </span>
       </div>
     </section>
   );

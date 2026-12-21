@@ -1,9 +1,21 @@
 import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { createAuthMiddleware, isAPIError } from "better-auth/api";
+import { APIError, createAuthMiddleware, isAPIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { twoFactor } from "better-auth/plugins/two-factor";
+import { esRolInterno } from "../../lib/acceso/roles";
 import { registrarEventoAcceso } from "./audit";
+import {
+  MENSAJES_ERROR_MICROSOFT,
+  type PerfilMicrosoftBasico,
+  debeRechazarClavePorCuentaMicrosoft,
+  diagnosticoConfigMicrosoft,
+  esCorreoVerificadoMicrosoft,
+  evaluarAccesoMicrosoft,
+  extraerCorreoMicrosoft,
+  leerConfigMicrosoft,
+  normalizarCorreo,
+} from "./microsoft";
 import { prisma } from "./prisma";
 
 const ES_FASE_BUILD = process.env.NEXT_PHASE === "phase-production-build";
@@ -116,12 +128,64 @@ function crearPluginAuditoriaAcceso(): BetterAuthPlugin {
         {
           matcher(ctx) {
             return (
+              ctx.path === "/sign-in/email" ||
               ctx.path === "/sign-out" ||
               ctx.path === "/two-factor/verify-totp" ||
               ctx.path === "/two-factor/verify-backup-code"
             );
           },
           handler: createAuthMiddleware(async (ctx) => {
+            if (ctx.path === "/sign-in/email") {
+              const body = ctx.body as { email?: unknown } | undefined;
+              const correo = normalizarCorreo(typeof body?.email === "string" ? body.email : "");
+              if (!correo) {
+                return;
+              }
+
+              const usuario = await prisma.user.findFirst({
+                where: { email: { equals: correo, mode: "insensitive" } },
+                select: {
+                  id: true,
+                  email: true,
+                  rol: true,
+                  accounts: {
+                    where: { providerId: "microsoft" },
+                    select: { id: true },
+                    take: 1,
+                  },
+                },
+              });
+
+              if (
+                usuario &&
+                debeRechazarClavePorCuentaMicrosoft({
+                  rol: usuario.rol,
+                  tieneCuentaMicrosoft: usuario.accounts.length > 0,
+                })
+              ) {
+                await registrarEventoAcceso({
+                  actorId: usuario.id,
+                  actorEmail: usuario.email,
+                  action: "AUTH_MICROSOFT_REJECTED",
+                  entityType: "auth",
+                  entityId: usuario.id,
+                  metadata: {
+                    metodo: "email",
+                    motivo: "USAR_MICROSOFT_365",
+                  },
+                  ipAddress: obtenerIp(ctx.headers),
+                }).catch((error) => {
+                  console.error("[Auth audit] No se pudo registrar rechazo de clave:", error);
+                });
+
+                throw new APIError("FORBIDDEN", {
+                  code: "USAR_MICROSOFT_365",
+                  message: MENSAJES_ERROR_MICROSOFT.USAR_MICROSOFT_365,
+                });
+              }
+              return;
+            }
+
             const actorSesion = await resolverActorDesdeCookieSesion(ctx);
             if (ctx.path === "/sign-out") {
               contextoPrevioPorPeticion.set(ctx.context, {
@@ -264,6 +328,42 @@ function crearPluginAuditoriaAcceso(): BetterAuthPlugin {
   };
 }
 
+const configMicrosoft = leerConfigMicrosoft(process.env);
+const diagnosticoMicrosoft = diagnosticoConfigMicrosoft(process.env);
+if (diagnosticoMicrosoft && !ES_FASE_BUILD) {
+  console.warn(`[Auth Microsoft] ${diagnosticoMicrosoft}`);
+}
+
+function esCallbackMicrosoft(
+  context: { path?: string; params?: Record<string, unknown> } | null | undefined,
+): boolean {
+  if (!context?.path) {
+    return false;
+  }
+  return (
+    (context.path === "/callback/:id" && context.params?.id === "microsoft") ||
+    context.path === "/callback/microsoft"
+  );
+}
+
+async function buscarInvitacionVigentePorCorreo(correo: string, ahora: Date) {
+  return prisma.invitacionUsuario.findFirst({
+    where: {
+      email: { equals: correo, mode: "insensitive" },
+      usadaEn: null,
+      revocadaEn: null,
+      expiraEn: { gt: ahora },
+    },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      rol: true,
+      nombre: true,
+      fondosIds: true,
+    },
+  });
+}
+
 export const auth = betterAuth({
   appName: "Lockbridge Capital",
   secret: resolverSecretoAuth(),
@@ -271,18 +371,268 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
+  onAPIError: {
+    errorURL: "/ingresar",
+  },
   emailAndPassword: {
     enabled: true,
     sendResetPassword: async ({ user, url }) => {
       console.info(`[Auth dev] Enlace de recuperación para ${user.email}: ${url}`);
     },
   },
+  ...(configMicrosoft
+    ? {
+        socialProviders: {
+          microsoft: {
+            clientId: configMicrosoft.clientId,
+            clientSecret: configMicrosoft.clientSecret,
+            tenantId: configMicrosoft.tenantId,
+            disableProfilePhoto: true,
+            prompt: "select_account",
+            mapProfileToUser(profile) {
+              const correo = extraerCorreoMicrosoft(profile);
+              return {
+                email: correo,
+                name: profile.name?.trim() || correo,
+                emailVerified: esCorreoVerificadoMicrosoft(profile, correo, configMicrosoft),
+              };
+            },
+          },
+        },
+        account: {
+          accountLinking: {
+            enabled: true,
+            trustedProviders: ["microsoft"],
+          },
+        },
+      }
+    : {}),
   user: {
     additionalFields: {
       rol: {
         type: "string",
         defaultValue: "INVERSIONISTA",
         input: false,
+      },
+    },
+    async validateUserInfo(data, ctx) {
+      if (data.source.method !== "oauth" || data.source.oauth?.providerId !== "microsoft") {
+        return;
+      }
+
+      const ipAddress = obtenerIp(ctx.headers);
+      const profile = data.source.oauth.profile as PerfilMicrosoftBasico | undefined;
+      const correo = normalizarCorreo(
+        typeof data.user.email === "string"
+          ? data.user.email
+          : extraerCorreoMicrosoft(profile ?? {}),
+      );
+
+      if (!configMicrosoft) {
+        await registrarEventoAcceso({
+          actorEmail: correo || null,
+          action: "AUTH_MICROSOFT_REJECTED",
+          entityType: "auth",
+          metadata: { metodo: "microsoft", motivo: "PROVIDER_NOT_FOUND" },
+          ipAddress,
+        }).catch((error) => {
+          console.error("[Auth audit] No se pudo registrar rechazo Microsoft:", error);
+        });
+        return {
+          error: "provider_not_found",
+          errorDescription: MENSAJES_ERROR_MICROSOFT.provider_not_found,
+        };
+      }
+
+      const ahora = new Date();
+      const usuarioExistente = correo
+        ? await prisma.user.findFirst({
+            where: { email: { equals: correo, mode: "insensitive" } },
+            select: { id: true, rol: true },
+          })
+        : null;
+
+      const invitacionVigente =
+        !usuarioExistente && correo ? await buscarInvitacionVigentePorCorreo(correo, ahora) : null;
+
+      const decision = evaluarAccesoMicrosoft({
+        correo,
+        tid: typeof profile?.tid === "string" ? profile.tid : null,
+        acct:
+          typeof profile?.acct === "number" || typeof profile?.acct === "string"
+            ? profile.acct
+            : null,
+        config: configMicrosoft,
+        usuarioExistente,
+        invitacionVigente,
+      });
+
+      if (!decision.permitido) {
+        await registrarEventoAcceso({
+          actorId: usuarioExistente?.id ?? null,
+          actorEmail: correo || null,
+          action: "AUTH_MICROSOFT_REJECTED",
+          entityType: "auth",
+          entityId: usuarioExistente?.id ?? null,
+          metadata: {
+            metodo: "microsoft",
+            motivo: decision.codigo,
+          },
+          ipAddress,
+        }).catch((error) => {
+          console.error("[Auth audit] No se pudo registrar rechazo Microsoft:", error);
+        });
+        return {
+          error: decision.codigo,
+          errorDescription: decision.mensaje,
+        };
+      }
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user, context) => {
+          if (!esCallbackMicrosoft(context)) {
+            return;
+          }
+
+          const correo = normalizarCorreo(user.email);
+          const ahora = new Date();
+          const invitacion = await buscarInvitacionVigentePorCorreo(correo, ahora);
+          if (!invitacion || !esRolInterno(invitacion.rol)) {
+            throw new APIError("FORBIDDEN", {
+              code: "NO_INVITADO",
+              message: MENSAJES_ERROR_MICROSOFT.NO_INVITADO,
+            });
+          }
+
+          return {
+            data: {
+              ...user,
+              email: correo,
+              name: invitacion.nombre.trim() || user.name,
+              rol: invitacion.rol,
+            },
+          };
+        },
+        after: async (user, context) => {
+          if (!esCallbackMicrosoft(context)) {
+            return;
+          }
+
+          const correo = normalizarCorreo(user.email);
+          const ahora = new Date();
+          const ipAddress = obtenerIp(context?.headers);
+
+          try {
+            await prisma.$transaction(async (tx) => {
+              const invitacion = await tx.invitacionUsuario.findFirst({
+                where: {
+                  email: { equals: correo, mode: "insensitive" },
+                  usadaEn: null,
+                  revocadaEn: null,
+                  expiraEn: { gt: ahora },
+                },
+                orderBy: { createdAt: "desc" },
+                select: {
+                  id: true,
+                  rol: true,
+                  fondosIds: true,
+                },
+              });
+
+              if (!invitacion || !esRolInterno(invitacion.rol)) {
+                return;
+              }
+
+              const actualizada = await tx.invitacionUsuario.updateMany({
+                where: {
+                  id: invitacion.id,
+                  usadaEn: null,
+                  revocadaEn: null,
+                },
+                data: {
+                  usadaEn: ahora,
+                  usuarioCreadoId: user.id,
+                },
+              });
+
+              if (actualizada.count !== 1) {
+                return;
+              }
+
+              if (invitacion.fondosIds.length > 0) {
+                await tx.asignacionFondo.createMany({
+                  data: invitacion.fondosIds.map((fondoId) => ({
+                    usuarioId: user.id,
+                    fondoId,
+                    rol: invitacion.rol,
+                  })),
+                  skipDuplicates: true,
+                });
+              }
+
+              await tx.auditLog.create({
+                data: {
+                  actorId: user.id,
+                  actorEmail: correo,
+                  action: "INVITACION_ACEPTADA",
+                  entityType: "invitacion_usuario",
+                  entityId: invitacion.id,
+                  metadata: {
+                    metodo: "microsoft",
+                    usuarioId: user.id,
+                    rol: invitacion.rol,
+                    fondosIds: invitacion.fondosIds,
+                  },
+                  ipAddress,
+                },
+              });
+            });
+          } catch (error) {
+            console.error(
+              "[Auth Microsoft] No se pudo completar la aceptación de invitación:",
+              error,
+            );
+          }
+        },
+      },
+    },
+    session: {
+      create: {
+        after: async (session, context) => {
+          if (!esCallbackMicrosoft(context)) {
+            return;
+          }
+
+          try {
+            const usuario = await prisma.user.findUnique({
+              where: { id: session.userId },
+              select: { id: true, email: true, rol: true },
+            });
+            if (!usuario) {
+              return;
+            }
+            await registrarEventoAcceso({
+              actorId: usuario.id,
+              actorEmail: usuario.email,
+              action: "AUTH_LOGIN_MICROSOFT_SUCCESS",
+              entityType: "auth",
+              entityId: session.id,
+              metadata: {
+                metodo: "microsoft",
+                rol: usuario.rol,
+              },
+              ipAddress: session.ipAddress ?? obtenerIp(context?.headers),
+            });
+          } catch (error) {
+            console.error(
+              "[Auth audit] No se pudo registrar el inicio de sesión con Microsoft:",
+              error,
+            );
+          }
+        },
       },
     },
   },

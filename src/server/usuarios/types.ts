@@ -8,6 +8,7 @@ export interface ActorAuditoria {
   email?: string | null;
   rol: RolUsuario;
   twoFactorEnabled: boolean;
+  autenticadoConMicrosoft?: boolean;
   requiereCambioClave?: boolean;
 }
 
