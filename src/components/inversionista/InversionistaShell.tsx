@@ -16,9 +16,10 @@ const ENLACES_ACTIVOS: readonly EnlaceActivo[] = [
   { href: "/inversionista", etiqueta: "Mi cartera", exacto: true },
   { href: "/inversionista/one-sheet", etiqueta: "One Sheet" },
   { href: "/inversionista/documentos", etiqueta: "Documentos" },
+  { href: "/inversionista/mis-datos", etiqueta: "Mis datos" },
 ];
 
-const ACCESOS_PROXIMAMENTE: readonly string[] = ["Solicitudes", "Nuevas inversiones", "Mis datos"];
+const ACCESOS_PROXIMAMENTE: readonly string[] = ["Solicitudes", "Nuevas inversiones"];
 
 export interface InversionistaShellProps {
   usuarioNombre: string;

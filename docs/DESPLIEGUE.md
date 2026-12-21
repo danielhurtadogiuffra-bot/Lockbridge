@@ -36,6 +36,26 @@ ADMIN_PASSWORD_TEMPORAL="reemplazar-por-clave-temporal-segura" \
 - En el primer ingreso a `/ingresar`, la plataforma exige cambiar la contraseña temporal en `/cambiar-clave` y luego activar la verificación en dos pasos en `/segundo-factor?configurar=1` antes de acceder a `/backoffice`.
 - Con esa sesión ya activa, el resto del equipo e inversionistas se invitan desde `/backoffice/usuarios` (enlace de un solo uso con vigencia de 72 horas), donde también se vincula cada usuario `INVERSIONISTA` con su partícipe mediante `Participe.usuarioId`.
 
+## Correo transaccional y tareas programadas
+
+La plataforma envía todos sus correos mediante el adaptador `src/integrations/correo/`. Sin configuración adicional funciona en modo simulado: guarda cada envío en la tabla `envios_correo` y permite revisarlo desde `/backoffice/correos` sin enviar correos externos.
+
+Variables del servicio de la app:
+
+| Variable           | Valor                                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `CORREO_PROVEEDOR` | `simulado` por defecto. Usa `resend` para habilitar el envío real mediante la API de Resend.                |
+| `RESEND_API_KEY`   | Clave privada de API de Resend (obligatoria solo cuando `CORREO_PROVEEDOR=resend`). Nunca subirla al repo.  |
+| `CORREO_REMITENTE` | Remitente verificado, por ejemplo `Lockbridge Capital <notificaciones@tudominio.pe>`.                       |
+| `CRON_SECRET`      | Texto aleatorio de 32 o más caracteres (`openssl rand -base64 32`) para proteger el endpoint de tareas.     |
+
+Programación en Railway:
+
+1. Configura `CRON_SECRET` en las variables del servicio web de la app.
+2. Crea un servicio Cron en Railway (o un programador externo confiable) que ejecute una solicitud `POST` diaria a `https://${{RAILWAY_PUBLIC_DOMAIN}}/api/correos/cron` (por ejemplo `0 13 * * *` en UTC, equivalente a las 08:00 a. m. en hora de Lima).
+3. Incluye el encabezado `Authorization: Bearer <CRON_SECRET>`. El endpoint solo acepta `POST`, valida el token en tiempo constante (`crypto.timingSafeEqual`), responde `401` sin detalles cuando falta o no coincide, y nunca registra el secreto en los logs.
+4. El endpoint es idempotente: utiliza `clave_idempotencia` única en `envios_correo` para evitar reenvíos del mismo periodo si se ejecuta más de una vez.
+
 ## Reglas
 
 - **Nunca** ejecutar `pnpm db:seed` ni `pnpm db:seed:acceso` en producción: crean datos y usuarios ficticios con contraseñas de desarrollo.

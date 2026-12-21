@@ -150,9 +150,17 @@ export interface InvitarUsuarioEntrada {
   ipAddress?: string | null;
 }
 
+export interface ResultadoCorreoInvitacion {
+  enviado: boolean;
+  proveedor: "SIMULADO" | "RESEND";
+  envioId: string | null;
+  error: string | null;
+}
+
 export interface InvitarUsuarioResultado {
   invitacion: InvitacionPanelItem;
   enlaceActivacion: string;
+  correoInvitacion?: ResultadoCorreoInvitacion;
 }
 
 export interface ActivarInvitacionEntrada {
