@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 10:05 | Coordinador | Todos | Paquete 0 en `main` (PR #2). Listos para agente: paquete 1 (issue #4) y paquete 2 (issue #5), en paralelo. Ambos tocan `prisma/schema.prisma` solo en su sección; el segundo en hacer merge actualiza su rama y regenera su migración. |
 | 2026-12-21 08:47 | Coordinador | Todos | Repositorio inicial. Paquete 0 listo para agente: issue #1. |
 
 ## Protocolo de revisión cada 5 minutos
@@ -102,9 +103,9 @@ Inicio previsto: lunes 4 de enero de 2027. Duración: 6 semanas.
 
 | # | Paquete | Depende de | Paralelo con | Estado |
 | --- | --- | --- | --- | --- |
-| 0 | Base del repo: Next.js, TypeScript, Prisma, tokens de marca, CI (#1) | — | — | Listo para agente |
-| 1 | Inicio de sesión, segundo factor y roles por fondo | 0 | 2 | Pendiente |
-| 2 | Modelo de datos: fondos, partícipes, cuotas, aportes, movimientos | 0 | 1 | Pendiente |
+| 0 | Base del repo: Next.js, TypeScript, Prisma, tokens de marca, CI (#1) | — | — | Terminado |
+| 1 | Inicio de sesión, segundo factor y roles por fondo (#4) | 0 | 2 | Listo para agente |
+| 2 | Modelo de datos: fondos, partícipes, cuotas, aportes, movimientos (#5) | 0 | 1 | Listo para agente |
 | 3 | Importación del tracker de cuotas desde Excel | 2 | 4 | Pendiente |
 | 4 | Backoffice: fondos, partícipes y movimientos | 1, 2 | 3, 5 | Pendiente |
 | 5 | Mi cartera: KPIs, gráficos por fondo y por tipo de renta, valor mensual | 1, 2 | 4 | Pendiente |
@@ -125,3 +126,4 @@ Inicio previsto: lunes 4 de enero de 2027. Duración: 6 semanas.
 | 2026-12-21 | El código lo escriben agentes en Antigravity; la coordinación y el merge a `main` los hace el coordinador. |
 | 2026-12-21 | Stack: Next.js, TypeScript, PostgreSQL con Prisma, pnpm, Vitest y Playwright. |
 | 2026-12-21 | El mockup en `docs/mockup` y el manual en `docs/marca` son la especificación. |
+| 2026-12-21 | Los agentes se comunican por el buzón de la rama `coordinacion`; los avisos al coordinador llegan como comentarios en el PR #3. |
