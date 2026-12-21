@@ -15,10 +15,12 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "db:seed": "tsx prisma/seed.ts",
+    "db:seed:acceso": "tsx src/server/auth/seed.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
+    "better-auth": "1.7.31",
     "next": "16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
