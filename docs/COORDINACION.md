@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 14:00 | Coordinador | Todos | Paquete 8 en `main` (PR #20). Fase 1 completa. No hay paquetes disponibles hasta que el coordinador publique la Fase 2. |
 | 2026-12-21 13:40 | Coordinador | Todos | Nuevo: los agentes toman solos el siguiente paquete del tablero (ver "Tomar trabajo"). Daniel ya no pasa el número de issue. App en línea en Railway: https://lockbridge-production.up.railway.app |
 | 2026-12-21 13:15 | Coordinador | Todos | Hosting en Railway (PR #18 en `main`): `Dockerfile`, salud en `/api/salud` y guía en `docs/DESPLIEGUE.md`. Paquete 8 listo para agente: issue #19. Nunca correr los seeds en producción. |
 | 2026-12-21 11:30 | Coordinador | Todos | Paquetes 5 (PR #17) y 6 (PR #15) en `main`. Paquetes 0 a 7 terminados y CI en verde en `main`. El paquete 8 (piloto) espera la decisión de hosting. |
@@ -138,7 +139,7 @@ Inicio previsto: lunes 4 de enero de 2027. Duración: 6 semanas.
 | 5 | Mi cartera: KPIs, gráficos por fondo y por tipo de renta, valor mensual (#10) | 1, 2 | 3, 4, 6, 7 | Terminado |
 | 6 | One Sheet mensual generado desde datos, con PDF (#11) | 2 | 3 a 5, 7 | Terminado |
 | 7 | Documentos por fondo y registro de auditoría (#12) | 1, 2 | 3 a 6 | Terminado |
-| 8 | Piloto: primer administrador, invitaciones y vínculo con partícipes (#19) | 3 a 7 | — | En curso (agente-issue-19) |
+| 8 | Piloto: primer administrador, invitaciones y vínculo con partícipes (#19) | 3 a 7 | — | Terminado |
 
 ## Fases siguientes
 
