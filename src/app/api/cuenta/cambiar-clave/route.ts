@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { portalPrincipalPorRol, requiereSegundoFactor } from "@/lib/acceso";
+import { debeConfigurarSegundoFactor, portalPrincipalPorRol } from "@/lib/acceso";
 import { obtenerUsuarioDesdeHeaders } from "@/server/auth/session";
 import { obtenerIpSolicitud, responderErrorUsuario, servicioUsuarios } from "@/server/usuarios";
 
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         ok: true,
-        requiereConfigurar2fa: requiereSegundoFactor(usuario.rol) && !usuario.twoFactorEnabled,
+        requiereConfigurar2fa: debeConfigurarSegundoFactor(usuario),
         destinoPrincipal: portalPrincipalPorRol(usuario.rol),
       },
       { status: 200, headers: { "Cache-Control": "no-store" } },

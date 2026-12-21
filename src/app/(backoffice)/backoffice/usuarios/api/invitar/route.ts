@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requiereSegundoFactor } from "@/lib/acceso";
+import { debeConfigurarSegundoFactor } from "@/lib/acceso";
 import { obtenerUsuarioDesdeHeaders } from "@/server/auth/session";
 import {
   obtenerIpSolicitud,
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     if (
       usuario.rol !== "ADMIN" ||
       usuario.requiereCambioClave ||
-      (requiereSegundoFactor(usuario.rol) && !usuario.twoFactorEnabled)
+      debeConfigurarSegundoFactor(usuario)
     ) {
       return NextResponse.json(
         { error: "Solo un administrador puede invitar usuarios." },

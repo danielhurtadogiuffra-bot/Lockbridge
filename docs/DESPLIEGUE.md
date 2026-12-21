@@ -36,6 +36,44 @@ ADMIN_PASSWORD_TEMPORAL="reemplazar-por-clave-temporal-segura" \
 - En el primer ingreso a `/ingresar`, la plataforma exige cambiar la contraseña temporal en `/cambiar-clave` y luego activar la verificación en dos pasos en `/segundo-factor?configurar=1` antes de acceder a `/backoffice`.
 - Con esa sesión ya activa, el resto del equipo e inversionistas se invitan desde `/backoffice/usuarios` (enlace de un solo uso con vigencia de 72 horas), donde también se vincula cada usuario `INVERSIONISTA` con su partícipe mediante `Participe.usuarioId`.
 
+## Inicio de sesión con Microsoft 365 (Entra ID)
+
+El equipo interno (`ADMIN`, `BACKOFFICE`, `INVERSIONES` y `COMITE`) puede ingresar con su cuenta corporativa de Microsoft 365 en lugar de contraseña y segundo factor propios. Los inversionistas continúan ingresando con correo y contraseña.
+
+Si faltan `MICROSOFT_CLIENT_ID` o `MICROSOFT_CLIENT_SECRET`, o si `MICROSOFT_TENANT_ID` no apunta al tenant único de Lockbridge, el inicio de sesión con correo y contraseña sigue funcionando con normalidad y el botón **Entrar con Microsoft** permanece oculto en `/ingresar`.
+
+### 1. Registro de la aplicación en Microsoft Entra ID
+
+1. En el centro de administración de **Microsoft Entra ID**, ve a **Identity → Applications → App registrations → New registration**.
+2. Nombre sugerido: `Lockbridge Plataforma`.
+3. En **Supported account types**, elige **Accounts in this organizational directory only (Single tenant)**.
+4. En **Redirect URI**, selecciona plataforma **Web** y registra la URL exacta de callback de producción:
+   - `https://<dominio>/api/auth/callback/microsoft`
+   - (Por ejemplo: `https://lockbridge-production.up.railway.app/api/auth/callback/microsoft` y, si corresponde, la URL del dominio propio.)
+   - Para pruebas locales, puedes agregar también `http://localhost:3000/api/auth/callback/microsoft` en un registro separado de desarrollo.
+5. En **Overview**, copia:
+   - **Application (client) ID** → `MICROSOFT_CLIENT_ID`.
+   - **Directory (tenant) ID** → `MICROSOFT_TENANT_ID` (usa siempre el identificador único del tenant, nunca `common`, `organizations` ni `consumers`).
+6. En **Certificates & secrets → Client secrets → New client secret**, genera un secreto y copia inmediatamente su **Value** (no el Secret ID) → `MICROSOFT_CLIENT_SECRET`. Programa un recordatorio antes de su fecha de vencimiento para rotarlo.
+7. En **Token configuration → Add optional claim → ID**, agrega el claim `email` (y opcionalmente `xms_edov` si tu tenant lo habilita) para garantizar la entrega explícita del correo corporativo.
+
+### 2. Variables de entorno en Railway
+
+| Variable | Valor |
+| --- | --- |
+| `MICROSOFT_CLIENT_ID` | Application (client) ID del registro de aplicación en Entra ID |
+| `MICROSOFT_CLIENT_SECRET` | Value del client secret generado en Entra ID (solo en variables de Railway, nunca en el repositorio) |
+| `MICROSOFT_TENANT_ID` | Directory (tenant) ID único de Lockbridge (se rechazan `common`, `organizations` y `consumers`) |
+| `MICROSOFT_ALLOWED_DOMAIN` | Dominio corporativo exacto autorizado, por ejemplo `lockbridge.pe` (si se omite, se usa `lockbridge.pe`) |
+
+### 3. Reglas de acceso y auditoría
+
+- Solo se admiten cuentas miembro del tenant configurado cuyo correo pertenezca exactamente a `MICROSOFT_ALLOWED_DOMAIN` (se rechazan subdominios, dominios parecidos y cuentas externas invitadas en el tenant).
+- El rol y los fondos asignados **no** provienen de Microsoft: salen exclusivamente de la cuenta interna existente o de una `InvitacionUsuario` vigente creada por un administrador desde `/backoffice/usuarios`. Un usuario del dominio sin invitación vigente no puede ingresar.
+- Los ingresos aprobados se registran en `AuditLog` con `AUTH_LOGIN_MICROSOFT_SUCCESS` (y `INVITACION_ACEPTADA` cuando se activa una invitación por primera vez). Los intentos rechazados quedan registrados con `AUTH_MICROSOFT_REJECTED` y el motivo correspondiente.
+- Una cuenta interna vinculada a Microsoft 365 (`Account` con `providerId: "microsoft"`) ingresa **solo** por Microsoft y no usa contraseña ni segundo factor propio. Si intenta ingresar con correo y clave, la plataforma rechaza el intento y lo registra en `AuditLog`.
+- Quienes no tienen cuenta de Microsoft vinculada siguen sujetos a `SEGUNDO_FACTOR_OBLIGATORIO`.
+
 ## Correo transaccional y tareas programadas
 
 La plataforma envía todos sus correos mediante el adaptador `src/integrations/correo/`. Sin configuración adicional funciona en modo simulado: guarda cada envío en la tabla `envios_correo` y permite revisarlo desde `/backoffice/correos` sin enviar correos externos.

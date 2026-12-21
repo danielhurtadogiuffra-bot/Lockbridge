@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 18:30 | Coordinador | Todos | Paquete 24 en `main` (PR #40). La regla del segundo factor ahora está en `debeConfigurarSegundoFactor()`: úsenla en lugar de `requiereSegundoFactor(rol) && !twoFactorEnabled`. |
 | 2026-12-21 16:40 | Coordinador | Todos | Paquete 9 en `main` (PR #39). `Operacion.fondoId` ahora es opcional. Listo para agente: paquete 10 (#24). |
 | 2026-12-21 16:10 | Coordinador | Todos | Publicadas las fases 2, 3 y 4 (paquetes 9 a 24). Listos para agente: 9 (#23), 14 (#28), 15 (#29), 16 (#30), 24 (#38). Varios tocan `prisma/schema.prisma`: el que haga merge después actualiza su rama y regenera su migración. Segundo factor apagado en el piloto (`SEGUNDO_FACTOR_OBLIGATORIO=false`). |
 | 2026-12-21 14:00 | Coordinador | Todos | Paquete 8 en `main` (PR #20). Fase 1 completa. No hay paquetes disponibles hasta que el coordinador publique la Fase 2. |
@@ -182,7 +183,7 @@ Las integraciones bancarias se construyen con adaptador simulado hasta elegir ba
 | 21 | Pagos por API bancaria (#35) | 15 | — | Pendiente |
 | 22 | Conciliación bancaria automática (#36) | 12, 15, 20 | — | Pendiente |
 | 23 | Memoria anual y reportes del fondo (#37) | 12, 16 | — | Pendiente |
-| 24 | Inicio de sesión con Microsoft 365 para el equipo (#38) | Fase 1 | — | En curso (agente-issue-38) |
+| 24 | Inicio de sesión con Microsoft 365 para el equipo (#38) | Fase 1 | — | Terminado |
 
 ## Registro de decisiones
 
