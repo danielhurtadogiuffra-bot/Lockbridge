@@ -2,14 +2,18 @@ export {
   type AccionAcceso,
   type AsignacionFondoAcceso,
   type UsuarioAcceso,
+  debeConfigurarSegundoFactor,
   puede,
 } from "./permisos";
 export {
   ETIQUETA_ROL,
   ROLES_INTERNOS,
   ROLES_USUARIO,
+  type OpcionesSegundoFactor,
   type PortalId,
+  type RolInterno,
   type RolUsuario,
+  esRolInterno,
   esRolUsuario,
   portalPrincipalPorRol,
   puedeAccederPortal,

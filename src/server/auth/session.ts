@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { type UsuarioAcceso, esRolUsuario } from "@/lib/acceso";
+import { type UsuarioAcceso, esRolInterno, esRolUsuario } from "@/lib/acceso";
 import { auth } from "./config";
 import { prisma } from "./prisma";
 
@@ -29,6 +29,15 @@ export async function obtenerUsuarioDesdeHeaders(
           rol: true,
         },
       },
+      accounts: {
+        where: {
+          providerId: "microsoft",
+        },
+        select: {
+          id: true,
+        },
+        take: 1,
+      },
     },
   });
 
@@ -36,12 +45,15 @@ export async function obtenerUsuarioDesdeHeaders(
     return null;
   }
 
+  const autenticadoConMicrosoft = usuarioDb.accounts.length > 0 && esRolInterno(usuarioDb.rol);
+
   return {
     id: usuarioDb.id,
     email: usuarioDb.email,
     nombre: usuarioDb.name,
     rol: usuarioDb.rol,
     twoFactorEnabled: Boolean(usuarioDb.twoFactorEnabled),
+    autenticadoConMicrosoft,
     requiereCambioClave: Boolean(usuarioDb.requiereCambioClave),
     asignaciones: usuarioDb.asignaciones
       .filter((asignacion) => esRolUsuario(asignacion.rol))

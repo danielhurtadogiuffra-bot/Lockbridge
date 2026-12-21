@@ -1,4 +1,4 @@
-import { type UsuarioAcceso, puede, requiereSegundoFactor } from "../acceso";
+import { type UsuarioAcceso, debeConfigurarSegundoFactor, puede } from "../acceso";
 
 function usuarioEquipoActivo(usuario: UsuarioAcceso | null | undefined): usuario is UsuarioAcceso {
   if (!usuario) {
@@ -7,7 +7,7 @@ function usuarioEquipoActivo(usuario: UsuarioAcceso | null | undefined): usuario
   if (usuario.requiereCambioClave) {
     return false;
   }
-  if (requiereSegundoFactor(usuario.rol) && !usuario.twoFactorEnabled) {
+  if (debeConfigurarSegundoFactor(usuario)) {
     return false;
   }
   return usuario.rol === "ADMIN" || usuario.rol === "INVERSIONES" || usuario.rol === "COMITE";
