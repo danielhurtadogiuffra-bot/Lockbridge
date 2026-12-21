@@ -11,6 +11,7 @@ export interface UsuarioAcceso {
   nombre?: string;
   rol: RolUsuario;
   twoFactorEnabled: boolean;
+  autenticadoConMicrosoft?: boolean;
   requiereCambioClave?: boolean;
   asignaciones: AsignacionFondoAcceso[];
 }
@@ -53,6 +54,16 @@ function tieneAsignacion(
   );
 }
 
+export function debeConfigurarSegundoFactor(
+  usuario: Pick<UsuarioAcceso, "rol" | "twoFactorEnabled" | "autenticadoConMicrosoft">,
+): boolean {
+  return (
+    requiereSegundoFactor(usuario.rol, {
+      autenticadoConMicrosoft: usuario.autenticadoConMicrosoft,
+    }) && !usuario.twoFactorEnabled
+  );
+}
+
 export function puede(
   usuario: UsuarioAcceso | null | undefined,
   accion: AccionAcceso,
@@ -66,7 +77,7 @@ export function puede(
     return false;
   }
 
-  if (requiereSegundoFactor(usuario.rol) && !usuario.twoFactorEnabled) {
+  if (debeConfigurarSegundoFactor(usuario)) {
     return false;
   }
 
