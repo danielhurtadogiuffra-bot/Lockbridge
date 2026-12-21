@@ -169,7 +169,7 @@ test.describe("Acceso, segundo factor y roles por portal", () => {
       await page.getByRole("button", { name: "Verificar y continuar" }).click();
 
       await expect(page).toHaveURL(/\/backoffice$/, { timeout: 15000 });
-      await expect(page.getByRole("heading", { name: "Backoffice" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Todos los fondos" })).toBeVisible();
 
       await page.goto("/inversionista");
       await expect(page).toHaveURL(/\/acceso-denegado$/);
