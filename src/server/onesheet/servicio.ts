@@ -532,37 +532,7 @@ export function crearRepositorioPrismaOneSheet(prisma: PrismaClient): Repositori
         };
       }
 
-      if (!usuario.email) {
-        return null;
-      }
-
-      const porCorreoSinVinculo = await prisma.participe.findFirst({
-        where: {
-          correo: usuario.email,
-          usuarioId: null,
-        },
-        select: {
-          id: true,
-          nombre: true,
-          suscripciones: {
-            select: {
-              fondoId: true,
-            },
-          },
-        },
-      });
-
-      if (!porCorreoSinVinculo) {
-        return null;
-      }
-
-      return {
-        participeId: porCorreoSinVinculo.id,
-        nombre: porCorreoSinVinculo.nombre,
-        fondosSuscritosIds: Array.from(
-          new Set(porCorreoSinVinculo.suscripciones.map((s) => s.fondoId)),
-        ),
-      };
+      return null;
     },
   };
 }

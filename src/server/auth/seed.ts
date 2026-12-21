@@ -49,7 +49,7 @@ const USUARIOS_SEED: DefinicionUsuarioSeed[] = [
     name: "Lucía Mendoza",
     rol: "ADMIN",
     habilitar2fa: true,
-    fondos: ["fondo-1", "fondo-2"],
+    fondos: ["fnd-and-01", "fnd-pac-02"],
   },
   {
     id: "seed-user-backoffice",
@@ -57,7 +57,7 @@ const USUARIOS_SEED: DefinicionUsuarioSeed[] = [
     name: "Carlos Paredes",
     rol: "BACKOFFICE",
     habilitar2fa: true,
-    fondos: ["fondo-1"],
+    fondos: ["fnd-and-01"],
   },
   {
     id: "seed-user-inversiones",
@@ -65,7 +65,7 @@ const USUARIOS_SEED: DefinicionUsuarioSeed[] = [
     name: "Valeria Quispe",
     rol: "INVERSIONES",
     habilitar2fa: true,
-    fondos: ["fondo-1"],
+    fondos: ["fnd-and-01"],
   },
   {
     id: "seed-user-comite",
@@ -73,7 +73,7 @@ const USUARIOS_SEED: DefinicionUsuarioSeed[] = [
     name: "Jorge Salazar",
     rol: "COMITE",
     habilitar2fa: true,
-    fondos: ["fondo-1"],
+    fondos: ["fnd-and-01"],
   },
   {
     id: "seed-user-inversionista",
@@ -81,7 +81,7 @@ const USUARIOS_SEED: DefinicionUsuarioSeed[] = [
     name: "Ana Torres",
     rol: "INVERSIONISTA",
     habilitar2fa: false,
-    fondos: ["fondo-1"],
+    fondos: ["fnd-and-01"],
   },
 ];
 

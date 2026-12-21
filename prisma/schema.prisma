@@ -88,10 +88,11 @@ model Fondo {
   createdAt    DateTime    @default(now()) @map("created_at")
   updatedAt    DateTime    @updatedAt @map("updated_at")
 
-  cuentasBancarias CuentaBancariaFondo[]
-  operaciones      Operacion[]
-  suscripciones    Suscripcion[]
+  cuentasBancarias  CuentaBancariaFondo[]
+  operaciones       Operacion[]
+  suscripciones     Suscripcion[]
   valoresCuota      ValorCuota[]
+  asignaciones      AsignacionFondo[]
   documentos        Documento[]
   reportesMensuales ReporteMensual[]
 
@@ -335,6 +336,7 @@ model AsignacionFondo {
   rol       RolUsuario
   createdAt DateTime   @default(now()) @map("created_at")
   usuario   User       @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  fondo     Fondo      @relation(fields: [fondoId], references: [id], onDelete: Cascade)
 
   @@unique([usuarioId, fondoId, rol])
   @@index([usuarioId])
