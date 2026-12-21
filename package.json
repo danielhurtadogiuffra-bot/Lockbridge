@@ -1,0 +1,38 @@
+{
+  "name": "lockbridge-platform",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" \"src/app/**/*.css\" \"scripts/**/*.ts\" \"tests/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"src/app/**/*.css\" \"scripts/**/*.ts\" \"tests/**/*.ts\"",
+    "tokens:build": "tsx scripts/build-tokens.ts",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "next": "16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.3",
+    "prettier": "^3.10.3",
+    "prisma": "^6.19.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
