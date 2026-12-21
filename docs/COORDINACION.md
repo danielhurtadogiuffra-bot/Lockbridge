@@ -2,6 +2,21 @@
 
 Este documento dice quién hace qué y cómo fluye el trabajo. Los agentes lo leen antes de cada issue.
 
+## Novedades
+
+Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, para quién y qué cambia.
+
+| Fecha y hora (Lima) | De | Para | Novedad |
+| --- | --- | --- | --- |
+| 2026-12-21 08:45 | Coordinador | Todos | Repositorio inicial. Paquete 0 listo para agente. |
+
+## Protocolo de revisión cada 5 minutos
+
+- **Agentes:** cada 5 minutos de trabajo, y siempre antes de hacer commit, ejecutan `git fetch origin main` y leen la sección "Novedades" de `origin/main:docs/COORDINACION.md`. Si hay una entrada nueva para ellos o para "Todos", la aplican antes de seguir.
+- **Agentes:** cuando necesitan algo del coordinador, no editan este archivo en su rama; comentan en su issue o pull request.
+- **Coordinador:** recibe al instante cada pull request, comentario y resultado de CI. Publica aquí las novedades que afectan a todos (cambios de reglas, paquetes liberados, archivos bloqueados) y las sube a `main`.
+- **Daniel:** revisa "Novedades" y el tablero para saber qué agente lanzar a continuación.
+
 ## Roles
 
 | Rol | Quién | Hace |

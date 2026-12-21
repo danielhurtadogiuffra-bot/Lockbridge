@@ -21,6 +21,7 @@ La especificación funcional es el mockup en `docs/mockup/*.dc.html`. El sistema
 5. **Nunca** hagas push ni merge a `main`. El merge lo hace el coordinador después de revisar.
 6. Si el coordinador pide cambios en el PR, corrígelos en la misma rama.
 7. Si algo del issue es ambiguo, pregunta en el issue. No inventes reglas de negocio.
+8. **Cada 5 minutos** y antes de cada commit: `git fetch origin main` y lee la sección "Novedades" de `origin/main:docs/COORDINACION.md`. Aplica lo que sea para ti o para "Todos" antes de continuar.
 
 ## Stack
 
