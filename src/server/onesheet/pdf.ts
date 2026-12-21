@@ -1,4 +1,4 @@
-import { chromium } from "@playwright/test";
+import { chromium } from "playwright-core";
 import { renderizarHtmlPdfOneSheet } from "../../components/onesheet/html-pdf";
 import type { DatosOneSheet, DatosOneSheetVista } from "../../lib/onesheet";
 
@@ -6,14 +6,23 @@ export interface OpcionesGenerarPdfOneSheet {
   mostrarBloqueInversion?: boolean;
 }
 
+export function resolverExecutablePathPdf(
+  valorEnv: string | undefined = process.env.PDF_CHROMIUM_PATH,
+): string | undefined {
+  const limpio = valorEnv?.trim();
+  return limpio ? limpio : undefined;
+}
+
 export async function generarPdfOneSheet(
   datos: DatosOneSheet | DatosOneSheetVista,
   opciones?: OpcionesGenerarPdfOneSheet,
 ): Promise<Buffer> {
   const html = renderizarHtmlPdfOneSheet(datos, opciones);
+  const executablePath = resolverExecutablePathPdf();
 
   const browser = await chromium.launch({
     args: ["--no-sandbox", "--disable-setuid-sandbox"],
+    ...(executablePath ? { executablePath } : {}),
   });
 
   try {
