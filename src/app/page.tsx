@@ -74,10 +74,9 @@ export default function HomePage() {
             </div>
             <h2 className="lb-card-title">Originación y comité</h2>
             <p className="lb-card-desc">
-              Pipeline de operaciones por fondo, evaluación, presentación a comité y supervisión por
-              proyecto.
+              Operaciones por fondo: evaluación, presentación a comité y supervisión por proyecto.
             </p>
-            <span className="lb-card-cta">Abrir pipeline →</span>
+            <span className="lb-card-cta">Ver fondos y operaciones →</span>
           </Link>
 
           <Link className="lb-card" href="/backoffice">
@@ -106,21 +105,6 @@ export default function HomePage() {
             <span className="lb-card-cta">Ir al backoffice →</span>
           </Link>
         </nav>
-
-        <section className="lb-metrics" aria-label="Indicadores de referencia ficticios">
-          <div className="lb-metric">
-            <span className="lb-metric-value">5</span>
-            <span className="lb-metric-label">fondos activos (ficticio)</span>
-          </div>
-          <div className="lb-metric">
-            <span className="lb-metric-value">US$ 7.4 M</span>
-            <span className="lb-metric-label">patrimonio administrado (ficticio)</span>
-          </div>
-          <div className="lb-metric">
-            <span className="lb-metric-value">34</span>
-            <span className="lb-metric-label">partícipes hoy · meta 100+ (ficticio)</span>
-          </div>
-        </section>
       </main>
     </div>
   );
