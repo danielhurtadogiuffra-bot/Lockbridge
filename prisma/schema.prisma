@@ -92,6 +92,7 @@ model Fondo {
   operaciones      Operacion[]
   suscripciones    Suscripcion[]
   valoresCuota     ValorCuota[]
+  documentos       Documento[]
 
   @@map("fondos")
 }
@@ -338,5 +339,41 @@ model AsignacionFondo {
   @@index([usuarioId])
   @@index([fondoId])
   @@map("asignaciones_fondo")
+}
+
+// === Documentos ===
+
+enum TipoDocumento {
+  REGLAMENTO
+  CONTRATO
+  REPORTE
+  SESION_SEGUIMIENTO
+  OTRO
+}
+
+model Documento {
+  id                        String        @id @default(cuid())
+  fondoId                   String        @map("fondo_id")
+  codigoDocumento           String        @map("codigo_documento")
+  tipo                      TipoDocumento
+  nombre                    String
+  nombreArchivo             String        @map("nombre_archivo")
+  mimeType                  String        @map("mime_type")
+  tamanoBytes               Int           @map("tamano_bytes")
+  version                   Int
+  esActual                  Boolean       @default(true) @map("es_actual")
+  ruta                      String
+  hashSha256                String        @map("hash_sha256")
+  visibleParaInversionistas Boolean       @default(false) @map("visible_para_inversionistas")
+  subidoPorId               String        @map("subido_por_id")
+  subidoPorCorreo           String        @map("subido_por_correo")
+  createdAt                 DateTime      @default(now()) @map("created_at")
+
+  fondo Fondo @relation(fields: [fondoId], references: [id], onDelete: Restrict)
+
+  @@unique([fondoId, codigoDocumento, version])
+  @@index([fondoId, esActual])
+  @@index([fondoId, visibleParaInversionistas])
+  @@map("documentos")
 }
 
