@@ -23,3 +23,216 @@ model AuditLog {
   @@index([createdAt])
   @@map("audit_logs")
 }
+
+// === Fondos ===
+
+enum Moneda {
+  PEN
+  USD
+}
+
+enum TipoRenta {
+  FIJA
+  VARIABLE
+}
+
+enum EstadoFondo {
+  EN_CAPTACION
+  ACTIVO
+  EN_LIQUIDACION
+  LIQUIDADO
+}
+
+enum TipoOperacion {
+  PRESTAMO
+  TITULIZACION_VARIABLE_CASCADA
+  TITULIZACION_VARIABLE_PURA
+  TITULIZACION_FIJA
+}
+
+enum EstadoOperacion {
+  EN_EVALUACION
+  EN_COMITE
+  VIGENTE
+  EN_VIGILANCIA
+  PAGADA
+}
+
+enum TipoPersona {
+  NATURAL
+  JURIDICA
+}
+
+enum TipoAbono {
+  INTERES
+  CAPITAL
+  DIVIDENDO
+}
+
+enum EstadoAbono {
+  PROGRAMADO
+  PAGADO
+  ANULADO
+}
+
+model Fondo {
+  id           String      @id @default(cuid())
+  codigo       String      @unique
+  nombre       String
+  moneda       Moneda
+  tipoRenta    TipoRenta   @map("tipo_renta")
+  estado       EstadoFondo
+  fechaInicio  DateTime    @map("fecha_inicio")
+  plazoMeses   Int         @map("plazo_meses")
+  tasaObjetivo Decimal     @map("tasa_objetivo") @db.Decimal(5, 2)
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+
+  cuentasBancarias CuentaBancariaFondo[]
+  operaciones      Operacion[]
+  suscripciones    Suscripcion[]
+  valoresCuota     ValorCuota[]
+
+  @@map("fondos")
+}
+
+model CuentaBancariaFondo {
+  id                String   @id @default(cuid())
+  fondoId           String   @map("fondo_id")
+  banco             String
+  moneda            Moneda
+  numeroEnmascarado String   @map("numero_enmascarado")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  fondo       Fondo                @relation(fields: [fondoId], references: [id], onDelete: Restrict)
+  movimientos MovimientoBancario[]
+
+  @@index([fondoId])
+  @@map("cuentas_bancarias_fondo")
+}
+
+model Operacion {
+  id        String          @id @default(cuid())
+  fondoId   String          @map("fondo_id")
+  nombre    String
+  tipo      TipoOperacion
+  monto     Decimal         @db.Decimal(18, 2)
+  moneda    Moneda
+  estado    EstadoOperacion
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  fondo Fondo @relation(fields: [fondoId], references: [id], onDelete: Restrict)
+
+  @@index([fondoId])
+  @@map("operaciones")
+}
+
+model Participe {
+  id                   String      @id @default(cuid())
+  tipoPersona          TipoPersona @map("tipo_persona")
+  nombre               String
+  documentoEnmascarado String      @map("documento_enmascarado")
+  correo               String      @unique
+  usuarioId            String?     @unique @map("usuario_id")
+  createdAt            DateTime    @default(now()) @map("created_at")
+  updatedAt            DateTime    @updatedAt @map("updated_at")
+
+  suscripciones Suscripcion[]
+
+  @@map("participes")
+}
+
+model Suscripcion {
+  id                String   @id @default(cuid())
+  participeId       String   @map("participe_id")
+  fondoId           String   @map("fondo_id")
+  fecha             DateTime
+  moneda            Moneda
+  montoComprometido Decimal  @map("monto_comprometido") @db.Decimal(18, 2)
+  cuotas            Decimal  @db.Decimal(18, 8)
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  participe Participe @relation(fields: [participeId], references: [id], onDelete: Restrict)
+  fondo     Fondo     @relation(fields: [fondoId], references: [id], onDelete: Restrict)
+  aportes   Aporte[]
+  abonos    Abono[]
+
+  @@index([participeId])
+  @@index([fondoId])
+  @@map("suscripciones")
+}
+
+model Aporte {
+  id              String   @id @default(cuid())
+  suscripcionId   String   @map("suscripcion_id")
+  fecha           DateTime
+  moneda          Moneda
+  monto           Decimal  @db.Decimal(18, 2)
+  cuotasEmitidas  Decimal  @map("cuotas_emitidas") @db.Decimal(18, 8)
+  valorCuotaUsado Decimal  @map("valor_cuota_usado") @db.Decimal(18, 8)
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  suscripcion        Suscripcion         @relation(fields: [suscripcionId], references: [id], onDelete: Restrict)
+  movimientoBancario MovimientoBancario?
+
+  @@index([suscripcionId])
+  @@map("aportes")
+}
+
+model ValorCuota {
+  id        String   @id @default(cuid())
+  fondoId   String   @map("fondo_id")
+  fecha     DateTime
+  moneda    Moneda
+  valor     Decimal  @db.Decimal(18, 8)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  fondo Fondo @relation(fields: [fondoId], references: [id], onDelete: Restrict)
+
+  @@unique([fondoId, fecha])
+  @@index([fondoId])
+  @@map("valores_cuota")
+}
+
+model Abono {
+  id              String      @id @default(cuid())
+  suscripcionId   String      @map("suscripcion_id")
+  fechaProgramada DateTime    @map("fecha_programada")
+  fechaPagada     DateTime?   @map("fecha_pagada")
+  tipo            TipoAbono
+  moneda          Moneda
+  monto           Decimal     @db.Decimal(18, 2)
+  estado          EstadoAbono
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+
+  suscripcion        Suscripcion         @relation(fields: [suscripcionId], references: [id], onDelete: Restrict)
+  movimientoBancario MovimientoBancario?
+
+  @@index([suscripcionId])
+  @@index([estado, fechaProgramada])
+  @@map("abonos")
+}
+
+model MovimientoBancario {
+  id          String   @id @default(cuid())
+  cuentaId    String   @map("cuenta_id")
+  fecha       DateTime
+  descripcion String
+  monto       Decimal  @db.Decimal(18, 2)
+  moneda      Moneda
+  aporteId    String?  @unique @map("aporte_id")
+  abonoId     String?  @unique @map("abono_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  cuenta CuentaBancariaFondo @relation(fields: [cuentaId], references: [id], onDelete: Restrict)
+  aporte Aporte?             @relation(fields: [aporteId], references: [id], onDelete: SetNull)
+  abono  Abono?              @relation(fields: [abonoId], references: [id], onDelete: SetNull)
+
+  @@index([cuentaId, fecha])
+  @@map("movimientos_bancarios")
+}
+
