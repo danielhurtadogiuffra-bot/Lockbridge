@@ -242,8 +242,8 @@ export const SEED_OPERACIONES: readonly SeedOperacion[] = [
   {
     id: "opr-002",
     fondoId: "fnd-and-01",
-    nombre: "Descuento de facturas Agroindustria Mantaro",
-    tipo: "TITULIZACION_FIJA",
+    nombre: "Préstamo para campaña agrícola Agroindustria Mantaro",
+    tipo: "PRESTAMO",
     monto: "850000.00",
     moneda: "PEN",
     estado: "VIGENTE",
