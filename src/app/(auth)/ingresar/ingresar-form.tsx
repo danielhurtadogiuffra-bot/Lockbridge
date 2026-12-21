@@ -7,7 +7,6 @@ import {
   esRolUsuario,
   portalPrincipalPorRol,
   puedeAccederPortal,
-  requiereSegundoFactor,
   resolverPortalDeRuta,
   validarDestinoInterno,
 } from "@/lib/acceso";
@@ -21,6 +20,7 @@ interface EstadoSesion {
   autenticado: boolean;
   rol?: string;
   twoFactorEnabled?: boolean;
+  requiereConfigurar2fa?: boolean;
   requiereCambioClave?: boolean;
   destinoPrincipal?: string;
 }
@@ -104,7 +104,7 @@ export function IngresarForm({ destinoInicial }: IngresarFormProps) {
         return;
       }
 
-      if (requiereSegundoFactor(estado.rol) && !estado.twoFactorEnabled) {
+      if (estado.requiereConfigurar2fa) {
         const params = new URLSearchParams({ configurar: "1", destino: destinoFinal });
         window.location.assign(`/segundo-factor?${params.toString()}`);
         return;

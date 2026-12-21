@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { portalPrincipalPorRol } from "@/lib/acceso";
+import { portalPrincipalPorRol, requiereSegundoFactor } from "@/lib/acceso";
 import { obtenerUsuarioDesdeHeaders } from "@/server/auth/session";
 
 export const runtime = "nodejs";
@@ -23,6 +23,7 @@ export async function GET(request: Request) {
       autenticado: true,
       rol: usuario.rol,
       twoFactorEnabled: usuario.twoFactorEnabled,
+      requiereConfigurar2fa: requiereSegundoFactor(usuario.rol) && !usuario.twoFactorEnabled,
       requiereCambioClave: Boolean(usuario.requiereCambioClave),
       email: usuario.email ?? "",
       destinoPrincipal: portalPrincipalPorRol(usuario.rol),

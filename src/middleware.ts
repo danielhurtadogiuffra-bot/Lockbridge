@@ -1,16 +1,12 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { type NextRequest, NextResponse } from "next/server";
-import {
-  esRolUsuario,
-  puedeAccederPortal,
-  requiereSegundoFactor,
-  resolverPortalDeRuta,
-} from "@/lib/acceso";
+import { esRolUsuario, puedeAccederPortal, resolverPortalDeRuta } from "@/lib/acceso";
 
 interface EstadoSesionRespuesta {
   autenticado: boolean;
   rol?: string;
   twoFactorEnabled?: boolean;
+  requiereConfigurar2fa?: boolean;
   requiereCambioClave?: boolean;
 }
 
@@ -73,7 +69,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (requiereSegundoFactor(estado.rol) && !estado.twoFactorEnabled) {
+  if (estado.requiereConfigurar2fa) {
     const url = new URL("/segundo-factor", request.url);
     url.searchParams.set("configurar", "1");
     url.searchParams.set("destino", destino);

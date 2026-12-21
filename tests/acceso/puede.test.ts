@@ -29,6 +29,24 @@ describe("política de roles y portales", () => {
     expect(requiereSegundoFactor("INVERSIONISTA")).toBe(false);
   });
 
+  it("permite desactivar el segundo factor con SEGUNDO_FACTOR_OBLIGATORIO=false", () => {
+    const anterior = process.env.SEGUNDO_FACTOR_OBLIGATORIO;
+    process.env.SEGUNDO_FACTOR_OBLIGATORIO = "false";
+    try {
+      expect(requiereSegundoFactor("ADMIN")).toBe(false);
+      expect(requiereSegundoFactor("BACKOFFICE")).toBe(false);
+      expect(
+        puede(crearUsuario({ rol: "ADMIN", twoFactorEnabled: false }), "portal:backoffice"),
+      ).toBe(true);
+    } finally {
+      if (anterior === undefined) {
+        delete process.env.SEGUNDO_FACTOR_OBLIGATORIO;
+      } else {
+        process.env.SEGUNDO_FACTOR_OBLIGATORIO = anterior;
+      }
+    }
+  });
+
   it("asigna el portal principal correcto por rol", () => {
     expect(portalPrincipalPorRol("INVERSIONISTA")).toBe("/inversionista");
     expect(portalPrincipalPorRol("INVERSIONES")).toBe("/equipo");
