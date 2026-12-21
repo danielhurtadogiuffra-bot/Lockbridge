@@ -26,6 +26,35 @@ function esRutaSegundoFactor(pathname: string): boolean {
   return pathname === "/segundo-factor" || pathname.startsWith("/segundo-factor/");
 }
 
+/**
+ * Consulta el estado de la sesión al propio servidor. Primero por la dirección
+ * interna del contenedor (detrás del proxy de Railway, request.url puede
+ * apuntar al dominio público o a 0.0.0.0) y, si falla, por request.url.
+ */
+async function consultarEstadoSesion(request: NextRequest): Promise<EstadoSesionRespuesta> {
+  const puerto = process.env.PORT ?? "3000";
+  const bases = [`http://127.0.0.1:${puerto}`, request.url];
+  let ultimoError: unknown = null;
+
+  for (const base of bases) {
+    try {
+      const respuesta = await fetch(new URL("/api/auth/estado", base), {
+        headers: { cookie: request.headers.get("cookie") ?? "" },
+        cache: "no-store",
+        redirect: "manual",
+      });
+      if (respuesta.ok) {
+        return (await respuesta.json()) as EstadoSesionRespuesta;
+      }
+      ultimoError = new Error(`HTTP ${respuesta.status} desde ${base}`);
+    } catch (error) {
+      ultimoError = error;
+    }
+  }
+
+  throw ultimoError ?? new Error("Sin respuesta de /api/auth/estado");
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const destino = `${pathname}${search}`;
@@ -41,19 +70,9 @@ export async function middleware(request: NextRequest) {
 
   let estado: EstadoSesionRespuesta;
   try {
-    const respuesta = await fetch(new URL("/api/auth/estado", request.url), {
-      headers: {
-        cookie: request.headers.get("cookie") ?? "",
-      },
-      cache: "no-store",
-    });
-
-    if (!respuesta.ok) {
-      return esSegundoFactor ? NextResponse.next() : redirigirAIngresar(request, destino);
-    }
-
-    estado = (await respuesta.json()) as EstadoSesionRespuesta;
-  } catch {
+    estado = await consultarEstadoSesion(request);
+  } catch (error) {
+    console.error("[middleware] No se pudo consultar /api/auth/estado:", error);
     return esSegundoFactor ? NextResponse.next() : redirigirAIngresar(request, destino);
   }
 
