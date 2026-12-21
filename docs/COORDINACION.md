@@ -138,7 +138,7 @@ Inicio previsto: lunes 4 de enero de 2027. Duración: 6 semanas.
 | 5 | Mi cartera: KPIs, gráficos por fondo y por tipo de renta, valor mensual (#10) | 1, 2 | 3, 4, 6, 7 | Terminado |
 | 6 | One Sheet mensual generado desde datos, con PDF (#11) | 2 | 3 a 5, 7 | Terminado |
 | 7 | Documentos por fondo y registro de auditoría (#12) | 1, 2 | 3 a 6 | Terminado |
-| 8 | Piloto: primer administrador, invitaciones y vínculo con partícipes (#19) | 3 a 7 | — | Listo para agente |
+| 8 | Piloto: primer administrador, invitaciones y vínculo con partícipes (#19) | 3 a 7 | — | En curso (agente-issue-19) |
 
 ## Fases siguientes
 
