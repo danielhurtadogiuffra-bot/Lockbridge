@@ -91,7 +91,8 @@ model Fondo {
   cuentasBancarias CuentaBancariaFondo[]
   operaciones      Operacion[]
   suscripciones    Suscripcion[]
-  valoresCuota     ValorCuota[]
+  valoresCuota      ValorCuota[]
+  reportesMensuales ReporteMensual[]
 
   @@map("fondos")
 }
@@ -340,3 +341,29 @@ model AsignacionFondo {
   @@map("asignaciones_fondo")
 }
 
+// === One Sheet ===
+
+enum EstadoReporteMensual {
+  BORRADOR
+  PUBLICADO
+}
+
+model ReporteMensual {
+  id                 String               @id @default(cuid())
+  fondoId            String               @map("fondo_id")
+  mes                String
+  resumenEjecutivo   String               @map("resumen_ejecutivo")
+  indicadoresJson    Json                 @map("indicadores_json")
+  estado             EstadoReporteMensual @default(BORRADOR)
+  publicadoPorId     String?              @map("publicado_por_id")
+  publicadoPorCorreo String?              @map("publicado_por_correo")
+  publicadoEn        DateTime?            @map("publicado_en")
+  createdAt          DateTime             @default(now()) @map("created_at")
+  updatedAt          DateTime             @updatedAt @map("updated_at")
+
+  fondo Fondo @relation(fields: [fondoId], references: [id], onDelete: Restrict)
+
+  @@unique([fondoId, mes])
+  @@index([fondoId, estado])
+  @@map("reportes_mensuales")
+}
