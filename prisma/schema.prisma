@@ -95,6 +95,7 @@ model Fondo {
   asignaciones      AsignacionFondo[]
   documentos        Documento[]
   reportesMensuales ReporteMensual[]
+  sesionesComite    SesionComite[]
 
   @@map("fondos")
 }
@@ -137,14 +138,19 @@ model Operacion {
   coberturaDeuda  Decimal?        @map("cobertura_deuda") @db.Decimal(6, 2)
   preventaMinima  Decimal?        @map("preventa_minima") @db.Decimal(6, 2)
   ratingInterno   String?         @map("rating_interno")
+  comiteCerradaEn DateTime?       @map("comite_cerrada_en")
   createdAt       DateTime        @default(now()) @map("created_at")
   updatedAt       DateTime        @updatedAt @map("updated_at")
 
-  fondo              Fondo?              @relation(fields: [fondoId], references: [id], onDelete: Restrict)
-  originador         Originador?         @relation(fields: [originadorId], references: [id], onDelete: SetNull)
-  responsable        User?               @relation("OperacionResponsable", fields: [responsableId], references: [id], onDelete: SetNull)
-  itemsSolicitud     ItemSolicitud[]
-  archivosEvaluacion ArchivoEvaluacion[]
+  fondo                Fondo?                  @relation(fields: [fondoId], references: [id], onDelete: Restrict)
+  originador           Originador?             @relation(fields: [originadorId], references: [id], onDelete: SetNull)
+  responsable          User?                   @relation("OperacionResponsable", fields: [responsableId], references: [id], onDelete: SetNull)
+  itemsSolicitud       ItemSolicitud[]
+  archivosEvaluacion   ArchivoEvaluacion[]
+  presentacionesComite PresentacionComite[]
+  sesionesAgenda       SesionComiteOperacion[]
+  votosComite          VotoComite[]
+  actasComite          ActaComite[]
 
   @@index([fondoId])
   @@index([originadorId])
@@ -286,6 +292,7 @@ model User {
   twoFactors           TwoFactor[]
   asignaciones         AsignacionFondo[]
   operacionesAsignadas Operacion[]       @relation("OperacionResponsable")
+  votosComite          VotoComite[]
 
   @@map("user")
 }
@@ -416,9 +423,11 @@ model Documento {
   subidoPorCorreo           String        @map("subido_por_correo")
   createdAt                 DateTime      @default(now()) @map("created_at")
 
-  fondo              Fondo               @relation(fields: [fondoId], references: [id], onDelete: Restrict)
-  itemsSolicitud     ItemSolicitud[]
-  archivosEvaluacion ArchivoEvaluacion[]
+  fondo                Fondo                @relation(fields: [fondoId], references: [id], onDelete: Restrict)
+  itemsSolicitud       ItemSolicitud[]
+  archivosEvaluacion   ArchivoEvaluacion[]
+  presentacionesComite PresentacionComite[]
+  actasComite          ActaComite[]
 
   @@unique([fondoId, codigoDocumento, version])
   @@index([fondoId, esActual])
@@ -529,3 +538,140 @@ model ArchivoEvaluacion {
   @@index([operacionId])
   @@map("archivos_evaluacion")
 }
+
+// === Comité de inversiones ===
+
+enum EstadoSesionComite {
+  PROGRAMADA
+  EN_CURSO
+  CERRADA
+}
+
+enum DecisionVotoComite {
+  APROBAR
+  APROBAR_CON_CONDICIONES
+  RECHAZAR
+}
+
+enum ResultadoActaComite {
+  APROBADO
+  APROBADO_CON_CONDICIONES
+  RECHAZADO
+}
+
+model PresentacionComite {
+  id              String   @id @default(cuid())
+  operacionId     String   @map("operacion_id")
+  documentoId     String   @map("documento_id")
+  version         Int
+  esActual        Boolean  @default(true) @map("es_actual")
+  notas           String?
+  subidoPorId     String   @map("subido_por_id")
+  subidoPorCorreo String   @map("subido_por_correo")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  operacion Operacion    @relation(fields: [operacionId], references: [id], onDelete: Cascade)
+  documento Documento    @relation(fields: [documentoId], references: [id], onDelete: Restrict)
+  votos     VotoComite[]
+  actas     ActaComite[]
+
+  @@unique([operacionId, version])
+  @@index([operacionId, esActual])
+  @@map("presentaciones_comite")
+}
+
+model SesionComite {
+  id                    String             @id @default(cuid())
+  fondoId               String             @map("fondo_id")
+  titulo                String
+  fechaProgramada       DateTime           @map("fecha_programada")
+  lugarOEnlace          String?            @map("lugar_o_enlace")
+  estado                EstadoSesionComite @default(PROGRAMADA)
+  quorumRequerido       Int                @map("quorum_requerido")
+  miembrosPresentesIds  String[]           @default([]) @map("miembros_presentes_ids")
+  quorumConfirmado      Boolean            @default(false) @map("quorum_confirmado")
+  quorumConfirmadoEn    DateTime?          @map("quorum_confirmado_en")
+  quorumConfirmadoPorId String?            @map("quorum_confirmado_por_id")
+  creadoPorId           String             @map("creado_por_id")
+  creadoPorCorreo       String             @map("creado_por_correo")
+  createdAt             DateTime           @default(now()) @map("created_at")
+  updatedAt             DateTime           @updatedAt @map("updated_at")
+
+  fondo       Fondo                   @relation(fields: [fondoId], references: [id], onDelete: Restrict)
+  operaciones SesionComiteOperacion[]
+  votos       VotoComite[]
+  actas       ActaComite[]
+
+  @@index([fondoId, fechaProgramada])
+  @@map("sesiones_comite")
+}
+
+model SesionComiteOperacion {
+  id          String   @id @default(cuid())
+  sesionId    String   @map("sesion_id")
+  operacionId String   @map("operacion_id")
+  orden       Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  sesion    SesionComite @relation(fields: [sesionId], references: [id], onDelete: Cascade)
+  operacion Operacion    @relation(fields: [operacionId], references: [id], onDelete: Cascade)
+
+  @@unique([sesionId, operacionId])
+  @@index([operacionId])
+  @@map("sesiones_comite_operaciones")
+}
+
+model VotoComite {
+  id                  String             @id @default(cuid())
+  sesionId            String             @map("sesion_id")
+  operacionId         String             @map("operacion_id")
+  presentacionId      String             @map("presentacion_id")
+  presentacionVersion Int                @map("presentacion_version")
+  usuarioId           String             @map("usuario_id")
+  usuarioNombre       String             @map("usuario_nombre")
+  usuarioCorreo       String             @map("usuario_correo")
+  decision            DecisionVotoComite
+  condicion           String?
+  createdAt           DateTime           @default(now()) @map("created_at")
+  updatedAt           DateTime           @updatedAt @map("updated_at")
+
+  sesion       SesionComite       @relation(fields: [sesionId], references: [id], onDelete: Cascade)
+  operacion    Operacion          @relation(fields: [operacionId], references: [id], onDelete: Cascade)
+  presentacion PresentacionComite @relation(fields: [presentacionId], references: [id], onDelete: Restrict)
+  usuario      User               @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+
+  @@unique([sesionId, operacionId, usuarioId])
+  @@index([operacionId, presentacionId])
+  @@map("votos_comite")
+}
+
+model ActaComite {
+  id                  String              @id @default(cuid())
+  codigoActa          String              @unique @map("codigo_acta")
+  sesionId            String              @map("sesion_id")
+  operacionId         String              @map("operacion_id")
+  presentacionId      String              @map("presentacion_id")
+  presentacionVersion Int                 @map("presentacion_version")
+  documentoId         String              @map("documento_id")
+  resultado           ResultadoActaComite
+  condiciones         String?
+  votosAprobar        Int                 @map("votos_aprobar")
+  votosCondiciones    Int                 @map("votos_condiciones")
+  votosRechazar       Int                 @map("votos_rechazar")
+  totalMiembros       Int                 @map("total_miembros")
+  esVigente           Boolean             @default(true) @map("es_vigente")
+  detalleVotosJson    Json                @map("detalle_votos_json")
+  emitidaEn           DateTime            @default(now()) @map("emitida_en")
+  emitidaPorId        String              @map("emitida_por_id")
+  emitidaPorCorreo    String              @map("emitida_por_correo")
+
+  sesion       SesionComite       @relation(fields: [sesionId], references: [id], onDelete: Restrict)
+  operacion    Operacion          @relation(fields: [operacionId], references: [id], onDelete: Cascade)
+  presentacion PresentacionComite @relation(fields: [presentacionId], references: [id], onDelete: Restrict)
+  documento    Documento          @relation(fields: [documentoId], references: [id], onDelete: Restrict)
+
+  @@unique([sesionId, operacionId, presentacionId])
+  @@index([operacionId, esVigente])
+  @@map("actas_comite")
+}
+

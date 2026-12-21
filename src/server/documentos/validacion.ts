@@ -26,6 +26,23 @@ export const TIPOS_MIME_PERMITIDOS = new Set<string>([
 export const ACEPTAR_ARCHIVOS_INPUT =
   ".pdf,.xlsx,.csv,.txt,.png,.jpg,.jpeg,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain,image/png,image/jpeg";
 
+export const MIME_PRESENTACION_COMITE_POR_EXTENSION: Record<string, readonly string[]> = {
+  ".pdf": ["application/pdf"],
+  ".pptx": ["application/vnd.openxmlformats-officedocument.presentationml.presentation"],
+  ".ppt": ["application/vnd.ms-powerpoint"],
+  ".html": ["text/html"],
+};
+
+export const TIPOS_MIME_PRESENTACION_COMITE = new Set<string>([
+  "application/pdf",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "application/vnd.ms-powerpoint",
+  "text/html",
+]);
+
+export const ACEPTAR_PRESENTACION_COMITE_INPUT =
+  ".pptx,.ppt,.pdf,.html,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint,application/pdf,text/html";
+
 const CONJUNTO_TIPOS_DOCUMENTO = new Set<string>(TIPOS_DOCUMENTO);
 const PATRON_SEGMENTO_SEGURO = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/;
 const PATRON_CONTROL = /[\x00-\x1f\x7f]/g;
@@ -119,6 +136,80 @@ export function validarArchivoDocumento(entrada: {
   if (!TIPOS_MIME_PERMITIDOS.has(mimeNormalizado) || !mimesPorExtension.includes(mimeNormalizado)) {
     throw new ErrorValidacionDocumento(
       "El tipo MIME del archivo no coincide con una extensión permitida (PDF, XLSX, CSV, TXT, PNG o JPG).",
+      415,
+    );
+  }
+
+  return {
+    nombreArchivo,
+    mimeType: mimeNormalizado,
+    extension,
+    buffer,
+    tamanoBytes: buffer.byteLength,
+  };
+}
+
+export function esArchivoHtml(mimeType: string, nombreArchivo = ""): boolean {
+  const mimeNormalizado = mimeType.split(";")[0]?.trim().toLowerCase() ?? "";
+  const nombreNormalizado = nombreArchivo.trim().toLowerCase();
+  return (
+    mimeNormalizado === "text/html" ||
+    mimeNormalizado === "application/xhtml+xml" ||
+    nombreNormalizado.endsWith(".html") ||
+    nombreNormalizado.endsWith(".htm")
+  );
+}
+
+/**
+ * Valida archivos exclusivos de presentaciones a comité de inversiones (PPTX, PPT, PDF o HTML).
+ * No amplía los formatos permitidos para documentos generales del fondo.
+ */
+export function validarArchivoPresentacionComite(entrada: {
+  nombreArchivo: string;
+  mimeType: string;
+  contenido: Buffer | Uint8Array;
+}): {
+  nombreArchivo: string;
+  mimeType: string;
+  extension: string;
+  buffer: Buffer;
+  tamanoBytes: number;
+} {
+  const buffer = Buffer.isBuffer(entrada.contenido)
+    ? entrada.contenido
+    : Buffer.from(entrada.contenido);
+
+  if (buffer.byteLength === 0) {
+    throw new ErrorValidacionDocumento(
+      "El archivo está vacío. Selecciona una presentación con contenido.",
+    );
+  }
+
+  if (buffer.byteLength > TAMANO_MAXIMO_BYTES) {
+    throw new ErrorValidacionDocumento(
+      "La presentación supera el tamaño máximo permitido de 20 MB.",
+      413,
+    );
+  }
+
+  const nombreArchivo = sanitizarNombreArchivo(entrada.nombreArchivo);
+  const extension = path.extname(nombreArchivo).toLowerCase();
+  const mimesPorExtension = MIME_PRESENTACION_COMITE_POR_EXTENSION[extension];
+
+  if (!mimesPorExtension) {
+    throw new ErrorValidacionDocumento(
+      "Formato de presentación no permitido. Formatos admitidos: PPTX, PPT, PDF y HTML.",
+      415,
+    );
+  }
+
+  const mimeNormalizado = entrada.mimeType.split(";")[0]?.trim().toLowerCase() ?? "";
+  if (
+    !TIPOS_MIME_PRESENTACION_COMITE.has(mimeNormalizado) ||
+    !mimesPorExtension.includes(mimeNormalizado)
+  ) {
+    throw new ErrorValidacionDocumento(
+      "El tipo MIME no coincide con una extensión válida para presentación de comité (PPTX, PPT, PDF o HTML).",
       415,
     );
   }

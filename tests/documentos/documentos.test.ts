@@ -26,6 +26,11 @@ import {
   type RepositorioDocumentos,
   type ResultadoAuditoriaDTO,
 } from "../../src/server/documentos";
+import { responderDescargaArchivo } from "../../src/server/documentos/http";
+import {
+  esArchivoHtml,
+  validarArchivoPresentacionComite,
+} from "../../src/server/documentos/validacion";
 
 interface EstadoMemoria {
   fondos: FondoBasicoDTO[];
@@ -792,5 +797,109 @@ describe("documentos por fondo, almacenamiento local y registro de auditoría", 
         contenido: Buffer.alloc(TAMANO_MAXIMO_BYTES + 1, 65),
       }),
     ).rejects.toThrow(ErrorValidacionDocumento);
+  });
+
+  it("rechaza .html, .pptx y .ppt en documentos generales y los admite solo para presentaciones a comité", async () => {
+    for (const tipo of [
+      "REGLAMENTO",
+      "CONTRATO",
+      "REPORTE",
+      "SESION_SEGUIMIENTO",
+      "OTRO",
+    ] as const) {
+      await expect(
+        servicio.subirDocumento(ADMIN, {
+          fondoId: "fondo-1",
+          tipo,
+          nombre: `Archivo HTML en ${tipo}`,
+          nombreArchivo: "pagina.html",
+          mimeType: "text/html",
+          contenido: Buffer.from("<html><body>test</body></html>"),
+        }),
+      ).rejects.toThrow(ErrorValidacionDocumento);
+    }
+
+    await expect(
+      servicio.subirDocumento(ADMIN, {
+        fondoId: "fondo-1",
+        tipo: "REPORTE",
+        nombre: "Deck en reporte general",
+        nombreArchivo: "deck.pptx",
+        mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        contenido: Buffer.from("PK\x03\x04"),
+      }),
+    ).rejects.toThrow(ErrorValidacionDocumento);
+
+    await expect(
+      servicio.subirDocumento(ADMIN, {
+        fondoId: "fondo-1",
+        tipo: "OTRO",
+        nombre: "Deck legacy en otro",
+        nombreArchivo: "deck.ppt",
+        mimeType: "application/vnd.ms-powerpoint",
+        contenido: Buffer.from("PPT"),
+      }),
+    ).rejects.toThrow(ErrorValidacionDocumento);
+
+    expect(
+      validarArchivoPresentacionComite({
+        nombreArchivo: "comite.pptx",
+        mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        contenido: Buffer.from("PK\x03\x04"),
+      }).extension,
+    ).toBe(".pptx");
+    expect(
+      validarArchivoPresentacionComite({
+        nombreArchivo: "comite.ppt",
+        mimeType: "application/vnd.ms-powerpoint",
+        contenido: Buffer.from("PPT"),
+      }).extension,
+    ).toBe(".ppt");
+    expect(
+      validarArchivoPresentacionComite({
+        nombreArchivo: "comite.pdf",
+        mimeType: "application/pdf",
+        contenido: Buffer.from("%PDF-1.4"),
+      }).extension,
+    ).toBe(".pdf");
+    expect(
+      validarArchivoPresentacionComite({
+        nombreArchivo: "comite.html",
+        mimeType: "text/html",
+        contenido: Buffer.from("<h1>Hola</h1>"),
+      }).extension,
+    ).toBe(".html");
+
+    expect(() =>
+      validarArchivoPresentacionComite({
+        nombreArchivo: "comite.html",
+        mimeType: "application/pdf",
+        contenido: Buffer.from("<h1>Mismatch</h1>"),
+      }),
+    ).toThrow(ErrorValidacionDocumento);
+
+    expect(esArchivoHtml("text/html; charset=utf-8", "deck.bin")).toBe(true);
+    expect(esArchivoHtml("application/octet-stream", "deck.html")).toBe(true);
+    expect(esArchivoHtml("application/pdf", "deck.pdf")).toBe(false);
+
+    const resHtml = responderDescargaArchivo({
+      bytes: Buffer.from("<script>alert(1)</script>"),
+      nombreArchivo: "presentacion.html",
+      mimeType: "text/html",
+      hashSha256: "abc123",
+    });
+    expect(resHtml.headers.get("Content-Disposition")).toContain("attachment;");
+    expect(resHtml.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(resHtml.headers.get("Content-Security-Policy")).toBe("sandbox");
+
+    const resPdf = responderDescargaArchivo({
+      bytes: Buffer.from("%PDF-1.4"),
+      nombreArchivo: "presentacion.pdf",
+      mimeType: "application/pdf",
+      hashSha256: "def456",
+    });
+    expect(resPdf.headers.get("Content-Disposition")).toContain("attachment;");
+    expect(resPdf.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(resPdf.headers.get("Content-Security-Policy")).toBeNull();
   });
 });
