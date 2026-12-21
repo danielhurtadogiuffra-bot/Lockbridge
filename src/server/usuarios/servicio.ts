@@ -24,6 +24,7 @@ import type {
   PanelUsuariosRespuesta,
   ParticipeResumenUsuario,
   RepositorioUsuarios,
+  ResultadoCorreoInvitacion,
   RevocarInvitacionEntrada,
   UsuarioPanelItem,
   VincularParticipeEntrada,
@@ -45,6 +46,17 @@ export interface DependenciasServicioUsuarios {
   hashClave?: (password: string) => Promise<string>;
   verificarClave?: (input: { hash: string; password: string }) => Promise<boolean>;
   generarId?: () => string;
+  enviarCorreoInvitacion?: (input: {
+    invitacionId: string;
+    email: string;
+    nombre: string;
+    rol: InvitarUsuarioEntrada["rol"];
+    enlaceActivacion: string;
+    expiraEn: Date;
+    baseUrl: string;
+    actor: ActorAuditoria;
+    ipAddress?: string | null;
+  }) => Promise<ResultadoCorreoInvitacion>;
 }
 
 function exigirAdminActivo(actor: ActorAuditoria | null | undefined): ActorAuditoria {
@@ -334,6 +346,36 @@ export function crearServicioUsuarios(deps: DependenciasServicioUsuarios) {
       resultado.participe ? [[resultado.participe.id, resultado.participe]] : [],
     );
 
+    const enlaceActivacion = construirEnlaceActivacion(entrada.baseUrl, token);
+    let correoInvitacion: ResultadoCorreoInvitacion | undefined;
+
+    if (deps.enviarCorreoInvitacion) {
+      try {
+        correoInvitacion = await deps.enviarCorreoInvitacion({
+          invitacionId: resultado.invitacion.id,
+          email,
+          nombre,
+          rol,
+          enlaceActivacion,
+          expiraEn,
+          baseUrl: entrada.baseUrl,
+          actor,
+          ipAddress: entrada.ipAddress ?? null,
+        });
+      } catch (error) {
+        const detalle =
+          error instanceof Error
+            ? error.message.slice(0, 200)
+            : "No se pudo enviar el correo de invitación.";
+        correoInvitacion = {
+          enviado: false,
+          proveedor: "SIMULADO",
+          envioId: null,
+          error: detalle,
+        };
+      }
+    }
+
     return {
       invitacion: mapearInvitacionPanel(
         resultado.invitacion,
@@ -341,7 +383,8 @@ export function crearServicioUsuarios(deps: DependenciasServicioUsuarios) {
         participesPorId,
         momento,
       ),
-      enlaceActivacion: construirEnlaceActivacion(entrada.baseUrl, token),
+      enlaceActivacion,
+      ...(correoInvitacion ? { correoInvitacion } : {}),
     };
   }
 

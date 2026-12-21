@@ -170,8 +170,10 @@ model Participe {
   createdAt            DateTime            @default(now()) @map("created_at")
   updatedAt            DateTime            @updatedAt @map("updated_at")
 
-  suscripciones Suscripcion[]
-  itemsCorrida  ItemCorridaPagos[]
+  suscripciones     Suscripcion[]
+  enviosCorreo      EnvioCorreo[]
+  preferenciaCorreo PreferenciaCorreo?
+  itemsCorrida      ItemCorridaPagos[]
 
   @@map("participes")
 }
@@ -698,4 +700,73 @@ model FlujoMensual {
   @@unique([fondoId, mes])
   @@index([fondoId, mes])
   @@map("flujos_mensuales")
+}
+
+// === Correos ===
+
+enum PlantillaCorreo {
+  ONE_SHEET_MENSUAL
+  AVISO_PROXIMO_ABONO
+  CONFIRMACION_ABONO
+  INVITACION_ENTRAR
+  HECHO_RELEVANTE
+  SESION_SEGUIMIENTO
+  ACTUALIZAR_DATOS
+  INVITACION_USUARIO
+}
+
+enum ProveedorCorreoTipo {
+  SIMULADO
+  RESEND
+}
+
+enum EstadoEnvioCorreo {
+  ENVIADO
+  FALLIDO
+  OMITIDO
+}
+
+model EnvioCorreo {
+  id                 String              @id @default(cuid())
+  plantilla          PlantillaCorreo
+  destinatario       String
+  asunto             String
+  proveedor          ProveedorCorreoTipo
+  estado             EstadoEnvioCorreo
+  claveIdempotencia  String?             @unique @map("clave_idempotencia")
+  esPrueba           Boolean             @default(false) @map("es_prueba")
+  participeId        String?             @map("participe_id")
+  usuarioId          String?             @map("usuario_id")
+  fondoId            String?             @map("fondo_id")
+  proveedorMensajeId String?             @map("proveedor_mensaje_id")
+  html               String?             @db.Text
+  texto              String?             @db.Text
+  errorDetalle       String?             @map("error_detalle")
+  enviadoEn          DateTime?           @map("enviado_en")
+  abiertoEn          DateTime?           @map("abierto_en")
+  createdAt          DateTime            @default(now()) @map("created_at")
+
+  participe Participe? @relation(fields: [participeId], references: [id], onDelete: SetNull)
+
+  @@index([plantilla, createdAt])
+  @@index([destinatario])
+  @@index([participeId])
+  @@index([estado])
+  @@map("envios_correo")
+}
+
+model PreferenciaCorreo {
+  id                  String   @id @default(cuid())
+  participeId         String   @unique @map("participe_id")
+  oneSheetMensual     Boolean  @default(true) @map("one_sheet_mensual")
+  avisoProximoAbono   Boolean  @default(true) @map("aviso_proximo_abono")
+  invitacionEntrar    Boolean  @default(true) @map("invitacion_entrar")
+  sesionSeguimiento   Boolean  @default(true) @map("sesion_seguimiento")
+  nuevasOportunidades Boolean  @default(false) @map("nuevas_oportunidades")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  participe Participe @relation(fields: [participeId], references: [id], onDelete: Cascade)
+
+  @@map("preferencias_correo")
 }
