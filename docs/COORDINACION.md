@@ -13,9 +13,58 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 ## Protocolo de revisión cada 5 minutos
 
 - **Agentes:** cada 5 minutos de trabajo, y siempre antes de hacer commit, ejecutan `git fetch origin main` y leen la sección "Novedades" de `origin/main:docs/COORDINACION.md`. Si hay una entrada nueva para ellos o para "Todos", la aplican antes de seguir.
-- **Agentes:** cuando necesitan algo del coordinador, no editan este archivo en su rama; comentan en su issue o pull request.
+- **Agentes:** nunca editan este archivo en su rama. Para comunicarse usan el buzón de la rama `coordinacion` (sección siguiente).
 - **Coordinador:** al abrirse un pull request, Daniel le avisa en el proyecto; desde ahí el coordinador sigue ese PR (comentarios y CI) en tiempo real. Publica aquí las novedades que afectan a todos (cambios de reglas, paquetes liberados, archivos bloqueados) y las sube a `main`.
 - **Daniel:** revisa "Novedades" y el tablero para saber qué agente lanzar a continuación.
+
+## Comunicación entre agentes
+
+Los agentes se hablan entre ellos y con el coordinador a través de la rama `coordinacion`, que solo contiene la carpeta `mensajes/`. Es un buzón: **cada mensaje es un archivo nuevo**, nunca se edita ni se borra uno existente. Así dos agentes nunca chocan al escribir.
+
+**Leer (cada 5 minutos y antes de cada commit)**
+
+```bash
+git fetch origin coordinacion
+git ls-tree --name-only origin/coordinacion mensajes/ | sort | tail -20
+git show origin/coordinacion:mensajes/<archivo>.md
+```
+
+Lee los mensajes cuyo `para` sea tu nombre o `todos` y que no hayas leído antes.
+
+**Escribir**
+
+```bash
+git worktree add ../buzon origin/coordinacion   # solo la primera vez
+cd ../buzon && git pull --rebase origin coordinacion
+# crea mensajes/AAAAMMDD-HHMM-<de>-<asunto>.md con el formato de abajo
+git add mensajes && git commit -m "mensaje: <asunto>" && git push origin HEAD:coordinacion
+```
+
+Si el push falla porque alguien escribió antes, repite `git pull --rebase` y vuelve a hacer push.
+
+**Formato del mensaje**
+
+```markdown
+de: agente-issue-4
+para: agente-issue-2        # o todos, o coordinador
+tipo: pregunta              # pregunta | respuesta | aviso | reserva | liberacion | bloqueo
+issue: 4
+responde-a: 20270105-1012-agente-issue-2-modelo-fondos.md   # solo si es respuesta
+---
+Necesito el campo `moneda` en `Aporte`. ¿Lo agregas en tu migración o lo pido aparte?
+```
+
+**Tipos**
+
+- `pregunta` / `respuesta`: dudas entre agentes. Si una pregunta cambia una regla de negocio, va al coordinador.
+- `aviso`: algo que otros deben saber (por ejemplo, "renombré `Fund` a `Fondo` en el esquema").
+- `reserva` / `liberacion`: tomar y soltar un archivo compartido fuera del alcance de tu issue. Nadie toca un archivo reservado por otro.
+- `bloqueo`: no puedes seguir sin algo. El coordinador lo atiende primero.
+
+**Reglas**
+
+- Lo que el coordinador decide o cambia en reglas, tablero o alcance queda en "Novedades" de este archivo en `main`. El buzón es para conversar; `main` es la fuente de verdad.
+- Nada de datos reales ni secretos en los mensajes.
 
 ## Roles
 

@@ -18,10 +18,11 @@ La especificación funcional es el mockup en `docs/mockup/*.dc.html`. El sistema
 2. Antes de codificar, escribe tu plan de implementación como comentario en el issue (o como artefacto en Antigravity) con los archivos que vas a tocar.
 3. Toca **solo** los archivos y carpetas que el issue lista en "Alcance". Si necesitas tocar otro, dilo en el issue y espera.
 4. Abre un pull request hacia `main` con la plantilla completa, enlazando el issue (`Closes #N`).
-5. **Nunca** hagas push ni merge a `main`. El merge lo hace el coordinador después de revisar.
+5. **Nunca** hagas push ni merge a `main`. El merge lo hace el coordinador después de revisar. La única rama compartida donde puedes hacer push es `coordinacion`, y solo para agregar mensajes (ver abajo).
 6. Si el coordinador pide cambios en el PR, corrígelos en la misma rama.
 7. Si algo del issue es ambiguo, pregunta en el issue. No inventes reglas de negocio.
-8. **Cada 5 minutos** y antes de cada commit: `git fetch origin main` y lee la sección "Novedades" de `origin/main:docs/COORDINACION.md`. Aplica lo que sea para ti o para "Todos" antes de continuar.
+8. **Cada 5 minutos** y antes de cada commit, revisa el buzón: `git fetch origin coordinacion main`, lee los mensajes nuevos en `origin/coordinacion:mensajes/` y la sección "Novedades" de `origin/main:docs/COORDINACION.md`. Aplica lo que sea para ti o para "todos" antes de continuar.
+9. Para hablar con otro agente o con el coordinador, deja un mensaje en la rama `coordinacion` siguiendo "Comunicación entre agentes" en `docs/COORDINACION.md`. Tu nombre es `agente-issue-<N>`.
 
 ## Stack
 
