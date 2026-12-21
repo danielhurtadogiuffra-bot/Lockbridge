@@ -259,6 +259,9 @@ export function IngresarForm({
         <Link href="/recuperar" className="lb-auth-link">
           Recuperar contraseña
         </Link>
+        <Link href="/registro" className="lb-auth-link">
+          Crear cuenta
+        </Link>
         <span className="lb-auth-hint">
           {microsoftHabilitado
             ? "Equipo interno: entra con Microsoft 365"

@@ -289,7 +289,9 @@ model User {
   accounts             Account[]
   twoFactors           TwoFactor[]
   asignaciones         AsignacionFondo[]
-  operacionesAsignadas Operacion[]       @relation("OperacionResponsable")
+  operacionesAsignadas Operacion[]          @relation("OperacionResponsable")
+  fichaCliente         FichaCliente?
+  perfilInversionista  PerfilInversionista?
 
   @@map("user")
 }
@@ -664,3 +666,101 @@ model PreferenciaCorreo {
 
   @@map("preferencias_correo")
 }
+
+// === Registro y alta ===
+
+enum EstadoAlta {
+  CORREO_PENDIENTE
+  EN_COMPLETADO
+  PENDIENTE_VERIFICACION
+  APROBADO
+  OBSERVADO
+  RECHAZADO
+}
+
+enum TipoDocumentoCliente {
+  DNI
+  CE
+  RUC
+}
+
+enum OrigenFondos {
+  INGRESOS_TRABAJO
+  VENTA_INMUEBLE
+  HERENCIA
+  AHORROS
+  UTILIDADES_EMPRESA
+  OTRO
+}
+
+enum PerfilResultado {
+  CONSERVADOR
+  MODERADO
+  DINAMICO
+}
+
+enum TipoCuentaBancaria {
+  AHORROS
+  CORRIENTE
+}
+
+model FichaCliente {
+  id                      String                @id @default(cuid())
+  usuarioId               String                @unique @map("usuario_id")
+  estadoAlta              EstadoAlta            @default(CORREO_PENDIENTE) @map("estado_alta")
+  tipoDocumento           TipoDocumentoCliente? @map("tipo_documento")
+  numeroDocumento         String?               @map("numero_documento")
+  nombres                 String?
+  apellidos               String?
+  razonSocial             String?               @map("razon_social")
+  telefono                String?
+  direccionCompleta       String?               @map("direccion_completa")
+  distrito                String?
+  ciudad                  String?
+  ocupacion               String?
+  origenFondos            OrigenFondos?         @map("origen_fondos")
+  origenFondosDetalle     String?               @map("origen_fondos_detalle")
+  esPep                   Boolean               @default(false) @map("es_pep")
+  pepDetalle              String?               @map("pep_detalle")
+  aceptaPrivacidad        Boolean               @default(false) @map("acepta_privacidad")
+  aceptaPrivacidadEn      DateTime?             @map("acepta_privacidad_en")
+  vigenteHasta            DateTime?             @map("vigente_hasta")
+  completadaEn            DateTime?             @map("completada_en")
+  bancoPago               String?               @map("banco_pago")
+  tipoCuentaPago          TipoCuentaBancaria?   @map("tipo_cuenta_pago")
+  monedaCuentaPago        Moneda?               @map("moneda_cuenta_pago")
+  numeroCuentaPago        String?               @map("numero_cuenta_pago")
+  cciPago                 String?               @map("cci_pago")
+  titularCuentaPago       String?               @map("titular_cuenta_pago")
+  titularidadConfirmada   Boolean               @default(false) @map("titularidad_confirmada")
+  cuentaActualizadaEn     DateTime?             @map("cuenta_actualizada_en")
+  enviadoRevisionEn       DateTime?             @map("enviado_revision_en")
+  observacionCumplimiento String?               @map("observacion_cumplimiento")
+  createdAt               DateTime              @default(now()) @map("created_at")
+  updatedAt               DateTime              @updatedAt @map("updated_at")
+
+  usuario User @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([estadoAlta])
+  @@index([vigenteHasta])
+  @@map("fichas_cliente")
+}
+
+model PerfilInversionista {
+  id                    String          @id @default(cuid())
+  usuarioId             String          @unique @map("usuario_id")
+  respuestasJson        Json            @map("respuestas_json")
+  puntaje               Int
+  resultado             PerfilResultado
+  explicacion           String
+  esCalificadoDeclarado Boolean         @default(false) @map("es_calificado_declarado")
+  completadoEn          DateTime        @default(now()) @map("completado_en")
+  createdAt             DateTime        @default(now()) @map("created_at")
+  updatedAt             DateTime        @updatedAt @map("updated_at")
+
+  usuario User @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([resultado])
+  @@map("perfiles_inversionista")
+}
+

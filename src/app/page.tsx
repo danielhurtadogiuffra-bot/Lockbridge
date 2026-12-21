@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { LbButton } from "@/components/ui";
 
 export default function HomePage() {
   return (
@@ -15,7 +16,12 @@ export default function HomePage() {
             className="lb-logo"
           />
         </div>
-        <span className="lb-header-subtitle">Plataforma de fondos de inversión</span>
+        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "16px" }}>
+          <span className="lb-header-subtitle">Plataforma de fondos de inversión</span>
+          <LbButton href="/registro" variant="accent" size="sm">
+            Crear cuenta
+          </LbButton>
+        </div>
       </header>
 
       <main className="lb-main">

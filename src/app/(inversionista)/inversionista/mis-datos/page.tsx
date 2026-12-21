@@ -4,6 +4,8 @@ import { LbAlert, LbSectionHeader } from "@/components/ui";
 import { puede } from "@/lib/acceso";
 import { obtenerUsuarioActual } from "@/server/auth/session";
 import { servicioCorreo } from "@/server/correo";
+import { servicioRegistro } from "@/server/registro";
+import { MisDatosRegistroClient } from "./mis-datos-registro-client";
 import { PreferenciasCorreoClient } from "./preferencias-correo-client";
 import "./mis-datos.css";
 
@@ -11,7 +13,8 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Lockbridge · Mis datos",
-  description: "Preferencias de correo del partícipe en el portal del inversionista.",
+  description:
+    "Ficha de registro de cliente, perfil de inversionista, cuenta de pagos y preferencias de correo.",
 };
 
 export default async function MisDatosPage() {
@@ -23,28 +26,36 @@ export default async function MisDatosPage() {
     redirect("/acceso-denegado");
   }
 
-  const datos = await servicioCorreo.obtenerPreferenciasParticipePorUsuario(usuario.id);
+  const [misDatos, datosPreferencias] = await Promise.all([
+    servicioRegistro.obtenerMisDatos(usuario.id),
+    servicioCorreo.obtenerPreferenciasParticipePorUsuario(usuario.id),
+  ]);
 
   return (
     <div className="lb-md-page">
       <LbSectionHeader
         eyebrow="Portal del inversionista"
         title="Mis datos"
-        description="Elige qué comunicaciones deseas recibir en tu correo electrónico registrado."
+        description="Completa tu ficha de registro de cliente, tu perfil de inversionista, tu cuenta bancaria para abonos y tus preferencias de correo."
       />
 
-      {!datos ? (
-        <LbAlert variant="info" title="Ficha de partícipe pendiente de vínculo">
-          Tu usuario aún no está vinculado a una ficha de partícipe. Cuando nuestro equipo complete
-          el vínculo, podrás configurar tus preferencias de correo desde esta pantalla.
-        </LbAlert>
-      ) : (
-        <PreferenciasCorreoClient
-          participeNombre={datos.participeNombre}
-          participeCorreo={datos.participeCorreo}
-          preferenciasIniciales={datos.preferencias}
-        />
-      )}
+      <MisDatosRegistroClient datosIniciales={misDatos} />
+
+      <section id="seccion-preferencias" className="lb-md-prefs-section">
+        {!datosPreferencias ? (
+          <LbAlert variant="info" title="Preferencias de correo disponibles al aprobar tu alta">
+            Tu ficha de partícipe se creará y vinculará a tu cuenta cuando cumplimiento apruebe tu
+            expediente. En ese momento podrás configurar tus preferencias de correo desde esta
+            sección.
+          </LbAlert>
+        ) : (
+          <PreferenciasCorreoClient
+            participeNombre={datosPreferencias.participeNombre}
+            participeCorreo={datosPreferencias.participeCorreo}
+            preferenciasIniciales={datosPreferencias.preferencias}
+          />
+        )}
+      </section>
     </div>
   );
 }
