@@ -92,6 +92,7 @@ model Fondo {
   operaciones      Operacion[]
   suscripciones    Suscripcion[]
   valoresCuota     ValorCuota[]
+  asignaciones     AsignacionFondo[]
 
   @@map("fondos")
 }
@@ -333,6 +334,7 @@ model AsignacionFondo {
   rol       RolUsuario
   createdAt DateTime   @default(now()) @map("created_at")
   usuario   User       @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  fondo     Fondo      @relation(fields: [fondoId], references: [id], onDelete: Cascade)
 
   @@unique([usuarioId, fondoId, rol])
   @@index([usuarioId])
