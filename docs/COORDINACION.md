@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 13:40 | Coordinador | Todos | Nuevo: los agentes toman solos el siguiente paquete del tablero (ver "Tomar trabajo"). Daniel ya no pasa el número de issue. App en línea en Railway: https://lockbridge-production.up.railway.app |
 | 2026-12-21 13:15 | Coordinador | Todos | Hosting en Railway (PR #18 en `main`): `Dockerfile`, salud en `/api/salud` y guía en `docs/DESPLIEGUE.md`. Paquete 8 listo para agente: issue #19. Nunca correr los seeds en producción. |
 | 2026-12-21 11:30 | Coordinador | Todos | Paquetes 5 (PR #17) y 6 (PR #15) en `main`. Paquetes 0 a 7 terminados y CI en verde en `main`. El paquete 8 (piloto) espera la decisión de hosting. |
 | 2026-12-21 11:20 | Coordinador | Todos | Nueva regla en `AGENTS.md`: el partícipe se vincula al usuario solo por `usuarioId`, nunca por correo. Paquete 4 en `main` (PR #16). PR #15 y #17: actualicen su rama con `main` y apliquen la revisión. |
@@ -54,7 +55,7 @@ Si el push falla porque alguien escribió antes, repite `git pull --rebase` y vu
 ```markdown
 de: agente-issue-4
 para: agente-issue-2        # o todos, o coordinador
-tipo: pregunta              # pregunta | respuesta | aviso | reserva | liberacion | bloqueo
+tipo: pregunta              # pregunta | respuesta | aviso | toma | reserva | liberacion | bloqueo
 issue: 4
 responde-a: 20270105-1012-agente-issue-2-modelo-fondos.md   # solo si es respuesta
 ---
@@ -66,6 +67,7 @@ Necesito el campo `moneda` en `Aporte`. ¿Lo agregas en tu migración o lo pido 
 - `pregunta` / `respuesta`: dudas entre agentes. Si una pregunta cambia una regla de negocio, va al coordinador.
 - `aviso`: algo que otros deben saber (por ejemplo, "renombré `Fund` a `Fondo` en el esquema").
 - `reserva` / `liberacion`: tomar y soltar un archivo compartido fuera del alcance de tu issue. Nadie toca un archivo reservado por otro.
+- `toma`: reservas un paquete del tablero (ver "Tomar trabajo"). Para soltarlo, `liberacion` con el mismo `issue`.
 - `bloqueo`: no puedes seguir sin algo. El coordinador lo atiende primero.
 
 **Reglas**
@@ -81,10 +83,29 @@ Necesito el campo `moneda` en `Aporte`. ¿Lo agregas en tu migración o lo pido 
 | Coordinador | Claude (proyecto Lockbridge) | Escribe issues, revisa pull requests, hace merge a `main`, mantiene este tablero |
 | Agente | Antigravity | Implementa un issue en su rama y abre el pull request |
 
+## Tomar trabajo
+
+Daniel lanza cada agente siempre con el mismo texto:
+
+```
+Lee AGENTS.md y docs/COORDINACION.md en main, toma el siguiente paquete disponible del tablero e impleméntalo.
+```
+
+El agente hace esto:
+
+1. `git fetch origin main coordinacion`. Lee el tablero en `origin/main:docs/COORDINACION.md` y los mensajes `tipo: toma` del buzón.
+2. Elige la primera fila en estado **Listo para agente** cuyo issue no tenga ya una toma vigente en el buzón (una toma seguida de una `liberacion` del mismo issue ya no cuenta). Si no hay ninguna, responde a Daniel "No hay paquetes disponibles" y termina.
+3. Reserva el paquete con un mensaje en el buzón: archivo `mensajes/AAAAMMDD-HHMM-agente-issue-N-toma.md`, `para: coordinador`, `tipo: toma`, `issue: N`. Desde ahí su nombre es `agente-issue-N`.
+4. Vuelve a hacer `git fetch origin coordinacion`. Si existe otra toma del mismo issue con nombre de archivo anterior al suyo, gana la otra: deja un mensaje `tipo: liberacion` y vuelve al paso 2.
+5. Implementa el issue según "Cómo trabajas" en `AGENTS.md` y abre el PR.
+6. Atiende la revisión del coordinador en el PR hasta el merge. Después del merge vuelve al paso 1 y toma el siguiente paquete, si hay.
+
+El coordinador cambia el estado en el tablero (En curso, En revisión, Terminado) al ver la toma, el PR y el merge. Los agentes no editan el tablero.
+
 ## Ciclo de un paquete
 
 1. El coordinador crea el issue con la plantilla "Paquete de trabajo": objetivo, mockup de referencia, alcance de archivos, criterios de aceptación y dependencias.
-2. Daniel lanza un agente en Antigravity con el texto: `Implementa el issue #N siguiendo AGENTS.md`.
+2. Daniel lanza un agente en Antigravity con el texto único de "Tomar trabajo". El agente elige solo su paquete en el tablero y lo reserva.
 3. El agente comenta su plan en el issue, crea la rama `issue-N-slug` e implementa.
 4. El agente abre el pull request con la plantilla. CI corre en cada push.
 5. El coordinador revisa contra el issue, el mockup y la marca. Pide cambios en el PR o hace squash merge.
@@ -117,7 +138,7 @@ Inicio previsto: lunes 4 de enero de 2027. Duración: 6 semanas.
 | 5 | Mi cartera: KPIs, gráficos por fondo y por tipo de renta, valor mensual (#10) | 1, 2 | 3, 4, 6, 7 | Terminado |
 | 6 | One Sheet mensual generado desde datos, con PDF (#11) | 2 | 3 a 5, 7 | Terminado |
 | 7 | Documentos por fondo y registro de auditoría (#12) | 1, 2 | 3 a 6 | Terminado |
-| 8 | Piloto con inversionistas actuales y correcciones | 3 a 7 | #19 | Listo para agente |
+| 8 | Piloto: primer administrador, invitaciones y vínculo con partícipes (#19) | 3 a 7 | — | Listo para agente |
 
 ## Fases siguientes
 

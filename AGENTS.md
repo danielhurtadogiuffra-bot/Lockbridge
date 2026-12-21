@@ -1,6 +1,6 @@
 # Reglas para agentes · Plataforma Lockbridge
 
-Lee este archivo completo antes de escribir código. Después lee `docs/COORDINACION.md` y el issue que te asignaron.
+Lee este archivo completo antes de escribir código. Después lee `docs/COORDINACION.md`: si nadie te asignó un issue, toma el siguiente paquete disponible siguiendo "Tomar trabajo" en ese archivo.
 
 ## Qué construimos
 
