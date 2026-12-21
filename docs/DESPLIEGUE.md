@@ -9,12 +9,13 @@ Railway construye la imagen con el `Dockerfile` de la raíz cada vez que entra u
 3. **Volumen para documentos:** en el servicio de la app, agrega un volumen montado en `/data`. Sin volumen, los documentos subidos se pierden en cada despliegue.
 4. **Variables del servicio de la app:**
 
-| Variable | Valor |
-| --- | --- |
-| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (referencia a la base del proyecto) |
-| `BETTER_AUTH_SECRET` | Texto aleatorio de 32 o más caracteres, por ejemplo la salida de `openssl rand -base64 32` |
-| `BETTER_AUTH_URL` | `https://${{RAILWAY_PUBLIC_DOMAIN}}`, o el dominio propio cuando exista |
-| `STORAGE_LOCAL_DIR` | `/data/documentos` |
+| Variable                     | Valor                                                                                                                                                                                                                        |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`               | `${{Postgres.DATABASE_URL}}` (referencia a la base del proyecto)                                                                                                                                                             |
+| `BETTER_AUTH_SECRET`         | Texto aleatorio de 32 o más caracteres, por ejemplo la salida de `openssl rand -base64 32`                                                                                                                                   |
+| `BETTER_AUTH_URL`            | `https://${{RAILWAY_PUBLIC_DOMAIN}}`, o el dominio propio cuando exista                                                                                                                                                      |
+| `STORAGE_LOCAL_DIR`          | `/data/documentos`                                                                                                                                                                                                           |
+| `SEGUNDO_FACTOR_OBLIGATORIO` | `false` durante el piloto (el equipo entra solo con correo y clave). Quítala o ponla en `true` para volver a exigir la verificación en dos pasos. Al salir a producción se reemplaza por inicio de sesión con Microsoft 365. |
 
 `PDF_CHROMIUM_PATH` ya viene definido en la imagen (`/usr/bin/chromium`).
 

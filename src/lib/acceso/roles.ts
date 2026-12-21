@@ -38,8 +38,19 @@ export function esRolUsuario(valor: unknown): valor is RolUsuario {
   return typeof valor === "string" && CONJUNTO_ROLES_USUARIO.has(valor);
 }
 
+/**
+ * El segundo factor es obligatorio para roles internos salvo que el servidor
+ * defina SEGUNDO_FACTOR_OBLIGATORIO=false (piloto). Solo se evalúa en el
+ * servidor: en el navegador la variable no existe y la función devuelve el
+ * valor por defecto, así que los componentes cliente deben usar lo que
+ * responde /api/auth/estado.
+ */
+export function segundoFactorObligatorio(): boolean {
+  return process.env.SEGUNDO_FACTOR_OBLIGATORIO !== "false";
+}
+
 export function requiereSegundoFactor(rol: RolUsuario): boolean {
-  return CONJUNTO_ROLES_INTERNOS.has(rol);
+  return CONJUNTO_ROLES_INTERNOS.has(rol) && segundoFactorObligatorio();
 }
 
 export function portalPrincipalPorRol(rol: RolUsuario): string {

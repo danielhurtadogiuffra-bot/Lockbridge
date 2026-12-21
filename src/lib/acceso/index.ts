@@ -14,6 +14,7 @@ export {
   portalPrincipalPorRol,
   puedeAccederPortal,
   requiereSegundoFactor,
+  segundoFactorObligatorio,
   resolverPortalDeRuta,
   rolesPermitidosParaPortal,
   validarDestinoInterno,

@@ -51,9 +51,13 @@ function exigirAdminActivo(actor: ActorAuditoria | null | undefined): ActorAudit
   if (!actor) {
     throw new ErrorUsuarioDominio("Debes iniciar sesión para continuar.", "NO_AUTENTICADO", 401);
   }
-  if (actor.rol !== "ADMIN" || actor.requiereCambioClave || !actor.twoFactorEnabled) {
+  if (
+    actor.rol !== "ADMIN" ||
+    actor.requiereCambioClave ||
+    (requiereSegundoFactor(actor.rol) && !actor.twoFactorEnabled)
+  ) {
     throw new ErrorUsuarioDominio(
-      "Solo un administrador con verificación en dos pasos puede gestionar usuarios.",
+      "Solo un administrador con la cuenta activa puede gestionar usuarios.",
       "SIN_PERMISO",
       403,
     );

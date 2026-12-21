@@ -92,7 +92,7 @@ function etiquetaSeguridad(usuario: UsuarioPanelItem): { texto: string; variante
   if (usuario.twoFactorEnabled) {
     return { texto: "2FA activo", variante: "success" };
   }
-  return { texto: "2FA pendiente", variante: "warning" };
+  return { texto: "Sin verificación en dos pasos", variante: "neutral" };
 }
 
 export function UsuariosClient({ datosIniciales }: UsuariosClientProps) {
