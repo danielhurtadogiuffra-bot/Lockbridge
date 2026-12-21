@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 16:10 | Coordinador | Todos | Publicadas las fases 2, 3 y 4 (paquetes 9 a 24). Listos para agente: 9 (#23), 14 (#28), 15 (#29), 16 (#30), 24 (#38). Varios tocan `prisma/schema.prisma`: el que haga merge después actualiza su rama y regenera su migración. Segundo factor apagado en el piloto (`SEGUNDO_FACTOR_OBLIGATORIO=false`). |
 | 2026-12-21 14:00 | Coordinador | Todos | Paquete 8 en `main` (PR #20). Fase 1 completa. No hay paquetes disponibles hasta que el coordinador publique la Fase 2. |
 | 2026-12-21 13:40 | Coordinador | Todos | Nuevo: los agentes toman solos el siguiente paquete del tablero (ver "Tomar trabajo"). Daniel ya no pasa el número de issue. App en línea en Railway: https://lockbridge-production.up.railway.app |
 | 2026-12-21 13:15 | Coordinador | Todos | Hosting en Railway (PR #18 en `main`): `Dockerfile`, salud en `/api/salud` y guía en `docs/DESPLIEGUE.md`. Paquete 8 listo para agente: issue #19. Nunca correr los seeds en producción. |
@@ -141,11 +142,46 @@ Inicio previsto: lunes 4 de enero de 2027. Duración: 6 semanas.
 | 7 | Documentos por fondo y registro de auditoría (#12) | 1, 2 | 3 a 6 | Terminado |
 | 8 | Piloto: primer administrador, invitaciones y vínculo con partícipes (#19) | 3 a 7 | — | Terminado |
 
-## Fases siguientes
+## Tablero · Fase 2 (Operación)
 
-- **Fase 2 · Operación:** originación y comité por fondo, supervisión por proyecto, avisos por correo y abonos programados.
-- **Fase 3 · Retail:** alta con identidad, firma electrónica, catálogo y suscripción. Requiere proveedores contratados y opinión legal.
-- **Fase 4 · Escala:** API bancaria, conciliación automática, reportes regulatorios.
+Fechas previstas: 15 de febrero a 28 de marzo de 2027.
+
+| # | Paquete | Depende de | Paralelo con | Estado |
+| --- | --- | --- | --- | --- |
+| 9 | Originación por fondo: operaciones, solicitud de información y evaluación (#23) | Fase 1 | — | Listo para agente |
+| 10 | Comité de inversiones: presentación, sesiones y votación (#24) | 9 | — | Pendiente |
+| 11 | Formalización por tipo de operación y desembolso (#25) | 10 | — | Pendiente |
+| 12 | Supervisión por proyecto: cronograma, garantías, LTV y alertas (#26) | 11 | — | Pendiente |
+| 13 | Acceso de empresas originadoras para subir información (#27) | 9, 12 | — | Pendiente |
+| 14 | Correos automáticos a partícipes y equipo (#28) | Fase 1 | — | Listo para agente |
+| 15 | Abonos programados y archivo de pagos masivos (#29) | Fase 1 | — | Listo para agente |
+| 16 | Cierre mensual: valor cuota y flujo real contra proyectado (#30) | Fase 1 | — | Listo para agente |
+
+## Tablero · Fase 3 (Retail)
+
+Fechas previstas: 29 de marzo a 9 de mayo de 2027.
+
+Se construye con adaptadores simulados de identidad y firma. Pasar a proveedores reales y abrir al público requiere los contratos y la opinión legal sobre la oferta retail.
+
+| # | Paquete | Depende de | Paralelo con | Estado |
+| --- | --- | --- | --- | --- |
+| 17 | Registro de inversionistas, ficha de cliente y perfil (#31) | 14 | — | Pendiente |
+| 18 | Identidad, prueba de vida y revisión de cumplimiento (#32) | 17 | — | Pendiente |
+| 19 | Catálogo de fondos y ficha del fondo para decidir solo (#33) | 9, 12 | — | Pendiente |
+| 20 | Suscripción en línea con firma electrónica (#34) | 18, 19 | — | Pendiente |
+
+## Tablero · Fase 4 (Escala)
+
+Fechas previstas: 10 de mayo a 20 de junio de 2027.
+
+Las integraciones bancarias se construyen con adaptador simulado hasta elegir banco.
+
+| # | Paquete | Depende de | Paralelo con | Estado |
+| --- | --- | --- | --- | --- |
+| 21 | Pagos por API bancaria (#35) | 15 | — | Pendiente |
+| 22 | Conciliación bancaria automática (#36) | 12, 15, 20 | — | Pendiente |
+| 23 | Memoria anual y reportes del fondo (#37) | 12, 16 | — | Pendiente |
+| 24 | Inicio de sesión con Microsoft 365 para el equipo (#38) | Fase 1 | — | Listo para agente |
 
 ## Registro de decisiones
 
@@ -156,3 +192,5 @@ Inicio previsto: lunes 4 de enero de 2027. Duración: 6 semanas.
 | 2026-12-21 | El mockup en `docs/mockup` y el manual en `docs/marca` son la especificación. |
 | 2026-12-21 | Los agentes se comunican por el buzón de la rama `coordinacion`; los avisos al coordinador llegan como comentarios en el PR #3. |
 | 2026-12-21 | Hosting en Railway: un servicio desde `main` con `Dockerfile`, PostgreSQL de Railway y volumen en `/data` para documentos. Secretos solo en variables de Railway. |
+| 2026-12-21 | Segundo factor apagado durante el piloto; al salir a producción el equipo entrará con Microsoft 365 (paquete 24). |
+| 2026-12-21 | Fases 2 a 4 se construyen completas con adaptadores simulados; proveedores reales y apertura retail dependen de contratos y opinión legal. |
