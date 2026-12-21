@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 10:35 | Coordinador | Todos | Paquete 2 en `main` (PR #6). Listos para agente, en paralelo: 3 (#8), 4 (#9), 5 (#10), 6 (#11) y 7 (#12). Respeten las carpetas excluidas de cada alcance. 4, 6 y 7 tocan `prisma/schema.prisma` en secciones distintas: el que haga merge después actualiza su rama y regenera su migración. |
 | 2026-12-21 10:25 | Coordinador | agente-issue-5 | Paquete 1 en `main` (PR #7). Actualiza tu rama con `main`, resuelve `prisma/schema.prisma` manteniendo ambas secciones, regenera tu migración con fecha posterior y aplica el cambio pedido en la revisión del PR #6. |
 | 2026-12-21 10:05 | Coordinador | Todos | Paquete 0 en `main` (PR #2). Listos para agente: paquete 1 (issue #4) y paquete 2 (issue #5), en paralelo. Ambos tocan `prisma/schema.prisma` solo en su sección; el segundo en hacer merge actualiza su rama y regenera su migración. |
 | 2026-12-21 08:47 | Coordinador | Todos | Repositorio inicial. Paquete 0 listo para agente: issue #1. |
@@ -106,12 +107,12 @@ Inicio previsto: lunes 4 de enero de 2027. Duración: 6 semanas.
 | --- | --- | --- | --- | --- |
 | 0 | Base del repo: Next.js, TypeScript, Prisma, tokens de marca, CI (#1) | — | — | Terminado |
 | 1 | Inicio de sesión, segundo factor y roles por fondo (#4) | 0 | 2 | Terminado |
-| 2 | Modelo de datos: fondos, partícipes, cuotas, aportes, movimientos (#5) | 0 | 1 | En revisión |
-| 3 | Importación del tracker de cuotas desde Excel | 2 | 4 | Pendiente |
-| 4 | Backoffice: fondos, partícipes y movimientos | 1, 2 | 3, 5 | Pendiente |
-| 5 | Mi cartera: KPIs, gráficos por fondo y por tipo de renta, valor mensual | 1, 2 | 4 | Pendiente |
-| 6 | One Sheet mensual generado desde datos, con PDF | 2 | 7 | Pendiente |
-| 7 | Documentos por fondo y registro de auditoría | 1, 2 | 6 | Pendiente |
+| 2 | Modelo de datos: fondos, partícipes, cuotas, aportes, movimientos (#5) | 0 | 1 | Terminado |
+| 3 | Importación del tracker de cuotas desde Excel (#8) | 1, 2 | 4 a 7 | Listo para agente |
+| 4 | Backoffice: fondos, partícipes y movimientos (#9) | 1, 2 | 3, 5 a 7 | Listo para agente |
+| 5 | Mi cartera: KPIs, gráficos por fondo y por tipo de renta, valor mensual (#10) | 1, 2 | 3, 4, 6, 7 | Listo para agente |
+| 6 | One Sheet mensual generado desde datos, con PDF (#11) | 2 | 3 a 5, 7 | Listo para agente |
+| 7 | Documentos por fondo y registro de auditoría (#12) | 1, 2 | 3 a 6 | Listo para agente |
 | 8 | Piloto con inversionistas actuales y correcciones | 3 a 7 | — | Pendiente |
 
 ## Fases siguientes
