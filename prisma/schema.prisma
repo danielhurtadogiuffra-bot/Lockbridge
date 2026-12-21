@@ -95,6 +95,8 @@ model Fondo {
   asignaciones      AsignacionFondo[]
   documentos        Documento[]
   reportesMensuales ReporteMensual[]
+  cierresMensuales  CierreMensual[]
+  flujosMensuales   FlujoMensual[]
 
   @@map("fondos")
 }
@@ -528,4 +530,66 @@ model ArchivoEvaluacion {
 
   @@index([operacionId])
   @@map("archivos_evaluacion")
+}
+
+// === Cierre mensual ===
+
+enum EstadoCierreMensual {
+  BORRADOR
+  APROBADO
+  AJUSTE
+}
+
+model CierreMensual {
+  id                 String              @id @default(cuid())
+  fondoId            String              @map("fondo_id")
+  mes                String
+  moneda             Moneda
+  patrimonioNeto     Decimal             @map("patrimonio_neto") @db.Decimal(18, 2)
+  numeroCuotas       Decimal             @map("numero_cuotas") @db.Decimal(18, 8)
+  valorCuota         Decimal             @map("valor_cuota") @db.Decimal(18, 8)
+  estado             EstadoCierreMensual @default(BORRADOR)
+  version            Int                 @default(1)
+  cierreOrigenId     String?             @map("cierre_origen_id")
+  motivoAjuste       String?             @map("motivo_ajuste")
+  observaciones      String?
+  creadoPorId        String              @map("creado_por_id")
+  creadoPorCorreo    String?             @map("creado_por_correo")
+  aprobadoPorId      String?             @map("aprobado_por_id")
+  aprobadoPorCorreo  String?             @map("aprobado_por_correo")
+  aprobadoEn         DateTime?           @map("aprobado_en")
+  oneSheetReporteId  String?             @map("one_sheet_reporte_id")
+  oneSheetGeneradoEn DateTime?           @map("one_sheet_generado_en")
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+
+  fondo        Fondo           @relation(fields: [fondoId], references: [id], onDelete: Restrict)
+  cierreOrigen CierreMensual?  @relation("CierreAjustes", fields: [cierreOrigenId], references: [id], onDelete: Restrict)
+  ajustes      CierreMensual[] @relation("CierreAjustes")
+
+  @@unique([fondoId, mes, version])
+  @@index([fondoId, mes])
+  @@index([fondoId, estado])
+  @@index([cierreOrigenId])
+  @@map("cierres_mensuales")
+}
+
+model FlujoMensual {
+  id                   String   @id @default(cuid())
+  fondoId              String   @map("fondo_id")
+  mes                  String
+  moneda               Moneda
+  flujoProyectado      Decimal  @map("flujo_proyectado") @db.Decimal(18, 2)
+  flujoReal            Decimal  @map("flujo_real") @db.Decimal(18, 2)
+  comentario           String?
+  actualizadoPorId     String   @map("actualizado_por_id")
+  actualizadoPorCorreo String?  @map("actualizado_por_correo")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  fondo Fondo @relation(fields: [fondoId], references: [id], onDelete: Restrict)
+
+  @@unique([fondoId, mes])
+  @@index([fondoId, mes])
+  @@map("flujos_mensuales")
 }
