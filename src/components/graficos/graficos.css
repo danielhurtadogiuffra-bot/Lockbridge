@@ -1,0 +1,146 @@
+.lb-chart-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.lb-chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.lb-chart-title {
+  margin: 0;
+  font-size: var(--text-heading-2-size);
+  line-height: var(--text-heading-2-line-height);
+  font-weight: var(--text-heading-2-weight);
+  color: var(--color-ink);
+}
+
+.lb-chart-title--compact {
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.lb-chart-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line-height);
+  color: var(--color-ink-2);
+}
+
+.lb-chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lb-chart-legend-line {
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  border-radius: var(--radius-xs);
+  background: var(--color-chart-1);
+}
+
+.lb-chart-legend-dash {
+  display: inline-block;
+  width: 16px;
+  height: 0;
+  border-top: 2px dashed var(--color-chart-3);
+}
+
+.lb-chart-svg-wrap {
+  width: 100%;
+  min-width: 0;
+}
+
+.lb-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: hidden;
+}
+
+.lb-chart-empty {
+  border: 1px dashed var(--color-line);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  text-align: center;
+  font-size: var(--text-body-sm-size);
+  color: var(--color-ink-muted);
+}
+
+.lb-chart-donut-center-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--color-ink-muted);
+}
+
+.lb-chart-donut-center-value {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-chart-donut-label {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--color-ink);
+}
+
+.lb-chart-donut-sub {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 400;
+  fill: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-chart-axis-text {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  fill: var(--color-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-chart-point-value {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-chart-grid-line {
+  stroke: var(--color-surface-sunken);
+  stroke-width: 1;
+}
+
+.lb-chart-leader-line {
+  fill: none;
+  stroke: var(--color-chart-3);
+  stroke-width: 1;
+}
+
+@media (max-width: 640px) {
+  .lb-chart-donut-label {
+    font-size: 12.5px;
+  }
+
+  .lb-chart-donut-sub {
+    font-size: 11.5px;
+  }
+}
