@@ -1,0 +1,404 @@
+/* Estilos de Abonos programados y corridas de pago masivo.
+ * Solo consume variables semánticas definidas en src/styles/tokens.css.
+ */
+
+.lb-abn-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-4);
+  align-items: end;
+}
+
+.lb-abn-field-wide {
+  grid-column: span 2;
+}
+
+.lb-abn-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lb-abn-chips-label {
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line-height);
+  color: var(--color-ink-muted);
+}
+
+.lb-abn-chip {
+  min-height: 36px;
+  padding: 6px var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-caption-size);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.lb-abn-chip:hover {
+  background: var(--color-info-bg);
+  border-color: var(--color-action);
+}
+
+.lb-abn-chip:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.lb-abn-chip--active {
+  background: var(--color-info-bg);
+  border-color: var(--color-action);
+  color: var(--color-action);
+  font-weight: 600;
+}
+
+.lb-abn-header-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.lb-abn-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.lb-abn-header-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.lb-abn-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title-2-size);
+  line-height: var(--text-title-2-line-height);
+  font-weight: var(--text-title-2-weight);
+  color: var(--color-ink);
+  overflow-wrap: break-word;
+}
+
+.lb-abn-subtitle {
+  margin: 0;
+  font-size: var(--text-body-sm-size);
+  line-height: var(--text-body-sm-line-height);
+  color: var(--color-ink-muted);
+}
+
+.lb-abn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lb-abn-trace-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+
+.lb-abn-trace-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lb-abn-trace-label {
+  font-size: var(--text-caption-size);
+  color: var(--color-ink-muted);
+}
+
+.lb-abn-trace-value {
+  font-size: var(--text-body-sm-size);
+  font-weight: 600;
+  color: var(--color-ink);
+  overflow-wrap: break-word;
+}
+
+.lb-abn-trace-sub {
+  font-size: var(--text-caption-size);
+  color: var(--color-ink-muted);
+  overflow-wrap: break-word;
+}
+
+.lb-abn-bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+}
+
+.lb-abn-bulk-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.lb-abn-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.lb-abn-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-action);
+  cursor: pointer;
+}
+
+.lb-abn-checkbox:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.lb-abn-missing-text {
+  color: var(--color-warning);
+  font-size: var(--text-caption-size);
+  font-weight: 600;
+}
+
+.lb-abn-totals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: var(--space-3);
+}
+
+.lb-abn-total-box {
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lb-abn-total-label {
+  font-size: var(--text-caption-size);
+  color: var(--color-ink-muted);
+}
+
+.lb-abn-total-value {
+  font-size: var(--text-heading-2-size);
+  line-height: var(--text-heading-2-line-height);
+  font-weight: 600;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-abn-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.lb-abn-filter-input {
+  flex: 1 1 240px;
+  max-width: 360px;
+}
+
+.lb-abn-preview-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+
+.lb-abn-preview-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.lb-abn-preview-title {
+  margin: 0;
+  font-size: var(--text-body-size);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.lb-abn-empty-text {
+  margin: 0;
+  font-size: var(--text-body-sm-size);
+  color: var(--color-ink-muted);
+}
+
+.lb-abn-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-abn-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: color-mix(in srgb, var(--color-navy) 65%, transparent);
+}
+
+.lb-abn-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - var(--space-8));
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.lb-abn-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.lb-abn-modal-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-heading-2-size);
+  line-height: var(--text-heading-2-line-height);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.lb-abn-modal-sub {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-body-sm-size);
+  color: var(--color-ink-muted);
+}
+
+.lb-abn-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.lb-abn-modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.lb-abn-inline-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.lb-abn-compact-field {
+  min-width: 170px;
+}
+
+.lb-abn-file-meta {
+  font-size: var(--text-caption-size);
+  color: var(--color-ink-muted);
+  overflow-wrap: break-word;
+}
+
+.lb-abn-wrap-text {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 200px;
+}
+
+.lb-abn-missing-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  white-space: normal;
+}
+
+.lb-abn-table th,
+.lb-abn-table td {
+  padding: 10px 8px;
+  font-size: var(--text-caption-size);
+  line-height: 18px;
+}
+
+.lb-abn-table .lb-abn-participe-cell {
+  white-space: normal;
+  min-width: 135px;
+  max-width: 165px;
+}
+
+.lb-abn-table .lb-abn-account-cell {
+  white-space: normal;
+  min-width: 105px;
+}
+
+.lb-abn-table .lb-abn-status-cell {
+  white-space: normal;
+  min-width: 96px;
+  max-width: 132px;
+}
+
+.lb-abn-table .lb-abn-row-actions {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.lb-abn-table .lb-btn--sm {
+  padding: 6px 10px;
+  font-size: var(--text-caption-size);
+}
+
+@media (max-width: 720px) {
+  .lb-abn-field-wide {
+    grid-column: span 1;
+  }
+
+  .lb-abn-title {
+    font-size: var(--text-heading-1-size);
+    line-height: var(--text-heading-1-line-height);
+  }
+
+  .lb-abn-bulk-controls {
+    width: 100%;
+  }
+
+  .lb-abn-compact-field {
+    width: 100%;
+  }
+}
