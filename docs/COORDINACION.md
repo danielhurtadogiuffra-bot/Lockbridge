@@ -1,0 +1,63 @@
+# Coordinación con agentes
+
+Este documento dice quién hace qué y cómo fluye el trabajo. Los agentes lo leen antes de cada issue.
+
+## Roles
+
+| Rol | Quién | Hace |
+| --- | --- | --- |
+| Producto | Daniel | Prioriza, aprueba alcance, lanza agentes en Antigravity, prueba el resultado |
+| Coordinador | Claude (proyecto Lockbridge) | Escribe issues, revisa pull requests, hace merge a `main`, mantiene este tablero |
+| Agente | Antigravity | Implementa un issue en su rama y abre el pull request |
+
+## Ciclo de un paquete
+
+1. El coordinador crea el issue con la plantilla "Paquete de trabajo": objetivo, mockup de referencia, alcance de archivos, criterios de aceptación y dependencias.
+2. Daniel lanza un agente en Antigravity con el texto: `Implementa el issue #N siguiendo AGENTS.md`.
+3. El agente comenta su plan en el issue, crea la rama `issue-N-slug` e implementa.
+4. El agente abre el pull request con la plantilla. CI corre en cada push.
+5. El coordinador revisa contra el issue, el mockup y la marca. Pide cambios en el PR o hace squash merge.
+6. El coordinador actualiza el tablero de abajo y libera los paquetes que dependían de ese.
+
+## Reglas para trabajar en paralelo
+
+- Dos agentes no tocan la misma carpeta a la vez. El "Alcance" de cada issue lo garantiza.
+- Archivos compartidos (`prisma/schema.prisma`, `package.json`, `src/components/`) solo los toca el paquete que los tiene en su alcance. Si otro paquete los necesita, se pide en el issue.
+- Una migración de base de datos por pull request.
+- Si `main` avanzó, el agente actualiza su rama con `main` antes de pedir revisión.
+
+## Estados
+
+`Pendiente` → `Listo para agente` → `En curso` → `En revisión` → `Terminado`
+
+Un paquete pasa a "Listo para agente" solo cuando sus dependencias están terminadas.
+
+## Tablero · Fase 1 (MVP)
+
+Inicio previsto: lunes 4 de enero de 2027. Duración: 6 semanas.
+
+| # | Paquete | Depende de | Paralelo con | Estado |
+| --- | --- | --- | --- | --- |
+| 0 | Base del repo: Next.js, TypeScript, Prisma, tokens de marca, CI | — | — | Listo para agente |
+| 1 | Inicio de sesión, segundo factor y roles por fondo | 0 | 2 | Pendiente |
+| 2 | Modelo de datos: fondos, partícipes, cuotas, aportes, movimientos | 0 | 1 | Pendiente |
+| 3 | Importación del tracker de cuotas desde Excel | 2 | 4 | Pendiente |
+| 4 | Backoffice: fondos, partícipes y movimientos | 1, 2 | 3, 5 | Pendiente |
+| 5 | Mi cartera: KPIs, gráficos por fondo y por tipo de renta, valor mensual | 1, 2 | 4 | Pendiente |
+| 6 | One Sheet mensual generado desde datos, con PDF | 2 | 7 | Pendiente |
+| 7 | Documentos por fondo y registro de auditoría | 1, 2 | 6 | Pendiente |
+| 8 | Piloto con inversionistas actuales y correcciones | 3 a 7 | — | Pendiente |
+
+## Fases siguientes
+
+- **Fase 2 · Operación:** originación y comité por fondo, supervisión por proyecto, avisos por correo y abonos programados.
+- **Fase 3 · Retail:** alta con identidad, firma electrónica, catálogo y suscripción. Requiere proveedores contratados y opinión legal.
+- **Fase 4 · Escala:** API bancaria, conciliación automática, reportes regulatorios.
+
+## Registro de decisiones
+
+| Fecha | Decisión |
+| --- | --- |
+| 2026-12-21 | El código lo escriben agentes en Antigravity; la coordinación y el merge a `main` los hace el coordinador. |
+| 2026-12-21 | Stack: Next.js, TypeScript, PostgreSQL con Prisma, pnpm, Vitest y Playwright. |
+| 2026-12-21 | El mockup en `docs/mockup` y el manual en `docs/marca` son la especificación. |

@@ -1,0 +1,34 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sin datos sensibles ni textos prohibidos
+        run: |
+          if grep -RniE "fondos? privados?|no supervisad|oferta privada|rentabilidad garantizada" src 2>/dev/null; then
+            echo "Texto prohibido encontrado (ver AGENTS.md)"; exit 1; fi
+      - name: Detectar proyecto Node
+        id: node
+        run: echo "present=$([ -f package.json ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@v4
+        if: steps.node.outputs.present == 'yes'
+      - uses: actions/setup-node@v4
+        if: steps.node.outputs.present == 'yes'
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: steps.node.outputs.present == 'yes'
+        run: pnpm install --frozen-lockfile
+      - if: steps.node.outputs.present == 'yes'
+        run: pnpm typecheck
+      - if: steps.node.outputs.present == 'yes'
+        run: pnpm lint
+      - if: steps.node.outputs.present == 'yes'
+        run: pnpm test
+      - if: steps.node.outputs.present == 'yes'
+        run: pnpm build

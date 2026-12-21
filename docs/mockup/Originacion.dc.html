@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Originación y comité</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6F8}
+a{color:#00337C}a:hover{color:#213242}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:12px;font-weight:600;color:#5E6E78;text-align:left;padding:10px 14px;border-bottom:1px solid #DDE3E8;white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid #EEF1F4}
+.lnk{font:inherit;font-size:13px;font-weight:600;color:#00337C;background:none;border:0;cursor:pointer;padding:8px;min-height:36px}
+.box{background:#fff;border:1px solid #DDE3E8;border-radius:14px}
+button:focus-visible,a:focus-visible,[role=tab]:focus-visible{outline:2px solid #00337C;outline-offset:2px}input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #00337C;outline-offset:1px;border-color:#00337C}
+</style>
+</helmet>
+<div style="min-height: 1100px; font-family: Poppins, system-ui, sans-serif; color: #213242; background: #F4F6F8; display: flex; ">
+  <aside style="flex: 0 0 216px; background: #213242; padding: 24px 14px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box">
+    <img src="/_blob/b23050f95fbbb1b63f6e969413be54b4" alt="Lockbridge Capital" style="height: 30px; width: auto; align-self: flex-start; margin: 0 8px 8px">
+    <span style="color: #85959E; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin: 0 12px 14px">Equipo · Originación</span>
+    <span style="color: #85959E; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin: 4px 12px 4px">Fondos</span>
+    <sc-for list="{{fundNav}}" as="t" hint-placeholder-count="6">
+      <button onClick="{{t.go}}" style="{{t.style}}"><span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span>{{t.label}}</span><span style="{{t.subStyle}}">{{t.sub}}</span></span><span style="{{t.countStyle}}">{{t.count}}</span></button>
+    </sc-for>
+    <span style="color: #85959E; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin: 18px 12px 4px">Mi trabajo</span>
+    <sc-for list="{{nav}}" as="t" hint-placeholder-count="2">
+      <button onClick="{{t.go}}" style="{{t.style}}"><span style="flex: 1">{{t.label}}</span><span style="{{t.countStyle}}">{{t.count}}</span></button>
+    </sc-for>
+    <a href="Backoffice.dc.html" style="color: #E3E8EC; font-size: 14px; text-decoration: none; padding: 11px 12px">Supervisión y tesorería</a>
+    <a href="Main.dc.html" style="color: #C9D2D8; font-size: 13px; text-decoration: none; padding: 10px 12px; margin-top: 18px">← Volver al inicio</a>
+  </aside>
+
+  <sc-if value="{{showRail}}" hint-placeholder-val="{{ true }}">
+    <nav aria-label="Operaciones del fondo" style="flex: 0 0 256px; background: #fff; border-right: 1px solid #DDE3E8; padding: 22px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #5E6E78; font-weight: 600; margin: 0 10px">{{fund.name}}</span>
+      <button onClick="{{goFund}}" style="{{fundRowStyle}}">Resumen del fondo</button>
+      <span style="font-size: 12px; color: #5E6E78; margin: 10px 10px 2px">Operaciones · {{fundOpCount}}</span>
+      <sc-for list="{{rail}}" as="r" hint-placeholder-count="4">
+        <button onClick="{{r.open}}" style="{{r.style}}">
+          <span style="font-size: 14px; font-weight: 600">{{r.name}}</span>
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #5E6E78"><span style="{{r.stageBadge}}">{{r.stageName}}</span><span>{{r.amt}}</span></span>
+          <span style="{{r.alertStyle}}">{{r.alert}}</span>
+        </button>
+      </sc-for>
+      <button style="font: inherit; font-size: 13px; font-weight: 600; color: #00337C; background: none; border: 1px dashed #85959E; border-radius: 10px; padding: 10px; cursor: pointer; margin-top: 8px">+ Nueva operación</button>
+    </nav>
+  </sc-if>
+
+  <main style="flex: 1 1 560px; min-width: 0; padding: 28px 30px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+
+    <sc-if value="{{isFund}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-family: Michroma, sans-serif; font-size: 24px; font-weight: 400">{{fund.name}}</h1><span style="font-size: 14px; color: #5E6E78">{{fund.strategy}} · {{fund.cur}} · {{fund.state}}</span></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px">
+          <sc-for list="{{fundKpis}}" as="k" hint-placeholder-count="4">
+            <div class="box" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5E6E78">{{k.l}}</span><span style="font-size: 20px; font-weight: 600">{{k.v}}</span><span style="font-size: 12px; color: #5E6E78">{{k.s}}</span></div>
+          </sc-for>
+        </div>
+        <sc-if value="{{hasBar}}" hint-placeholder-val="{{ true }}">
+        <div class="box" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+          <span style="font-weight: 600; font-size: 15px">Uso del tamaño objetivo</span>
+          <div style="display: flex; height: 22px; border-radius: 8px; overflow: hidden; background: #EEF1F4">
+            <sc-for list="{{fundBar}}" as="s" hint-placeholder-count="3"><div style="{{s.style}}" title="{{s.l}}"></div></sc-for>
+          </div>
+          <div style="display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px">
+            <sc-for list="{{fundBar}}" as="s" hint-placeholder-count="3"><span style="display: flex; align-items: center; gap: 6px"><span style="{{s.dot}}"></span>{{s.l}} · {{s.v}}</span></sc-for>
+          </div>
+        </div>
+        </sc-if>
+        <div class="box" style="overflow-x: auto">
+          <div style="padding: 14px 16px 4px; font-weight: 600; font-size: 15px">Operaciones del fondo</div>
+          <table>
+            <thead><tr><th>Operación</th><th>Tipo</th><th>Monto</th><th>Etapa</th><th>Responsable</th><th>Próxima acción</th><th>Días</th></tr></thead>
+            <tbody>
+              <sc-for list="{{rail}}" as="d" hint-placeholder-count="4">
+                <tr><td><button onClick="{{d.open}}" class="lnk" style="padding: 0; text-align: left">{{d.name}}</button><div style="font-size: 12px; color: #5E6E78">{{d.co}}</div></td><td style="font-size: 13px">{{d.typeLabel}}</td><td style="white-space: nowrap">{{d.amt}}</td><td><span style="{{d.stageBadge}}">{{d.stageName}}</span></td><td>{{d.who}}</td><td style="font-size: 13px">{{d.next}}</td><td style="{{d.daysStyle}}">{{d.days}}</td></tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <sc-if value="{{hasFundInbox}}" hint-placeholder-val="{{ true }}">
+          <div class="box" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 8px">
+            <span style="font-weight: 600; font-size: 15px">Pendientes de este fondo</span>
+            <sc-for list="{{fundInbox}}" as="b" hint-placeholder-count="2">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #EEF1F4; padding: 6px 0; font-size: 14px"><span><strong>{{b.op}}</strong> · {{b.what}}</span><button onClick="{{b.open}}" class="lnk">{{b.act}} →</button></div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isInbox}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <h1 style="margin: 0; font-size: 26px; font-weight: 600">Bandeja de revisión</h1>
+        <span style="font-size: 14px; color: #44535D">Lo que las empresas subieron o lo que espera tu acción, en todos los fondos, ordenado por antigüedad.</span>
+        <div class="box" style="overflow-x: auto">
+          <table>
+            <thead><tr><th>Recibido</th><th>Fondo</th><th>Operación</th><th>Qué llegó o qué falta</th><th>Asignado a</th><th></th></tr></thead>
+            <tbody>
+              <sc-for list="{{inbox}}" as="b" hint-placeholder-count="6">
+                <tr><td style="white-space: nowrap">{{b.d}}</td><td style="font-size: 13px; color: #5E6E78">{{b.fund}}</td><td style="font-weight: 600">{{b.op}}</td><td>{{b.what}}</td><td>{{b.who}}</td><td><button onClick="{{b.open}}" class="lnk">{{b.act}} →</button></td></tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isComms}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <h1 style="margin: 0; font-size: 26px; font-weight: 600">Sesiones de comité</h1>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px">
+          <div class="box" style="padding: 20px; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8A6A00; font-weight: 600">Próxima · lunes 22/12/2026, 9:00</span><strong style="font-size: 16px">1 operación en agenda</strong><button onClick="{{openComm}}" class="lnk" style="text-align: left; padding: 0">Prospera III · Torre Jesús María · US$ 3.0 M →</button><span style="font-size: 13px; color: #5E6E78">Quórum: 3 de 4 miembros confirmados</span></div>
+          <div class="box" style="padding: 20px; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #5E6E78; font-weight: 600">Anterior · 01/12/2026</span><strong style="font-size: 16px">Altura II · Mutuo M8 · aprobado con condiciones</strong><span style="font-size: 13px; color: #5E6E78">Condición: tasación actualizada antes del desembolso. Acta firmada.</span></div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isOp}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+          <span style="font-size: 13px; color: #5E6E78"><button onClick="{{goFund}}" class="lnk" style="padding: 0; min-height: 0">{{fund.name}}</button> › {{op.name}}</span>
+          <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #5E6E78"><button onClick="{{prevOp}}" class="lnk" aria-label="Operación anterior">‹ Anterior</button>{{opPos}}<button onClick="{{nextOp}}" class="lnk" aria-label="Operación siguiente">Siguiente ›</button></span>
+        </div>
+        <div class="box" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px">
+            <div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 24px; font-weight: 600">{{op.name}}</h1><span style="font-size: 14px; color: #5E6E78">{{op.co}} · {{op.typeLabel}} · {{op.fund}}</span></div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span style="font-family: Michroma, sans-serif; font-size: 20px">{{op.amt}}</span><span style="font-size: 12px; color: #5E6E78">Responsable: {{op.who}}</span></div>
+          </div>
+          <ol aria-label="Etapas de la operación" style="list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap">
+            <sc-for list="{{stepper}}" as="s" hint-placeholder-count="6">
+              <li style="{{s.style}}"><span style="{{s.dot}}">{{s.mark}}</span>{{s.name}}</li>
+            </sc-for>
+          </ol>
+        </div>
+        <div role="tablist" style="display: flex; gap: 4px; border-bottom: 1px solid #DDE3E8; flex-wrap: wrap">
+          <sc-for list="{{opTabs}}" as="t" hint-placeholder-count="6">
+            <button role="tab" onClick="{{t.go}}" style="{{t.style}}">{{t.label}}</button>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{tSum}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <div style="background: #FDF5DB; border-radius: 12px; padding: 14px 18px; font-size: 14px"><strong>Próxima acción:</strong> {{op.next}}</div>
+            <div class="box" style="padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px">
+              <sc-for list="{{op.facts}}" as="f" hint-placeholder-count="8">
+                <div><div style="font-size: 12px; color: #5E6E78">{{f.l}}</div><div style="font-weight: 600">{{f.v}}</div></div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{tInfo}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px"><span style="font-weight: 600; font-size: 16px">Solicitud de información · {{doneCount}} de {{reqCount}} aprobados</span><span style="font-size: 13px; color: #5E6E78">Mismo checklist para todos los tipos de operación. La empresa sube cada ítem desde su acceso.</span></div>
+            <div class="box" style="overflow-x: auto">
+              <table>
+                <thead><tr><th>Bloque</th><th>Ítem</th><th>Solicitado</th><th>Entregado</th><th>Revisa</th><th>Estado</th><th>Acción</th></tr></thead>
+                <tbody>
+                  <sc-for list="{{reqs}}" as="r" hint-placeholder-count="8">
+                    <tr><td style="color: #5E6E78; font-size: 13px">{{r.b}}</td><td>{{r.i}}</td><td>{{r.s}}</td><td>{{r.e}}</td><td>{{r.who}}</td><td><span style="{{r.badge}}">{{r.st}}</span></td><td><button onClick="{{r.approve}}" class="lnk">{{r.act}}</button></td></tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{tEval}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-wrap: wrap; gap: 20px">
+            <div class="box" style="flex: 1 1 320px; padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; align-content: start">
+              <div><div style="font-size: 12px; color: #5E6E78">TIR del proyecto</div><div style="font-size: 18px; font-weight: 600">21.8%</div></div>
+              <div><div style="font-size: 12px; color: #5E6E78">VAN al 12%</div><div style="font-size: 18px; font-weight: 600">US$ 1.1 M</div></div>
+              <div><div style="font-size: 12px; color: #5E6E78">LTV</div><div style="font-size: 18px; font-weight: 600; color: #2E7D4F">55.4%</div></div>
+              <div><div style="font-size: 12px; color: #5E6E78">Cobertura de deuda</div><div style="font-size: 18px; font-weight: 600">1.6x</div></div>
+              <div><div style="font-size: 12px; color: #5E6E78">Preventa mínima</div><div style="font-size: 18px; font-weight: 600">30%</div></div>
+              <div><div style="font-size: 12px; color: #5E6E78">Rating interno</div><div style="font-size: 18px; font-weight: 600">B+</div></div>
+            </div>
+            <div class="box" style="flex: 1 1 320px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+              <span style="font-weight: 600; font-size: 16px">Archivos de evaluación</span>
+              <span style="font-size: 14px">Evaluación financiera.xlsx <span style="color: #5E6E78">· analista · 15/12</span></span>
+              <span style="font-size: 14px">Tasación de la garantía.pdf <span style="color: #5E6E78">· perito · 12/12</span></span>
+              <span style="font-size: 14px">Informe legal del terreno.pdf <span style="color: #5E6E78">· legal · 11/12</span></span>
+              <span style="font-size: 14px">Presentación a comité <span style="color: #5E6E78">· se sube en la pestaña Comité</span></span>
+              <button onClick="{{toComm}}" style="align-self: flex-start; font: inherit; font-size: 14px; font-weight: 600; background: #F3CA4C; color: #213242; border: 0; border-radius: 10px; padding: 12px 18px; cursor: pointer; margin-top: 6px">Enviar a comité</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{tComm}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-wrap: wrap; gap: 20px">
+            <div class="box" style="flex: 1 1 380px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+              <span style="font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #5E6E78; font-weight: 600">Sesión de comité · 22/12/2026</span>
+              <strong style="font-size: 18px">Presentación a comité · {{op.name}}</strong>
+              <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #44535D">Es el documento que el comité aprueba o rechaza: proyecto, originador, estructura, garantías, evaluación financiera y riesgos. Se acepta PPT, PDF o HTML.</p>
+              <sc-if value="{{hasDeck}}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; flex-direction: column; gap: 10px">
+                  <div style="background: #213242; color: #fff; border-radius: 12px; aspect-ratio: 16 / 9; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; border-bottom: 4px solid #F3CA4C">
+                    <span style="font-family: Michroma, sans-serif; font-size: 16px">{{op.name}}</span>
+                    <span style="font-size: 12px; color: #C9D2D8">Comité de inversiones · {{fund.name}} · {{op.amt}}</span>
+                    <span style="font-size: 11px; color: #C9D2D8">{{deck.file}} · {{deck.pages}}</span>
+                  </div>
+                  <div style="display: flex; gap: 10px; flex-wrap: wrap">
+                    <button class="lnk" style="border: 1px solid #85959E; border-radius: 10px; padding: 8px 14px">Abrir presentación</button>
+                    <button onClick="{{uploadDeck}}" class="lnk" style="border: 1px solid #85959E; border-radius: 10px; padding: 8px 14px">Subir nueva versión</button>
+                  </div>
+                  <span style="font-size: 13px; font-weight: 600">Versiones</span>
+                  <sc-for list="{{deck.versions}}" as="d" hint-placeholder-count="2">
+                    <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 13px; border-bottom: 1px solid #EEF1F4; padding-bottom: 6px"><span><strong>{{d.v}}</strong> · {{d.f}}</span><span style="{{d.st}}">{{d.who}}</span></div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{noDeck}}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{uploadDeck}}" style="font: inherit; cursor: pointer; border: 2px dashed #85959E; border-radius: 12px; background: #F4F6F8; padding: 32px 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #213242"><strong style="font-size: 15px">Subir presentación a comité</strong><span style="font-size: 13px; color: #5E6E78">Arrastra el archivo o haz clic · PPTX, PDF o HTML</span></button>
+                <span style="font-size: 12px; color: #9B2C2C">Sin presentación no se puede convocar la votación.</span>
+              </sc-if>
+              <span style="font-size: 13px; color: #00337C; font-weight: 600">Anexos: Evaluación financiera (XLSX) · Tasación (PDF) · Informe legal (PDF)</span>
+            </div>
+            <div class="box" style="flex: 1 1 320px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+              <span style="font-weight: 600; font-size: 16px">Votación · {{voteSummary}}</span><span style="font-size: 13px; color: #5E6E78">Se vota la presentación {{deck.current}}. Si se sube otra versión, los votos se reinician.</span>
+              <sc-for list="{{members}}" as="m" hint-placeholder-count="4">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #EEF1F4; padding: 8px 0; font-size: 14px"><span>{{m.n}}</span><span style="{{m.st}}">{{m.v}}</span></div>
+              </sc-for>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; padding-top: 6px">
+                <button onClick="{{voteYes}}" style="font: inherit; font-size: 14px; font-weight: 600; background: #00337C; color: #fff; border: 0; border-radius: 10px; padding: 12px 16px; cursor: pointer">Aprobar</button>
+                <button onClick="{{voteCond}}" style="font: inherit; font-size: 14px; font-weight: 600; background: #fff; color: #00337C; border: 1px solid #00337C; border-radius: 10px; padding: 12px 16px; cursor: pointer">Aprobar con condiciones</button>
+                <button style="font: inherit; font-size: 14px; font-weight: 600; background: #fff; color: #9B2C2C; border: 1px solid #9B2C2C; border-radius: 10px; padding: 12px 16px; cursor: pointer">Rechazar</button>
+              </div>
+              <sc-if value="{{approved}}" hint-placeholder-val="{{ false }}">
+                <div style="background: #EAF5EE; border-radius: 12px; padding: 14px 16px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap"><span><strong>Aprobado por mayoría.</strong> Acta generada con la presentación {{deck.current}} adjunta.</span><button onClick="{{toForm}}" class="lnk">Pasar a formalización →</button></div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{tForm}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <div style="background: #E6ECF5; border-radius: 12px; padding: 14px 18px; font-size: 14px; line-height: 1.55"><strong>{{op.typeLabel}}.</strong> {{op.desc}} El checklist de formalización depende de este tipo.</div>
+            <div class="box" style="overflow-x: auto">
+              <div style="padding: 14px 18px 6px; font-weight: 600; font-size: 16px">Checklist de formalización · {{doneDocs}} de {{totalDocs}} completos</div>
+              <table>
+                <thead><tr><th>Documento o requisito</th><th>Firmantes o responsable</th><th>Vía</th><th>Estado</th></tr></thead>
+                <tbody>
+                  <sc-for list="{{docs}}" as="d" hint-placeholder-count="7">
+                    <tr><td>{{d.n}}</td><td>{{d.w}}</td><td>{{d.via}}</td><td><span style="{{d.badge}}">{{d.st}}</span></td></tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+            <div class="box" style="padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+              <div style="display: flex; flex-direction: column; gap: 4px"><strong>Notaría · jueves 08/01/2027, 10:00</strong><span style="font-size: 13px; color: #5E6E78">Firman los representantes legales de Lockbridge y de {{op.co}}. El testimonio se sube al expediente.</span></div>
+              <span style="font-size: 13px; color: #5E6E78">Desembolso habilitado cuando todo esté firmado</span>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{tLog}}" hint-placeholder-val="{{ false }}">
+          <div class="box" style="padding: 8px 20px">
+            <sc-for list="{{log}}" as="l" hint-placeholder-count="6">
+              <div style="display: flex; gap: 16px; padding: 12px 0; border-bottom: 1px solid #EEF1F4; font-size: 14px"><span style="flex: 0 0 110px; color: #5E6E78">{{l.d}}</span><span style="flex: 0 0 160px; font-weight: 600">{{l.who}}</span><span>{{l.what}}</span></div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = { view: 'fund', fund: 1, op: 3, tab: 'sum', ok: {}, vote: null, deckV: { 3: 2 } }; }
+renderVals() {
+  const st = this.state, view = st.view;
+  const STAGES = ['Prospecto', 'Información', 'Evaluación', 'Comité', 'Formalización', 'Desembolsado'];
+  const STAGE_TAB = ['sum', 'info', 'eval', 'comm', 'form', 'sum'];
+  const P = 'Pendiente', E = 'En firma', F = 'Firmado', B = 'Borrador';
+  const common = [['Acto constitutivo del fideicomiso de titulización', 'Originador, sociedad titulizadora', 'Notaría', F], ['Acta de aprobación del programa por el originador', 'Directorio del originador', 'Firma electrónica', F], ['Transferencia de activos o flujos al patrimonio fideicometido', 'Originador, titulizadora', 'Notaría + SUNARP', E], ['Contrato de servicios con la sociedad titulizadora', 'Lockbridge, titulizadora', 'Firma electrónica', F], ['Expediente PLAFT del originador ante la titulizadora', 'Originador', 'Carga en plataforma', F], ['Inscripción RUC del patrimonio y apertura de cuenta recaudadora', 'Titulizadora', 'SUNAT y banco', P]];
+  const TYPES = [
+    { label: 'Préstamo', desc: 'El fondo presta a la empresa contra garantías, con rendimiento fijo según cronograma de cuotas.',
+      docs: [['Term sheet', 'Ambas partes', 'Firma electrónica', F], ['Contrato de mutuo', 'Lockbridge, empresa', 'Notaría', E], ['Pagaré y acuerdo de llenado', 'Empresa, aval', 'Notaría', E], ['Constitución de hipoteca o garantía mobiliaria', 'Empresa', 'Notaría + SUNARP', B], ['Fideicomiso de flujos (si aplica)', 'Empresa, fiduciaria, Lockbridge', 'Firma electrónica', P], ['Póliza de seguro endosada al fondo', 'Empresa', 'Carga en plataforma', P], ['Vigencias de poder de firmantes', 'Legal', 'Carga en plataforma', F]] },
+    { label: 'Titulización variable · cascada', desc: 'Titulización con rendimiento variable y cascada de pagos: los flujos se aplican en orden (gastos, retorno preferente, utilidad residual).',
+      docs: common.concat([['Reglamento de la cascada de pagos', 'Titulizadora, Lockbridge', 'Firma electrónica', B], ['Emisión de certificados de participación', 'Titulizadora', 'Registro de la titulizadora', P]]) },
+    { label: 'Titulización variable · pura', desc: 'Titulización con rendimiento variable puro: la utilidad residual se reparte a prorrata, sin prelación.',
+      docs: common.concat([['Política de distribución de utilidad a prorrata', 'Titulizadora, Lockbridge', 'Firma electrónica', B], ['Emisión de certificados de participación', 'Titulizadora', 'Registro de la titulizadora', P]]) },
+    { label: 'Titulización fija · bono', desc: 'Titulización de renta fija (bono clásico) con cupón, cronograma de amortización y covenants.',
+      docs: common.concat([['Contrato de emisión y prospecto del bono', 'Titulizadora, originador', 'Firma electrónica', B], ['Cronograma de cupones y amortización', 'Lockbridge', 'Plataforma', F], ['Resguardos financieros (covenants) y garantías', 'Originador', 'Notaría', P], ['Emisión y registro de los bonos', 'Titulizadora', 'Registro de la titulizadora', P]]) }];
+  const FUNDS = [
+    ['Prospera II', 'Inmobiliario · titulizaciones', 'US$', 6, 'En inversión'],
+    ['Prospera III', 'Inmobiliario · titulizaciones', 'US$', 10, 'En levantamiento'],
+    ['Altura II', 'Préstamos · mutuos con garantía', 'S/', 8, 'En inversión'],
+    ['Ecominerals II', 'Minería · préstamos', 'US$', 3, 'En inversión'],
+    ['La Muralla', 'Inmobiliario · bonos', 'S/', 12, 'En estructuración'],
+    ['Sin fondo asignado', 'Prospectos por asignar', 'US$', 0, 'Prospectos']];
+  // name, company, amount (M, fund currency), fund, type, stage, owner, next action, days in stage
+  const RAW = [
+    ['Atria', 'Vidarq', 1.2, 0, 1, 5, 'Tesorería', 'En supervisión', 0],
+    ['Lince Park', 'Vidarq', 2.1, 0, 1, 5, 'Tesorería', 'En supervisión', 0],
+    ['Barranco Lofts', 'Inmobiliaria Andina', 1.5, 0, 2, 4, 'Legal', 'Transferencia de flujos en SUNARP', 6],
+    ['Torre Jesús María', 'Vidarq', 3.0, 1, 1, 3, 'D. Hurtado', 'Sesión de comité 22/12', 4],
+    ['Residencial San Miguel', 'Inversiones Costa', 1.8, 1, 3, 1, 'J. Salas', 'Revisar EEFF observados', 16],
+    ['Condominio Surco', 'Grupo Vértice', 2.5, 1, 1, 0, 'M. Ríos', 'Firmar NDA', 3],
+    ['Mutuo M5', 'Metrópoli', 1.4, 2, 0, 5, 'Tesorería', 'En supervisión', 0],
+    ['Mutuo M8', 'Metrópoli', 1.1, 2, 0, 4, 'Legal', 'Notaría 08/01', 12],
+    ['Mutuo M9', 'Constructora Lima Norte', 0.8, 2, 0, 2, 'J. Salas', 'Tasación pendiente', 9],
+    ['Edificio Los Álamos', 'Inmobiliaria Andina', 1.8, 2, 0, 1, 'M. Ríos', 'Revisar CAPEX y flujo subidos', 18],
+    ['Planta Paltarumi', 'Paltarumi', 0.5, 3, 0, 5, 'Tesorería', 'En supervisión', 0],
+    ['Ampliación Paltarumi', 'Paltarumi', 0.7, 3, 0, 2, 'M. Ríos', 'Informe técnico minero', 7],
+    ['Residencial Magdalena', 'Inversiones Costa', 4.2, 4, 3, 2, 'J. Salas', 'Modelar cupones del bono', 5],
+    ['Planta Arequipa', 'Agroexport Sur', 0.9, 5, 0, 0, 'J. Salas', 'Primera reunión 23/12', 1]];
+  const money = (c, v) => !v ? '—' : c + ' ' + (v >= 1 ? v.toFixed(1) + ' M' : Math.round(v * 1000) + ' K');
+  const sc = ['#EEF1F4;color:#5E6E78', '#E6ECF5;color:#00337C', '#E6ECF5;color:#00337C', '#FDF5DB;color:#8A6A00', '#FDF5DB;color:#8A6A00', '#EAF5EE;color:#2E7D4F'];
+  const openOp = (i, tab) => () => this.setState({ view: 'op', op: i, fund: RAW[i][3], tab: tab || STAGE_TAB[RAW[i][5]] });
+  const ops = RAW.map((r, i) => ({ i, name: r[0], co: r[1], v: r[2], amt: money(FUNDS[r[3]][2], r[2]), fundIdx: r[3], fund: FUNDS[r[3]][0], typeLabel: TYPES[r[4]].label, stage: r[5], stageName: STAGES[r[5]], who: r[6], next: r[7], days: r[5] === 5 ? '—' : String(r[8]),
+    late: r[8] > 14 && r[5] < 5,
+    daysStyle: 'font-weight:600;color:' + (r[8] > 14 && r[5] < 5 ? '#9B2C2C' : '#213242'),
+    stageBadge: 'white-space:nowrap;border-radius:100px;padding:2px 9px;font-size:11px;font-weight:600;background:' + sc[r[5]], open: openOp(i) }));
+  const inbox = [
+    ['10/12', 9, 'Inmobiliaria Andina subió el presupuesto CAPEX', 'M. Ríos', 'Revisar', 'info'],
+    ['10/12', 9, 'Inmobiliaria Andina subió el flujo de caja proyectado', 'M. Ríos', 'Revisar', 'info'],
+    ['12/12', 8, 'Falta la tasación del perito (vence 20/12)', 'J. Salas', 'Ver', 'eval'],
+    ['14/12', 4, 'Estados financieros 2025 observados por el analista', 'J. Salas', 'Ver', 'info'],
+    ['15/12', 3, 'Presentación a comité (v2) lista para tu voto', 'D. Hurtado', 'Votar', 'comm'],
+    ['16/12', 7, 'Borrador de hipoteca devuelto por legal con observaciones', 'Legal', 'Ver', 'form'],
+    ['17/12', 5, 'Grupo Vértice no ha firmado el NDA (enviado hace 3 días)', 'M. Ríos', 'Recordar', 'sum']
+  ].map(b => ({ d: b[0], opIdx: b[1], fundIdx: RAW[b[1]][3], fund: FUNDS[RAW[b[1]][3]][0], op: RAW[b[1]][0], what: b[2], who: b[3], act: b[4], open: openOp(b[1], b[5]) }));
+  const fi = st.fund, F0 = FUNDS[fi];
+  const fund = { name: F0[0], strategy: F0[1], cur: F0[2], state: F0[4] };
+  const fops = ops.filter(o => o.fundIdx === fi);
+  const sel = view === 'op' ? st.op : -1;
+  const rail = fops.map(o => ({ ...o, alert: o.late ? o.days + ' días sin avanzar' : '', alertStyle: o.late ? 'font-size:11px;font-weight:600;color:#9B2C2C' : 'display:none',
+    style: 'font:inherit;text-align:left;cursor:pointer;color:#213242;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;border:1px solid ' + (sel === o.i ? '#00337C' : 'transparent') + ';background:' + (sel === o.i ? '#E6ECF5' : 'transparent') }));
+  const sum = f => fops.filter(f).reduce((s, o) => s + o.v, 0);
+  const dis = sum(o => o.stage === 5), frm = sum(o => o.stage === 4), pip = sum(o => o.stage >= 1 && o.stage <= 3), tgt = F0[3];
+  const pct = x => tgt ? Math.min(100, x / tgt * 100) : 0;
+  const fundKpis = (tgt ? [['Tamaño objetivo', money(F0[2], tgt), fund.state], ['Desembolsado', money(F0[2], dis), Math.round(pct(dis)) + '% del objetivo'], ['Aprobado en formalización', money(F0[2], frm), fops.filter(o => o.stage === 4).length + ' operaciones'], ['En evaluación y comité', money(F0[2], pip), fops.filter(o => o.stage >= 1 && o.stage <= 3).length + ' operaciones']]
+    : [['Prospectos', String(fops.length), 'Aún sin fondo destino'], ['Monto potencial', money('US$', sum(() => true)), 'Referencial']]).map(k => ({ l: k[0], v: k[1], s: k[2] }));
+  const fundBar = tgt ? [['Desembolsado', dis, '#213242'], ['En formalización', frm, '#00337C'], ['En evaluación y comité', pip, '#F3CA4C']].map(s => ({ l: s[0], v: money(F0[2], s[1]), style: 'width:' + pct(s[1]).toFixed(1) + '%;background:' + s[2], dot: 'width:10px;height:10px;border-radius:3px;background:' + s[2] })) : [];
+  const fundInbox = inbox.filter(b => b.fundIdx === fi);
+  const fundNav = FUNDS.map((f, k) => { const on = fi === k && (view === 'fund' || view === 'op');
+    return { label: f[0], sub: f[4], count: String(ops.filter(o => o.fundIdx === k && o.stage < 5).length), go: () => this.setState({ view: 'fund', fund: k }),
+      subStyle: 'font-size:11px;color:' + (on ? '#44535D' : '#85959E'),
+      countStyle: 'font-size:12px;font-weight:600;border-radius:100px;padding:1px 8px;background:' + (on ? '#213242;color:#F3CA4C' : 'rgba(255,255,255,.12);color:#E3E8EC'),
+      style: 'display:flex;align-items:center;gap:8px;font:inherit;font-size:14px;text-align:left;border:0;border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer;color:' + (on ? '#213242' : '#E3E8EC') + ';background:' + (on ? '#F3CA4C' : 'transparent') + ';font-weight:' + (on ? 600 : 400) }; });
+  const navItem = (k, label, count) => { const on = view === k;
+    return { label, count, go: () => this.setState({ view: k }),
+    countStyle: 'font-size:12px;font-weight:600;border-radius:100px;padding:1px 8px;background:' + (on ? '#213242;color:#F3CA4C' : '#F3CA4C;color:#213242'),
+    style: 'display:flex;align-items:center;gap:8px;font:inherit;font-size:14px;text-align:left;border:0;border-radius:10px;padding:11px 12px;min-height:44px;cursor:pointer;color:' + (on ? '#213242' : '#E3E8EC') + ';background:' + (on ? '#F3CA4C' : 'transparent') + ';font-weight:' + (on ? 600 : 400) }; };
+  const nav = [navItem('inbox', 'Bandeja de revisión', String(inbox.length)), navItem('comms', 'Comités', '1')];
+  const pos = fops.findIndex(o => o.i === st.op);
+  const jump = d => () => { const n = fops[(pos + d + fops.length) % fops.length]; this.setState({ op: n.i, tab: STAGE_TAB[n.stage] }); };
+  const o = ops[st.op], T = TYPES[RAW[st.op][4]];
+  const op = { ...o, desc: T.desc, facts: [['Tipo de operación', o.typeLabel], ['Empresa', o.co], ['Fondo', o.fund], ['Monto', o.amt], ['Garantía', 'Hipoteca 1er rango · US$ 3.25 M'], ['LTV', '55.4%'], ['Plazo', '24 meses'], ['Tasa', '16% anual']].map(f => ({ l: f[0], v: f[1] })) };
+  const stepper = STAGES.map((n, k) => { const done = k < o.stage, cur = k === o.stage;
+    return { name: n, mark: done ? '✓' : String(k + 1),
+      style: 'display:flex;align-items:center;gap:8px;font-size:13px;padding:8px 12px;border-radius:100px;font-weight:' + (cur ? 600 : 400) + ';background:' + (cur ? '#FDF5DB' : done ? '#E6ECF5' : '#F4F6F8') + ';color:' + (done || cur ? '#213242' : '#5E6E78'),
+      dot: 'width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;' + (done ? 'background:#00337C;color:#fff' : cur ? 'background:#F3CA4C;color:#213242' : 'background:#DDE3E8;color:#5E6E78') }; });
+  const TABS = [['sum', 'Resumen'], ['info', 'Información'], ['eval', 'Evaluación'], ['comm', 'Comité'], ['form', 'Formalización'], ['log', 'Bitácora']];
+  const opTabs = TABS.map(([k, label]) => ({ label, go: () => this.setState({ tab: k }),
+    style: 'font:inherit;font-size:14px;background:none;border:0;cursor:pointer;padding:12px 14px;min-height:44px;margin-bottom:-1px;border-bottom:3px solid ' + (st.tab === k ? '#00337C' : 'transparent') + ';color:' + (st.tab === k ? '#213242' : '#5E6E78') + ';font-weight:' + (st.tab === k ? 600 : 400) }));
+  const raw = [
+    ['Empresa','Estructura accionaria','02/12','04/12','Legal','Aprobado'], ['Empresa','Estados financieros 2024 y 2025','02/12','05/12','Analista','Aprobado'],
+    ['Empresa','Endeudamiento actual','02/12','09/12','Analista','Observado'], ['Proyecto','Título de propiedad y partida','02/12','03/12','Legal','Aprobado'],
+    ['Proyecto','Licencia de edificación','02/12','—','Legal','Pendiente'], ['Proyecto','Presupuesto CAPEX','02/12','10/12','Analista','Entregado'],
+    ['Proyecto','Flujo de caja proyectado','02/12','10/12','Analista','Entregado'], ['PLAFT','Vigencia de poder y DNI de representantes','02/12','04/12','Cumplimiento','Aprobado']];
+  const colors = { Aprobado: ['#EAF5EE','#2E7D4F'], Observado: ['#FBEAEA','#9B2C2C'], Pendiente: ['#EEF1F4','#5E6E78'], Entregado: ['#E6ECF5','#00337C'] };
+  const reqs = raw.map((r, i) => { const s = st.ok[i] ? 'Aprobado' : r[5], c = colors[s];
+    return { b: r[0], i: r[1], s: r[2], e: r[3], who: r[4], st: s,
+      badge: 'white-space:nowrap;border-radius:100px;padding:3px 10px;font-size:12px;font-weight:600;background:' + c[0] + ';color:' + c[1],
+      act: s === 'Entregado' ? 'Aprobar' : s === 'Aprobado' ? 'Ver' : s === 'Observado' ? 'Ver observación' : 'Recordar',
+      approve: () => { if (s === 'Entregado') this.setState({ ok: { ...st.ok, [i]: true } }); } }; });
+  const bc = { [F]: ['#EAF5EE','#2E7D4F'], [E]: ['#FDF5DB','#8A6A00'], [B]: ['#E6ECF5','#00337C'], [P]: ['#EEF1F4','#5E6E78'] };
+  const docs = T.docs.map(d => ({ n: d[0], w: d[1], via: d[2], st: d[3], badge: 'white-space:nowrap;border-radius:100px;padding:3px 10px;font-size:12px;font-weight:600;background:' + bc[d[3]][0] + ';color:' + bc[d[3]][1] }));
+  const mk = (n, v) => ({ n, v, st: 'font-weight:600;color:' + (v === 'Pendiente' ? '#5E6E78' : '#2E7D4F') });
+  const members = [mk('Presidente del comité', 'Aprueba'), mk('Director de inversiones', 'Aprueba'), mk('Miembro independiente', 'Pendiente'), mk('Tú', st.vote || 'Pendiente')];
+  const log = [['17/12 16:20', 'Sistema', 'Recordatorio enviado a la empresa por la licencia de edificación'], ['10/12 11:05', 'Inmobiliaria Andina', 'Subió presupuesto CAPEX y flujo de caja proyectado'], ['09/12 18:40', 'Analista', 'Observó el ítem endeudamiento actual: falta detalle de garantías otorgadas'], ['05/12 09:12', 'Inmobiliaria Andina', 'Subió estados financieros 2024 y 2025'], ['02/12 10:00', 'M. Ríos', 'Envió la solicitud de información (8 ítems)'], ['28/11 15:30', 'M. Ríos', 'Creó la operación y registró el NDA firmado']].map(l => ({ d: l[0], who: l[1], what: l[2] }));
+  const dv = (st.deckV || {})[st.op] || 0;
+  const vers = [];
+  for (let k = dv; k >= 1; k--) vers.push({ v: 'v' + k, f: 'Comite_' + o.name.replace(/ /g, '_') + '_v' + k + (k === 1 ? '.pptx' : '.pdf') + ' · ' + (k === dv ? 'hoy' : (15 + k) + '/12'), who: k === dv ? 'Vigente · se vota esta' : 'Reemplazada', st: 'font-weight:600;color:' + (k === dv ? '#2E7D4F' : '#5E6E78') });
+  const deck = { file: dv ? vers[0].f.split(' · ')[0] : '', pages: '18 láminas', versions: vers, current: dv ? 'v' + dv : '(pendiente)' };
+  return { nav, fundNav, deck, hasDeck: dv > 0, noDeck: dv === 0,
+    uploadDeck: () => this.setState({ deckV: { ...(st.deckV || {}), [st.op]: dv + 1 }, vote: null }), fund, rail, fundKpis, fundBar, fundInbox, hasFundInbox: fundInbox.length > 0, hasBar: fundBar.length > 0, inbox, op, stepper, opTabs, reqs, docs, members, log,
+    fundOpCount: String(fops.length), showRail: view === 'fund' || view === 'op',
+    isFund: view === 'fund', isInbox: view === 'inbox', isComms: view === 'comms', isOp: view === 'op',
+    goFund: () => this.setState({ view: 'fund' }), openComm: openOp(3, 'comm'),
+    fundRowStyle: 'font:inherit;font-size:14px;text-align:left;cursor:pointer;border-radius:10px;padding:10px 12px;min-height:40px;color:#213242;border:1px solid ' + (view === 'fund' ? '#00337C' : 'transparent') + ';background:' + (view === 'fund' ? '#E6ECF5' : 'transparent') + ';font-weight:' + (view === 'fund' ? 600 : 400),
+    opPos: pos >= 0 ? (pos + 1) + ' de ' + fops.length : '', prevOp: jump(-1), nextOp: jump(1),
+    tSum: st.tab === 'sum', tInfo: st.tab === 'info', tEval: st.tab === 'eval', tComm: st.tab === 'comm', tForm: st.tab === 'form', tLog: st.tab === 'log',
+    reqCount: String(reqs.length), doneCount: String(reqs.filter(r => r.st === 'Aprobado').length),
+    doneDocs: String(docs.filter(d => d.st === F).length), totalDocs: String(docs.length),
+    voteSummary: members.filter(m => m.v !== 'Pendiente').length + ' de 4 votos', approved: !!st.vote,
+    voteYes: () => this.setState({ vote: 'Aprueba' }), voteCond: () => this.setState({ vote: 'Aprueba con condiciones' }),
+    toComm: () => this.setState({ tab: 'comm' }), toForm: () => this.setState({ tab: 'form' }) };
+}
+}
+</script>
+</body>
+</html>

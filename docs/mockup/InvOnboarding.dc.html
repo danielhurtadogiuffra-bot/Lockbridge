@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Alta de inversionista</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6F8}
+a{color:#00337C}a:hover{color:#213242}
+.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#44535D}
+.f input,.f select{font:inherit;font-weight:400;font-size:14px;color:#213242;padding:11px 12px;border:1px solid #85959E;border-radius:10px;background:#fff}
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:10px;padding:12px 22px;cursor:pointer;border:1px solid #00337C}
+button:focus-visible,a:focus-visible,[role=tab]:focus-visible{outline:2px solid #00337C;outline-offset:2px}input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #00337C;outline-offset:1px;border-color:#00337C}
+</style>
+</helmet>
+<div style="position: relative; min-height: 900px; font-family: Poppins, system-ui, sans-serif; color: #213242; background: #F4F6F8">
+  <header style="background: #213242; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px">
+    <img src="/_blob/b23050f95fbbb1b63f6e969413be54b4" alt="Lockbridge Capital" style="height: 34px; width: auto">
+    <a href="Main.dc.html" style="color: #C9D2D8; font-size: 13px; text-decoration: none">← Volver al inicio</a>
+  </header>
+  <sc-if value="{{intro}}" hint-placeholder-val="{{ false }}">
+    <div style="max-width: 1160px; margin: 0 auto; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+      <div style="background: #213242; color: #fff; border-radius: 20px; padding: 44px 40px; display: flex; flex-direction: column; gap: 18px; border-bottom: 6px solid #F3CA4C; position: relative; overflow: hidden">
+        <img src="/_blob/52502cdbb1fb5186e7753a08cd30cc11" alt="" aria-hidden="true" style="position: absolute; right: -10px; bottom: -6px; width: 500px; opacity: .5; pointer-events: none">
+        <span style="font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #F3CA4C; font-weight: 600">Lockbridge Capital · Apertura de cuenta</span>
+        <h1 style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: 30px; line-height: 1.35; max-width: 640px">Inversión respaldada por activos reales, gestionada con rigor</h1>
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #C9D2D8; max-width: 600px">Abre tu cuenta en línea. Con tu identidad validada accedes a oportunidades de financiamiento inmobiliario y empresarial con garantías verificables, información completa de cada operación y reportes mensuales.</p>
+        <button onClick="{{startJourney}}" style="align-self: flex-start; font: inherit; font-size: 15px; font-weight: 600; background: #F3CA4C; color: #213242; border: 0; border-radius: 12px; padding: 14px 26px; cursor: pointer; min-height: 48px">Abrir mi cuenta</button>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+        <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-family: Michroma, sans-serif; font-size: 22px; color: #00337C">10 min</span><strong>Apertura 100% digital</strong><span style="font-size: 13px; color: #5E6E78">Validación biométrica con RENIEC y firma digital de documentos.</span></div>
+        <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-family: Michroma, sans-serif; font-size: 22px; color: #00337C">Garantía</span><strong>Respaldo verificable</strong><span style="font-size: 13px; color: #5E6E78">Hipotecas y fideicomisos detallados por operación, con su LTV y tasación.</span></div>
+        <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-family: Michroma, sans-serif; font-size: 22px; color: #00337C">Mensual</span><strong>Información continua</strong><span style="font-size: 13px; color: #5E6E78">One Sheet, valor cuota, cronograma de pagos y documentos en tu portal.</span></div>
+      </div>
+      <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 16px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+        <strong style="font-size: 15px">Proceso</strong>
+        <span style="font-size: 14px; color: #44535D"><strong style="color: #213242">1.</strong> Registro y validación de identidad</span><span style="color: #85959E">→</span>
+        <span style="font-size: 14px; color: #44535D"><strong style="color: #213242">2.</strong> Perfil, cumplimiento y cuenta de abono</span><span style="color: #85959E">→</span>
+        <span style="font-size: 14px; color: #44535D"><strong style="color: #213242">3.</strong> Selección de fondo, firma y aporte</span>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{notIntro}}" hint-placeholder-val="{{ true }}">
+  <div style="max-width: 1160px; margin: 0 auto; padding: 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+    <nav aria-label="Pasos del alta" style="flex: 1 1 240px; max-width: 280px; background: #fff; border: 1px solid #DDE3E8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #5E6E78; font-weight: 600; padding: 0 8px 10px">Tu proceso · {{progress}}</span>
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="9">
+        <sc-if value="{{s.head}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #8A6A00; font-weight: 600; padding: 12px 8px 4px">{{s.headText}}</span></sc-if>
+        <button onClick="{{s.go}}" style="{{s.rowStyle}}">
+          <span style="{{s.dotStyle}}">{{s.num}}</span>
+          <span>{{s.label}}</span>
+        </button>
+      </sc-for>
+    </nav>
+    <section style="flex: 999 1 560px; min-width: 0; background: #fff; border: 1px solid #DDE3E8; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+      <sc-if value="{{showNav}}" hint-placeholder-val="{{ true }}">
+        <div style="{{story.box}}">
+          <svg viewBox="0 0 560 64" role="img" aria-label="{{story.aria}}" style="width: 100%; height: auto">
+            <path d="M10 44 Q280 -14 550 44" fill="none" stroke="#DDE3E8" stroke-width="3"></path>
+            <sc-for list="{{bridge}}" as="b" hint-placeholder-count="9"><line x1="{{b.cx}}" y1="{{b.top}}" x2="{{b.cx}}" y2="44" stroke="{{b.cable}}" stroke-width="2"></line><rect x="{{b.x}}" y="44" width="58" height="10" rx="2" fill="{{b.fill}}"></rect></sc-for>
+          </svg>
+          <span style="font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #8A6A00; font-weight: 600">{{story.eyebrow}}</span>
+          <span style="font-size: 22px; font-weight: 600; line-height: 1.3">{{story.title}}</span>
+          <span style="font-size: 14px; line-height: 1.6; color: #44535D">{{story.text}}</span>
+          <span style="font-size: 12px; color: #5E6E78"><strong>Motivo:</strong> {{story.why}}</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{is1}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <div><h1 style="margin: 0 0 6px; font-size: 24px; font-weight: 600">Crea tu cuenta</h1><p style="margin: 0; color: #5E6E78; font-size: 14px">Te enviaremos un código a tu correo y a tu celular para verificarlos.</p></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+            <label class="f">Correo electrónico<input type="email" value="ana.torres@correo.pe"></label>
+            <label class="f">Celular<input type="tel" value="+51 987 654 321"></label>
+            <label class="f">Contraseña<input type="password" value="secreto123"></label>
+            <label class="f">Código de verificación<input type="text" value="482 915"></label>
+          </div>
+          <label style="display: flex; gap: 10px; font-size: 13px; color: #44535D; align-items: flex-start"><input type="checkbox" checked style="margin-top: 3px">Acepto el tratamiento de mis datos personales según la Ley 29733 y la política de privacidad de Lockbridge.</label>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{is2}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <sc-if value="{{listMode}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 20px">
+              <div><h1 style="margin: 0 0 6px; font-size: 24px; font-weight: 600">Oportunidades de inversión</h1><p style="margin: 0; color: #5E6E78; font-size: 14px">Tu cuenta está activa y tu identidad confirmada. Estos son los fondos abiertos que tu perfil permite. Abre uno para ver su detalle.</p></div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px">
+                <sc-for list="{{funds}}" as="fd" hint-placeholder-count="3">
+                  <div style="border: 1px solid #DDE3E8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; background: #fff">
+                    <div style="{{fd.band}}"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span style="font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; opacity: .85">{{fd.kind}}</span><span style="{{fd.stateStyle}}">{{fd.state}}</span></span><span style="font-family: Michroma, sans-serif; font-size: 18px">{{fd.name}}</span></div>
+                    <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; flex: 1">
+                      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+                        <div><div style="font-size: 11px; color: #5E6E78">Tasa objetivo</div><div style="font-size: 18px; font-weight: 600">{{fd.rate}}</div></div>
+                        <div><div style="font-size: 11px; color: #5E6E78">Plazo</div><div style="font-size: 18px; font-weight: 600">{{fd.term}}</div></div>
+                        <div><div style="font-size: 11px; color: #5E6E78">Renta</div><div style="font-size: 14px; font-weight: 600">{{fd.yieldType}}</div></div>
+                        <div><div style="font-size: 11px; color: #5E6E78">Mínimo</div><div style="font-size: 14px; font-weight: 600">{{fd.min}}</div></div>
+                      </div>
+                      <div style="display: flex; flex-direction: column; gap: 6px">
+                        <div style="height: 8px; border-radius: 4px; background: #EEF1F4; overflow: hidden"><div style="{{fd.barStyle}}"></div></div>
+                        <span style="font-size: 12px; color: #5E6E78">{{fd.placed}} colocado · cierra {{fd.close}}</span>
+                      </div>
+                      <button onClick="{{fd.open}}" style="margin-top: auto; font: inherit; font-size: 14px; font-weight: 600; background: #00337C; color: #fff; border: 0; border-radius: 10px; padding: 12px; cursor: pointer; min-height: 44px">Ver detalle</button>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px">
+                <span style="font-size: 16px; font-weight: 600">Track record · fondos liquidados</span>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+                  <sc-for list="{{track}}" as="tr" hint-placeholder-count="3">
+                    <div style="border: 1px solid #DDE3E8; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; background: #fff"><span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #2E7D4F">Liquidado · {{tr.end}}</span><strong style="font-size: 15px">{{tr.n}}</strong><span style="font-size: 13px; color: #44535D">{{tr.k}} · {{tr.amt}} · {{tr.term}}</span><span style="font-size: 20px; font-weight: 600; color: #00337C">TIR {{tr.tir}}</span></div>
+                  </sc-for>
+                </div>
+                <span style="font-size: 12px; color: #5E6E78">Rentabilidades pasadas no garantizan resultados futuros.</span>
+              </div>
+
+            </div>
+          </sc-if>
+          <sc-if value="{{detailMode}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 20px">
+              <button onClick="{{closeDetail}}" style="align-self: flex-start; font: inherit; font-size: 13px; font-weight: 600; color: #00337C; background: none; border: 0; cursor: pointer; padding: 6px 0">← Todas las oportunidades</button>
+              <div style="{{fdet.bandBig}}">
+                <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; opacity: .85">{{fdet.kind}} · {{fdet.yieldType}}</span><span style="font-family: Michroma, sans-serif; font-size: 24px">{{fdet.name}}</span><span style="font-size: 14px; opacity: .9">{{fdet.pitch}}</span></div>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px">
+                <sc-for list="{{fdet.terms}}" as="t" hint-placeholder-count="6">
+                  <div style="background: #F4F6F8; border-radius: 12px; padding: 12px 14px"><div style="font-size: 11px; color: #5E6E78">{{t.l}}</div><div style="font-size: 16px; font-weight: 600">{{t.v}}</div></div>
+                </sc-for>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 16px">
+                <div style="flex: 1 1 300px; border: 1px solid #DDE3E8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+                  <span style="font-weight: 600; font-size: 15px">Por qué este fondo</span>
+                  <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #44535D">{{fdet.thesis}}</p>
+                  <sc-for list="{{fdet.whys}}" as="w" hint-placeholder-count="3"><span style="font-size: 14px; display: flex; gap: 8px"><span style="color: #2E7D4F; font-weight: 700">✓</span>{{w}}</span></sc-for>
+                </div>
+                <div style="flex: 1 1 300px; border: 1px solid #DDE3E8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px">
+                  <span style="font-weight: 600; font-size: 15px">Cómo funciona tu inversión</span>
+                  <sc-for list="{{fdet.struct}}" as="x" hint-placeholder-count="4">
+                    <div style="{{x.style}}"><strong style="font-size: 13px">{{x.t}}</strong><span style="font-size: 12px; opacity: .85">{{x.d}}</span></div>
+                    <span style="{{x.arrow}}">↓</span>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 16px">
+                <div style="flex: 1 1 300px; border: 1px solid #DDE3E8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+                  <span style="font-weight: 600; font-size: 15px">Operaciones del fondo</span>
+                  <span style="font-size: 12px; color: #5E6E78">Abre cada operación para ver el originador, sus condiciones y sus garantías.</span>
+                  <sc-for list="{{fdet.assets}}" as="a" hint-placeholder-count="3">
+                    <button onClick="{{a.open}}" style="font: inherit; text-align: left; cursor: pointer; color: #213242; background: #fff; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; border: 1px solid #DDE3E8; border-radius: 10px; padding: 10px 12px"><span><strong>{{a.n}}</strong><br><span style="font-size: 12px; color: #5E6E78">{{a.d}}</span></span><span style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-weight: 600; white-space: nowrap">{{a.p}}</span><span style="font-size: 12px; color: #00337C; font-weight: 600">Ver →</span></span></button>
+                  </sc-for>
+                </div>
+                <div style="flex: 1 1 260px; border: 1px solid #DDE3E8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+                  <span style="font-weight: 600; font-size: 15px">Garantías y riesgos</span>
+                  <sc-for list="{{fdet.risks}}" as="r" hint-placeholder-count="3"><span style="font-size: 14px; color: #44535D; line-height: 1.5">• {{r}}</span></sc-for>
+                  <span style="font-size: 13px; color: #00337C; font-weight: 600; margin-top: 4px">One Sheet (PDF) · Reglamento de Participación (PDF) · Presentación del fondo</span>
+                </div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 16px">
+                <div style="flex: 1 1 280px; border: 1px solid #DDE3E8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+                  <span style="font-weight: 600; font-size: 15px">Cuándo recibes tu dinero</span>
+                  <sc-for list="{{fdet.timeline}}" as="x" hint-placeholder-count="4"><div style="display: flex; gap: 12px; font-size: 14px; border-left: 3px solid #F3CA4C; padding: 2px 0 2px 12px"><strong style="flex: 0 0 96px">{{x.w}}</strong><span style="color: #44535D">{{x.d}}</span></div></sc-for>
+                </div>
+                <div style="flex: 1 1 340px; border: 1px solid #00337C; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+                  <span style="font-weight: 600; font-size: 15px">Simula tu inversión</span>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{sim.chips}}" as="c" hint-placeholder-count="4"><button onClick="{{c.go}}" style="{{c.style}}">{{c.l}}</button></sc-for></div>
+                  <sc-for list="{{sim.rows}}" as="r" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px; border-bottom: 1px solid #EEF1F4; padding-bottom: 6px"><span style="color: #44535D">{{r.l}}</span><strong style="{{r.s}}">{{r.v}}</strong></div></sc-for>
+                  <span style="font-size: 12px; color: #5E6E78">{{sim.note}}</span>
+                </div>
+              </div>
+              <div style="border: 1px solid #DDE3E8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-weight: 600; font-size: 15px; margin-bottom: 6px">Preguntas frecuentes</span>
+                <sc-for list="{{faqs}}" as="q" hint-placeholder-count="5">
+                  <button onClick="{{q.toggle}}" style="font: inherit; text-align: left; background: none; border: 0; border-top: 1px solid #EEF1F4; padding: 12px 0; cursor: pointer; color: #213242; display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 600"><span>{{q.q}}</span><span>{{q.sign}}</span></button>
+                  <sc-if value="{{q.open}}" hint-placeholder-val="{{ false }}"><p style="margin: 0 0 10px; font-size: 14px; line-height: 1.6; color: #44535D">{{q.a}}</p></sc-if>
+                </sc-for>
+              </div>
+              <div style="background: #FDF5DB; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+                <span style="font-weight: 600; font-size: 15px">Invertir en {{fdet.name}}</span>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+                  <label class="f">Monto a invertir ({{fdet.ccy}})<input type="text" value="50,000"></label>
+                  <label class="f">Clase de cuota<select><option>{{fdet.classLabel}}</option></select></label>
+                </div>
+                <span style="font-size: 13px; color: #44535D">Rendimiento estimado anual: <strong>{{fdet.est}}</strong>. Rentabilidades pasadas o proyectadas no garantizan resultados futuros.</span>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{is3}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <div><h1 style="margin: 0 0 6px; font-size: 24px; font-weight: 600">Ficha de registro de cliente</h1><p style="margin: 0; color: #5E6E78; font-size: 14px">Los mismos datos de la ficha actual, más origen de fondos y condición PEP.</p></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+            <label class="f">Tipo de documento<select><option>DNI</option><option>Carné de extranjería</option><option>RUC (persona jurídica)</option></select></label>
+            <label class="f">Número de documento<input type="text" value="45128976"></label>
+            <label class="f">Nombres<input type="text" value="Ana Lucía"></label>
+            <label class="f">Apellidos<input type="text" value="Torres Medina"></label>
+            <label class="f">Dirección completa<input type="text" value="Av. Primavera 1250, Surco, Lima"></label>
+            <label class="f">Ocupación<input type="text" value="Médica cirujana"></label>
+            <label class="f">Origen de los fondos<select><option>Ingresos por trabajo</option><option>Venta de inmueble</option><option>Herencia</option><option>Ahorros</option></select></label>
+            <label class="f">¿Es Persona Expuesta Políticamente (PEP)?<select><option>No</option><option>Sí</option></select></label>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{is4}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <div><h1 style="margin: 0 0 6px; font-size: 24px; font-weight: 600">Valida tu identidad</h1><p style="margin: 0; color: #5E6E78; font-size: 14px">Foto de tu DNI y una selfie. Comparamos tu rostro con la base de RENIEC.</p></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px">
+            <div style="border: 1px dashed #85959E; border-radius: 12px; padding: 20px; height: 120px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; background: #F8FAFB"><span style="font-weight: 600; font-size: 14px">DNI anverso</span><span style="font-size: 12px; color: #2E7D4F">Cargado</span></div>
+            <div style="border: 1px dashed #85959E; border-radius: 12px; padding: 20px; height: 120px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; background: #F8FAFB"><span style="font-weight: 600; font-size: 14px">DNI reverso</span><span style="font-size: 12px; color: #2E7D4F">Cargado</span></div>
+            <div style="border: 1px dashed #85959E; border-radius: 12px; padding: 20px; height: 120px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; background: #F8FAFB"><span style="font-weight: 600; font-size: 14px">Selfie con prueba de vida</span><span style="font-size: 12px; color: #2E7D4F">Completada</span></div>
+          </div>
+          <div style="display: flex; gap: 14px; align-items: center; background: #EAF5EE; border-radius: 12px; padding: 16px 18px">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2E7D4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 14px">Identidad validada con RENIEC</span><span style="font-size: 13px; color: #44535D">Coincidencia facial 98.6% · documento vigente · 20/12/2026 15:52</span></div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{is5}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <div><h1 style="margin: 0 0 6px; font-size: 24px; font-weight: 600">Tu perfil de inversionista</h1><p style="margin: 0; color: #5E6E78; font-size: 14px">Define qué fondos puedes suscribir según tu experiencia y tolerancia al riesgo.</p></div>
+          <label class="f">¿Has invertido antes en fondos, acciones o bonos?<select><option>Sí, más de 3 años</option><option>Sí, menos de 3 años</option><option>No</option></select></label>
+          <label class="f">Si tu inversión cae 15% en un año, ¿qué harías?<select><option>Mantengo hasta el vencimiento</option><option>Rescato lo que pueda</option></select></label>
+          <label class="f">¿Qué parte de tu patrimonio representa esta inversión?<select><option>Menos de 20%</option><option>Entre 20% y 50%</option><option>Más de 50%</option></select></label>
+          <div style="background: #E6ECF5; border-radius: 12px; padding: 16px 18px; font-size: 14px"><strong>Resultado: perfil moderado.</strong> Puedes suscribir los tres fondos abiertos. El plazo mínimo de permanencia es de 24 meses.</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{is6}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <div><h1 style="margin: 0 0 6px; font-size: 24px; font-weight: 600">Revisión de cumplimiento</h1><p style="margin: 0; color: #5E6E78; font-size: 14px">Nuestro oficial de cumplimiento revisa tu expediente. Suele tomar menos de 24 horas.</p></div>
+          <div style="border: 1px solid #DDE3E8; border-radius: 12px; overflow: hidden">
+            <div style="display: flex; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid #EEF1F4; font-size: 14px"><span>Listas OFAC y ONU</span><span style="color: #2E7D4F; font-weight: 600">Sin coincidencias</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid #EEF1F4; font-size: 14px"><span>Base PEP</span><span style="color: #2E7D4F; font-weight: 600">No es PEP</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid #EEF1F4; font-size: 14px"><span>Noticias negativas</span><span style="color: #2E7D4F; font-weight: 600">Sin hallazgos</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 14px 18px; font-size: 14px"><span>Aprobación del oficial de cumplimiento</span><span style="color: #00337C; font-weight: 600">Aprobado · 20/12 16:10</span></div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{is7}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <div><h1 style="margin: 0 0 6px; font-size: 24px; font-weight: 600">Revisa y firma tus documentos</h1><p style="margin: 0; color: #5E6E78; font-size: 14px">Generados con tus datos. Firmas con un código que llega a tu celular; Lockbridge contrafirma.</p></div>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <label style="display: flex; gap: 12px; align-items: center; border: 1px solid #DDE3E8; border-radius: 12px; padding: 14px 16px; font-size: 14px"><input type="checkbox" checked><span style="flex: 1">Reglamento de Participación · Fondo {{fundName}}</span><span style="color: #00337C; font-weight: 600; font-size: 13px">Ver PDF</span></label>
+            <label style="display: flex; gap: 12px; align-items: center; border: 1px solid #DDE3E8; border-radius: 12px; padding: 14px 16px; font-size: 14px"><input type="checkbox" checked><span style="flex: 1">Contrato de Suscripción de Cuotas · Clase B</span><span style="color: #00337C; font-weight: 600; font-size: 13px">Ver PDF</span></label>
+            <label style="display: flex; gap: 12px; align-items: center; border: 1px solid #DDE3E8; border-radius: 12px; padding: 14px 16px; font-size: 14px"><input type="checkbox" checked><span style="flex: 1">Declaración Jurada de Partícipe</span><span style="color: #00337C; font-weight: 600; font-size: 13px">Ver PDF</span></label>
+          </div>
+          <sc-if value="{{signed}}" hint-placeholder-val="{{ false }}">
+            <div style="background: #EAF5EE; border-radius: 12px; padding: 16px 18px; font-size: 14px"><strong>Firmado electrónicamente.</strong> 3 documentos · certificado de firma y registro de auditoría guardados.</div>
+          </sc-if>
+          <sc-if value="{{notSigned}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap"><label class="f" style="flex: 0 1 200px">Código SMS<input type="text" value="731 204"></label><button class="btn" onClick="{{sign}}" style="background: #F3CA4C; border-color: #F3CA4C; color: #213242">Firmar 3 documentos</button></div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{is8}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <div><h1 style="margin: 0 0 6px; font-size: 24px; font-weight: 600">Realiza tu aporte</h1><p style="margin: 0; color: #5E6E78; font-size: 14px">Transfiere desde una cuenta a tu nombre. Tesorería confirma el abono contra el banco.</p></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; background: #F8FAFB; border: 1px solid #DDE3E8; border-radius: 12px; padding: 18px; font-size: 14px">
+            <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5E6E78">Banco</span><strong>Interbank</strong></div>
+            <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5E6E78">Titular</span><strong>Fondo {{fundName}}</strong></div>
+            <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5E6E78">Cuenta {{fundCcy}}</span><strong>200-3000XXXXXX</strong></div>
+            <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5E6E78">Monto</span><strong>{{fundCcy}} 50,000.00</strong></div>
+          </div>
+          <div style="border: 1px dashed #85959E; border-radius: 12px; padding: 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background: #fff"><span style="font-size: 14px">Constancia de transferencia</span><span style="font-size: 13px; color: #2E7D4F; font-weight: 600">constancia_ibk_2012.pdf · abono confirmado por tesorería</span></div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{is9}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <div><h1 style="margin: 0 0 6px; font-size: 24px; font-weight: 600">¿Dónde te pagamos?</h1><p style="margin: 0; color: #5E6E78; font-size: 14px">Aquí recibirás rendimientos y capital. La cuenta debe estar a tu nombre; la validamos con el banco.</p></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+            <label class="f">Banco<select><option>BCP</option><option>Interbank</option><option>BBVA</option><option>Scotiabank</option></select></label>
+            <label class="f">Tipo de cuenta<select><option>Ahorros</option><option>Corriente</option></select></label>
+            <label class="f">Moneda<select><option>USD</option><option>PEN</option></select></label>
+            <label class="f">Número de cuenta<input type="text" value="193-45872311-1-09"></label>
+            <label class="f">CCI<input type="text" value="002-193-145872311109-12"></label>
+          </div>
+          <div style="background: #EAF5EE; border-radius: 12px; padding: 16px 18px; font-size: 14px"><strong>Titularidad validada.</strong> La cuenta pertenece a Ana Lucía Torres Medina.</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start; padding: 24px 0">
+          <span style="font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #8A6A00; font-weight: 600">Suscripción completada</span>
+          <h1 style="margin: 0; font-family: Michroma, sans-serif; font-weight: 400; font-size: 26px; line-height: 1.3">Tu inversión en {{fundName}} está registrada</h1>
+          <p style="margin: 0; font-size: 15px; color: #44535D; line-height: 1.6; max-width: 560px">Las cuotas fueron emitidas y la constancia de participación fue enviada a tu correo. Desde ahora recibirás el One Sheet mensual y podrás seguir la inversión en tu portal.</p>
+          <a href="InvPortal.dc.html" style="background: #00337C; color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; border-radius: 10px; padding: 12px 22px">Ir a mi cartera</a>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showNav}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid #EEF1F4; padding-top: 20px">
+          <button class="btn" onClick="{{back}}" style="background: #fff; color: #00337C">Atrás</button>
+          <button class="btn" onClick="{{next}}" style="background: #00337C; color: #fff">{{nextLabel}}</button>
+        </div>
+      </sc-if>
+    </section>
+  </div>
+  </sc-if>
+  <sc-if value="{{hasOp}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(33,50,66,.35); display: flex; justify-content: flex-end">
+      <aside aria-label="Detalle de la operación" style="width: 480px; max-width: 100%; background: #fff; height: 100%; overflow-y: auto; box-shadow: -8px 0 24px rgba(0,0,0,.15); display: flex; flex-direction: column">
+        <div style="background: #213242; color: #fff; padding: 20px 22px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 4px solid #F3CA4C">
+          <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #C9D2D8">{{opd.fund}} · {{opd.type}}</span><span style="font-size: 20px; font-weight: 600">{{opd.n}}</span><span style="font-size: 13px; color: #C9D2D8">Originador: {{opd.org}}</span></div>
+          <button onClick="{{closeOp}}" aria-label="Cerrar" style="font: inherit; font-size: 20px; color: #fff; background: none; border: 0; cursor: pointer; padding: 4px 8px">×</button>
+        </div>
+        <div role="tablist" style="display: flex; border-bottom: 1px solid #DDE3E8; padding: 0 12px">
+          <sc-for list="{{opTabs}}" as="t" hint-placeholder-count="3"><button role="tab" onClick="{{t.go}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+        </div>
+        <div style="padding: 20px 22px; display: flex; flex-direction: column; gap: 14px">
+          <sc-if value="{{oTabOp}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 14px">
+              <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #44535D">{{opd.desc}}</p>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+                <sc-for list="{{opd.facts}}" as="x" hint-placeholder-count="6"><div style="background: #F4F6F8; border-radius: 10px; padding: 10px 12px"><div style="font-size: 11px; color: #5E6E78">{{x.l}}</div><div style="font-size: 15px; font-weight: 600">{{x.v}}</div></div></sc-for>
+              </div>
+              <span style="font-weight: 600; font-size: 14px">Avance</span>
+              <div style="height: 8px; border-radius: 4px; background: #EEF1F4; overflow: hidden"><div style="{{opd.bar}}"></div></div>
+              <span style="font-size: 12px; color: #5E6E78">{{opd.progress}}</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{oTabOrg}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 14px">
+              <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #44535D">{{opd.orgDesc}}</p>
+              <span style="font-weight: 600; font-size: 14px">Historial con Lockbridge</span>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+                <sc-for list="{{opd.hist}}" as="x" hint-placeholder-count="4"><div style="border: 1px solid #DDE3E8; border-radius: 10px; padding: 10px 12px"><div style="font-size: 11px; color: #5E6E78">{{x.l}}</div><div style="font-size: 18px; font-weight: 600">{{x.v}}</div></div></sc-for>
+              </div>
+              <span style="font-weight: 600; font-size: 14px">Operaciones anteriores</span>
+              <sc-for list="{{opd.prev}}" as="x" hint-placeholder-count="2"><div style="display: flex; justify-content: space-between; gap: 10px; font-size: 13px; border-bottom: 1px solid #EEF1F4; padding-bottom: 6px"><span>{{x.n}}</span><span style="color: #2E7D4F; font-weight: 600">{{x.s}}</span></div></sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{oTabGar}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <div style="background: #EAF5EE; border-radius: 10px; padding: 12px 14px; font-size: 14px">Cobertura de garantías: <strong>{{opd.cover}}</strong> · LTV <strong>{{opd.ltv}}</strong></div>
+              <sc-for list="{{opd.gar}}" as="g" hint-placeholder-count="3">
+                <div style="border: 1px solid #DDE3E8; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px"><div style="display: flex; justify-content: space-between; gap: 10px"><strong style="font-size: 14px">{{g.t}}</strong><span style="font-weight: 600; font-size: 14px">{{g.v}}</span></div><span style="font-size: 13px; color: #44535D">{{g.d}}</span><span style="font-size: 12px; color: #2E7D4F; font-weight: 600">{{g.s}}</span></div>
+              </sc-for>
+              <span style="font-size: 13px; color: #00337C; font-weight: 600">Tasación (PDF) · Partida registral (PDF) · Contrato de fideicomiso (PDF)</span>
+            </div>
+          </sc-if>
+        </div>
+      </aside>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = { intro: true, step: 1, fund: 0, signed: false, detail: false, opSel: null, opTab: 'op' }; }
+renderVals() {
+  const step = this.state.step;
+  const labels = ['Registro','Ficha de registro','Validación de identidad','Perfil del inversionista','Revisión PLAFT','Cuenta de pagos','Elegir inversión','Documentos y firma','Aporte'];
+  const order = [1, 3, 4, 5, 6, 9, 2, 7, 8];
+  const steps = labels.map((label, i) => {
+    const n = i + 1, cur = n === step, done = n < step;
+    return { num: done ? '✓' : String(n), label, head: n === 1 || n === 7, headText: n === 1 ? 'Alta de cuenta · una sola vez' : 'Nueva inversión',
+      go: () => this.setState({ step: n }),
+      rowStyle: 'display:flex;gap:12px;align-items:center;text-align:left;font:inherit;font-size:14px;border:0;border-radius:10px;padding:10px 8px;cursor:pointer;min-height:44px;background:' + (cur ? '#E6ECF5' : 'transparent') + ';color:#213242;font-weight:' + (cur ? 600 : 400),
+      dotStyle: 'flex:0 0 26px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;' + (done ? 'background:#00337C;color:#fff' : cur ? 'background:#F3CA4C;color:#213242' : 'background:#EEF1F4;color:#5E6E78') };
+  });
+  const fdata = [
+    { name: 'Prospera III', kind: 'Inmobiliario', yieldType: 'Renta variable', rate: '17% anual', term: '30 meses', ccy: 'USD', min: 'US$ 10,000', pct: 62, state: 'En captación', placed: 'US$ 6.2 M de 10 M', close: '31/01/2027', color: '#213242',
+      pitch: 'Titulización de proyectos residenciales en Lima con cascada de pagos.', classLabel: 'Clase B · rendimiento variable', est: '15% a 19%',
+      terms: [['Tasa objetivo', '17% anual'], ['Plazo', '30 meses'], ['Moneda', 'USD'], ['Mínimo', 'US$ 10,000'], ['Pagos', 'Al cierre de cada proyecto'], ['LTV objetivo', '≤ 60%']],
+      assets: [['Torre Jesús María', 'Residencial · 120 dptos · en comité', '45%', 'Vidarq', 0], ['Residencial San Miguel', 'Residencial · 80 dptos · en evaluación', '30%', 'Inversiones Costa', 0], ['Condominio Surco', 'Residencial · prospecto', '25%', 'Grupo Vértice', 0]],
+      risks: ['Fideicomiso de titulización con los flujos de venta de cada proyecto', 'Hipoteca de primer rango sobre el terreno', 'Riesgo de ventas más lentas que lo proyectado', 'Cuotas sin mercado secundario: liquidez al vencimiento'] },
+    { name: 'Altura II', kind: 'Deuda · mutuos', yieldType: 'Renta fija', rate: '15% anual', term: '24 meses', ccy: 'PEN', min: 'S/ 30,000', pct: 41, state: 'En captación', placed: 'S/ 3.3 M de 8 M', close: '28/02/2027', color: '#00337C',
+      pitch: 'Préstamos a empresas inmobiliarias con garantía hipotecaria y cuotas fijas.', classLabel: 'Clase A · rendimiento fijo', est: '15% fijo',
+      terms: [['Tasa', '15% anual'], ['Plazo', '24 meses'], ['Moneda', 'PEN'], ['Mínimo', 'S/ 30,000'], ['Pagos', 'Intereses trimestrales'], ['LTV máximo', '65%']],
+      assets: [['Mutuo M5', 'Metrópoli · desembolsado', '35%', 'Metrópoli', 1], ['Mutuo M8', 'Metrópoli · en formalización', '28%', 'Metrópoli', 1], ['Mutuo M9 y otros', 'Constructora Lima Norte · en evaluación', '37%', 'Constructora Lima Norte', 1]],
+      risks: ['Hipoteca y pagaré por cada mutuo', 'Riesgo de impago del deudor', 'Concentración en sector construcción', 'Cuotas sin mercado secundario'] },
+    { name: 'Ecominerals II', kind: 'Minería · fideicomiso', yieldType: 'Renta fija', rate: '16% anual', term: '24 meses', ccy: 'USD', min: 'US$ 25,000', pct: 78, state: 'Últimos cupos', placed: 'US$ 2.3 M de 3 M', close: '15/01/2027', color: '#44535D',
+      pitch: 'Financiamiento a planta de procesamiento minero con fideicomiso de flujos.', classLabel: 'Clase A · rendimiento fijo', est: '16% fijo',
+      terms: [['Tasa', '16% anual'], ['Plazo', '24 meses'], ['Moneda', 'USD'], ['Mínimo', 'US$ 25,000'], ['Pagos', 'Intereses semestrales'], ['Cobertura', '1.5x flujos']],
+      assets: [['Planta Paltarumi', 'Préstamo · desembolsado', '42%', 'Paltarumi', 2], ['Ampliación Paltarumi', 'Préstamo · en evaluación', '58%', 'Paltarumi', 2]],
+      risks: ['Fideicomiso de flujos de venta de mineral', 'Garantía mobiliaria sobre equipos', 'Riesgo de precio de metales', 'Riesgo operativo y ambiental de la planta'] }];
+  const det = !!this.state.detail;
+  const band = (c, big) => 'background:' + c + ';color:#fff;padding:' + (big ? '22px 24px;border-radius:16px' : '16px 18px') + ';display:flex;flex-direction:column;gap:4px;border-bottom:4px solid #F3CA4C';
+  const funds = fdata.map((f, i) => ({ ...f, band: band(f.color), open: () => this.setState({ simI: 1, faq: 0, fund: i, detail: true, opSel: null }),
+    barStyle: 'height:100%;width:' + f.pct + '%;background:#F3CA4C', stateStyle: 'font-size:11px;font-weight:600;border-radius:100px;padding:2px 9px;white-space:nowrap;background:' + (f.state === 'Últimos cupos' ? '#F3CA4C;color:#213242' : 'rgba(255,255,255,.18);color:#fff') }));
+  const track = [['Renta Lima I', 'Inmobiliario · titulización', 'US$ 3.2 M', '30 meses', 'jun 2025', '16.8%'], ['Mutuos 2023', 'Préstamos · mutuos', 'S/ 6.5 M', '24 meses', 'dic 2025', '15.6%'], ['Paltarumi I', 'Minería · préstamo', 'US$ 1.1 M', '18 meses', 'ago 2026', '16.2%']].map(t => ({ n: t[0], k: t[1], amt: t[2], term: t[3], end: t[4], tir: t[5] }));
+
+  const f = fdata[this.state.fund];
+  const fdet = { ...f, bandBig: band(f.color, true), terms: f.terms.map(t => ({ l: t[0], v: t[1] })), assets: f.assets.map((a, k) => ({ n: a[0], d: a[1], p: a[2], open: () => this.setState({ opSel: k, opTab: 'op' }) })) };
+  const FX = {
+    'Prospera III': { thesis: 'Lima tiene déficit de vivienda de calidad en distritos consolidados. El fondo financia proyectos residenciales de un desarrollador con 12 años de trayectoria y cobra a medida que se venden los departamentos.', whys: ['Garantía real: hipoteca del terreno y fideicomiso con los flujos de venta', 'Desarrollador con 4 operaciones previas con Lockbridge, todas al día', 'Retorno variable con participación en la utilidad del proyecto'],
+      struct: [['Tú y los demás partícipes', 'Suscriben cuotas del fondo'], ['Fondo Prospera III', 'Administrado por Lockbridge Capital'], ['3 proyectos residenciales', 'Financiados vía titulización'], ['Garantías', 'Fideicomiso de flujos + hipoteca 1er rango']],
+      timeline: [['Mes 0', 'Suscribes y aportas. Recibes tu constancia.'], ['Cada mes', 'One Sheet con avance de obra y ventas.'], ['Mes 12 y 24', 'Rendimiento anual según la cascada de pagos.'], ['Mes 30', 'Devolución de capital y utilidad residual.']],
+      kind: 'var', rates: [0.15, 0.17, 0.19], years: 2.5, chips: [10000, 25000, 50000, 100000] },
+    'Altura II': { thesis: 'Empresas inmobiliarias formales necesitan capital de trabajo rápido que la banca no da a tiempo. El fondo presta con garantía hipotecaria y cobra cuotas fijas.', whys: ['Cada préstamo con hipoteca de primer rango y LTV máximo de 65%', 'Pagos trimestrales: ves la renta desde el primer trimestre', 'Tasa fija: sabes cuánto recibes desde el día uno'],
+      struct: [['Tú y los demás partícipes', 'Suscriben cuotas del fondo'], ['Fondo Altura II', 'Administrado por Lockbridge Capital'], ['Préstamos a empresas', 'Mutuos con cronograma de cuotas'], ['Garantías', 'Hipoteca + pagaré + seguro endosado']],
+      timeline: [['Mes 0', 'Suscribes y aportas. Recibes tu constancia.'], ['Cada trimestre', 'Recibes los intereses en tu cuenta.'], ['Cada mes', 'One Sheet con el estado de cada préstamo.'], ['Mes 24', 'Devolución de tu capital.']],
+      kind: 'fix', rate: 0.15, years: 2, per: 4, perLabel: 'trimestre', chips: [30000, 50000, 100000, 200000] },
+    'Ecominerals II': { thesis: 'Plantas de procesamiento con contratos de venta firmados necesitan financiar capacidad. El fondo presta con un fideicomiso que recibe directamente el pago de los compradores del mineral.', whys: ['El fideicomiso cobra antes que la empresa: los flujos pagan primero al fondo', 'Garantía mobiliaria sobre los equipos de la planta', 'Pagos semestrales a tasa fija'],
+      struct: [['Tú y los demás partícipes', 'Suscriben cuotas del fondo'], ['Fondo Ecominerals II', 'Administrado por Lockbridge Capital'], ['Préstamos a la planta', 'Con cronograma semestral'], ['Garantías', 'Fideicomiso de flujos + garantía mobiliaria']],
+      timeline: [['Mes 0', 'Suscribes y aportas. Recibes tu constancia.'], ['Cada semestre', 'Recibes los intereses en tu cuenta.'], ['Cada mes', 'One Sheet con producción y ventas.'], ['Mes 24', 'Devolución de tu capital.']],
+      kind: 'fix', rate: 0.16, years: 2, per: 2, perLabel: 'semestre', chips: [25000, 50000, 100000, 200000] } };
+  const fx = FX[f.name], cur = f.ccy === 'PEN' ? 'S/' : 'US$';
+  const amt = fx.chips[Math.min(this.state.simI || 1, 3)];
+  const money = v => cur + ' ' + Math.round(v).toLocaleString('en-US');
+  const ir = 0.95;
+  let simRows, simNote;
+  if (fx.kind === 'fix') {
+    const n = fx.per * fx.years, cup = amt * fx.rate / fx.per;
+    simRows = [['Pago cada ' + fx.perLabel + ' (neto de IR 5%)', money(cup * ir)], ['Número de pagos', String(n)], ['Capital devuelto al final', money(amt)], ['Total que recibes', money(amt + cup * n * ir)]];
+    simNote = 'Tasa fija ' + (fx.rate * 100) + '% anual. Retención de IR de 5% para personas naturales domiciliadas.';
+  } else {
+    simRows = [['Escenario conservador (' + (fx.rates[0] * 100) + '%)', money(amt * (1 + fx.rates[0] * fx.years * ir))], ['Escenario base (' + (fx.rates[1] * 100) + '%)', money(amt * (1 + fx.rates[1] * fx.years * ir))], ['Escenario optimista (' + (fx.rates[2] * 100) + '%)', money(amt * (1 + fx.rates[2] * fx.years * ir))]];
+    simNote = 'Total estimado al mes 30, neto de IR 5%. Rendimiento variable: depende de las ventas de los proyectos y no está garantizado.';
+  }
+  const sim = { rows: simRows.map((r, i) => ({ l: r[0], v: r[1], s: 'color:' + (i === simRows.length - 1 || (fx.kind === 'var' && i === 1) ? '#00337C' : '#213242') })), note: simNote,
+    chips: fx.chips.map((c, i) => ({ l: money(c), go: () => this.setState({ simI: i }), style: 'font:inherit;font-size:13px;font-weight:600;border-radius:100px;padding:8px 14px;cursor:pointer;border:1px solid ' + ((this.state.simI || 1) === i ? '#00337C' : '#85959E') + ';background:' + ((this.state.simI || 1) === i ? '#00337C' : '#fff') + ';color:' + ((this.state.simI || 1) === i ? '#fff' : '#213242') })) };
+  fdet.thesis = fx.thesis; fdet.whys = fx.whys; fdet.timeline = fx.timeline.map(t => ({ w: t[0], d: t[1] }));
+  fdet.struct = fx.struct.map((x, i) => ({ t: x[0], d: x[1], style: 'border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;' + (i === 1 ? 'background:#213242;color:#fff;border-bottom:3px solid #F3CA4C' : i === 3 ? 'background:#EAF5EE;color:#213242' : 'background:#F4F6F8;color:#213242'), arrow: i === 3 ? 'display:none' : 'text-align:center;color:#85959E;font-size:14px;line-height:1' }));
+  const FQ = [['¿Puedo retirar mi dinero antes del plazo?', 'No. Es un fondo cerrado: el capital se devuelve al vencimiento. Puedes ceder tus cuotas a otro inversionista con aprobación de Lockbridge.'],
+    ['¿Qué pasa si una operación se atrasa o no paga?', 'Lockbridge activa las garantías: ejecuta la hipoteca o el fideicomiso según el contrato. El fondo diversifica en varias operaciones para reducir el impacto de una sola.'],
+    ['¿Quién custodia el dinero?', 'Los aportes van a la cuenta bancaria del fondo, separada de la de Lockbridge. Los flujos de los proyectos pasan por fideicomisos administrados por una fiduciaria.'],
+    ['¿Qué impuestos pago?', 'Como persona natural domiciliada, el fondo retiene 5% de IR sobre las ganancias. Recibes tu certificado de retenciones cada año.'],
+    ['¿Cómo sigo mi inversión?', 'En tu portal: One Sheet mensual, valor cuota, cronograma de pagos, documentos y sesiones de seguimiento con el equipo.']];
+  const fo = this.state.faq == null ? 0 : this.state.faq;
+  const faqs = FQ.map((q, i) => ({ q: q[0], a: q[1], open: fo === i, sign: fo === i ? '−' : '+', toggle: () => this.setState({ faq: fo === i ? -1 : i }) }));
+  const ORG = {
+    'Vidarq': ['Desarrolladora inmobiliaria con 12 años en Lima y más de 1,400 departamentos entregados.', 4, '100%', '0', 'US$ 7.8 M', [['Prospera I · Proyecto Lince', 'Pagado a tiempo'], ['Prospera II · Atria', 'Al día']]],
+    'Inversiones Costa': ['Promotora inmobiliaria enfocada en vivienda media en Lima Oeste, 8 años de operación.', 1, '100%', '0', 'S/ 4.2 M', [['La Muralla · Residencial Magdalena', 'En curso']]],
+    'Grupo Vértice': ['Grupo inmobiliario con proyectos en Surco y La Molina; primera operación con Lockbridge.', 0, '—', '—', '—', []],
+    'Metrópoli': ['Constructora y arrendadora de inmuebles comerciales, 15 años en el mercado.', 3, '97%', '4', 'S/ 3.6 M', [['Altura · Mutuo M3', 'Pagado (4 días de retraso en 1 cuota)'], ['Altura II · Mutuo M5', 'Al día']]],
+    'Constructora Lima Norte': ['Constructora de vivienda social en Lima Norte, 6 años de operación.', 0, '—', '—', '—', []],
+    'Paltarumi': ['Planta de procesamiento de mineral en Ica con contratos de compra con exportadores.', 1, '100%', '0', 'US$ 0.5 M', [['Ecominerals · Planta Paltarumi', 'Al día']]] };
+  const GAR = [
+    [['Fideicomiso de titulización', 'Flujos de venta de departamentos del proyecto', 'Inscrito', 'US$ 4.6 M'], ['Hipoteca 1er rango', 'Terreno del proyecto · partida registral', 'Inscrita en SUNARP', 'US$ 3.25 M'], ['Fianza solidaria', 'Accionistas del originador', 'Firmada', '—']],
+    [['Hipoteca 1er rango', 'Inmueble comercial en Lima · tasación 2026', 'Inscrita en SUNARP', 'S/ 1.9 M'], ['Pagaré con acuerdo de llenado', 'Emitido por el deudor y aval', 'Firmado', '—'], ['Póliza de seguro endosada', 'Todo riesgo a favor del fondo', 'Vigente', '—']],
+    [['Fideicomiso de flujos', 'Ventas de mineral con ACRES como fiduciario', 'Constituido', 'US$ 0.9 M'], ['Garantía mobiliaria', 'Equipos de la planta', 'Inscrita en SUNARP', 'US$ 0.4 M'], ['Fianza solidaria', 'Accionistas', 'Firmada', '—']]];
+  let opd = null, opTabs = [];
+  if (this.state.opSel != null) {
+    const a = f.assets[this.state.opSel], o = ORG[a[3]], g = GAR[a[4]];
+    const typ = a[4] === 0 ? 'Titulización' : 'Préstamo';
+    opd = { n: a[0], org: a[3], fund: f.name, type: typ, desc: a[0] + ': ' + a[1] + '. Representa ' + a[2] + ' del fondo.',
+      facts: [['Tipo', typ], ['Participación en el fondo', a[2]], ['Tasa', f.rate], ['Plazo', f.term], ['Moneda', f.ccy], ['Pagos', f.terms[4][1]]].map(x => ({ l: x[0], v: x[1] })),
+      bar: 'height:100%;width:' + (a[1].includes('desembolsado') ? 100 : a[1].includes('formalización') ? 70 : 40) + '%;background:#00337C',
+      progress: a[1].includes('desembolsado') ? 'Desembolsado · pagos al día' : a[1].includes('formalización') ? 'Aprobado en comité · firmando contratos' : 'En evaluación · los fondos se desembolsan al aprobarse',
+      orgDesc: o[0], hist: [['Operaciones con Lockbridge', String(o[1])], ['Pagos a tiempo', o[2]], ['Días promedio de retraso', o[3]], ['Monto financiado', o[4]]].map(x => ({ l: x[0], v: x[1] })),
+      prev: o[5].length ? o[5].map(x => ({ n: x[0], s: x[1] })) : [{ n: 'Primera operación con Lockbridge', s: '' }],
+      gar: g.map(x => ({ t: x[0], d: x[1], s: x[2], v: x[3] })), cover: a[4] === 1 ? '1.7x' : '1.5x', ltv: a[4] === 1 ? '58%' : '55%' };
+    opTabs = [['op', 'Operación'], ['org', 'Originador'], ['gar', 'Garantías']].map(([k, label]) => ({ label, go: () => this.setState({ opTab: k }),
+      style: 'font:inherit;font-size:14px;background:none;border:0;cursor:pointer;padding:12px 12px;min-height:44px;margin-bottom:-1px;border-bottom:3px solid ' + (this.state.opTab === k ? '#00337C' : 'transparent') + ';color:' + (this.state.opTab === k ? '#213242' : '#5E6E78') + ';font-weight:' + (this.state.opTab === k ? 600 : 400) }));
+  }
+  const ST = [
+    ['Creación de cuenta', 'Verificaremos tu correo y tu celular. Serán tus canales de acceso y de notificación.', 'autenticación en dos factores para proteger tu cuenta.'],
+    ['Ficha de registro', 'Información requerida para todo partícipe. Se completa una sola vez y puedes actualizarla desde Mis datos.', 'requisito de debida diligencia del cliente (PLAFT).'],
+    ['Validación de identidad', 'Validación biométrica contra la base de RENIEC. Toma unos segundos.', 'evita la suplantación de identidad en suscripciones y pagos.'],
+    ['Perfil de inversionista', 'Define tu tolerancia al riesgo, horizonte y experiencia. Si eres inversionista calificado, puedes declararlo aquí.', 'evaluación de idoneidad: te mostramos los fondos acordes a tu perfil.'],
+    ['Revisión de cumplimiento', 'Contrastamos tus datos con listas de control nacionales e internacionales. Suele completarse en minutos.', 'prevención de lavado de activos y protección de todos los partícipes.'],
+    ['Cuenta de abono', 'Cuenta en la que recibirás rendimientos y devolución de capital de forma automática.', 'solo se abona a cuentas a nombre del partícipe.'],
+    ['Cuenta activa · oportunidades disponibles', 'Revisa cada fondo: tesis, operaciones, originadores, garantías, cronograma de pagos y simulación de retorno.', 'cada fondo incluye la información completa para tomar tu decisión.'],
+    ['Documentación y firma', 'Contrato de suscripción, reglamento de participación y declaración jurada. Firma digital con validez legal.', 'la firma formaliza la suscripción de cuotas.'],
+    ['Aporte', 'Transfiere a la cuenta recaudadora del fondo. Confirmamos la recepción y emitimos tus cuotas.', 'la cuenta del fondo está separada de la cuenta de la gestora.']];
+  const si = Math.min(Math.max(step, 1), 9) - 1;
+  const story = { eyebrow: 'Paso ' + (si + 1) + ' de 9' + (si < 6 ? ' · Apertura de cuenta' : ' · Nueva inversión'), title: ST[si][0], text: ST[si][1], why: ST[si][2], aria: 'Avance: paso ' + (si + 1) + ' de 9',
+    box: 'display:flex;flex-direction:column;gap:8px;border-radius:14px;padding:18px 20px;' + (si === 6 ? 'background:#E6ECF5;border:1px solid #C9D6EA' : 'background:#F4F6F8;border:1px solid #EEF1F4') };
+  const bridge = Array.from({ length: 9 }, (_, i) => { const cx = 10 + i * 60 + 29, t = 44 - 58 * (1 - Math.pow((cx - 280) / 270, 2)) * 0.5;
+    return { x: String(10 + i * 60), cx: String(cx), top: t.toFixed(1), fill: i < si ? '#00337C' : i === si ? '#F3CA4C' : '#DDE3E8', cable: i <= si ? '#85959E' : '#EEF1F4' }; });
+  const v = { story, bridge, intro: !!this.state.intro, notIntro: !this.state.intro, startJourney: () => this.setState({ intro: false, step: 1 }), steps, funds, fdet, opd: opd || {}, opTabs, hasOp: !!opd, oTabOp: this.state.opTab === 'op', oTabOrg: this.state.opTab === 'org', oTabGar: this.state.opTab === 'gar', closeOp: () => this.setState({ opSel: null }), listMode: !det, sim, faqs, track, detailMode: det, closeDetail: () => this.setState({ detail: false, opSel: null }), fundName: f.name, fundCcy: f.ccy, signed: this.state.signed, notSigned: !this.state.signed,
+    sign: () => this.setState({ signed: true }),
+    progress: step > 9 ? 'completa' : 'paso ' + step + ' de 9',
+    showNav: step <= 9, isDone: step > 9,
+    nextLabel: step === 6 ? 'Activar cuenta y ver oportunidades' : step === 7 ? (det ? 'Invertir en este fondo' : 'Ver detalle del seleccionado') : step === 9 ? 'Confirmar inversión' : 'Continuar',
+    next: () => (step === 7 && !det) ? this.setState({ detail: true }) : this.setState({ step: Math.min(10, step + 1) }),
+    back: () => (step === 7 && det) ? this.setState({ detail: false }) : this.setState({ step: Math.max(1, step - 1) }) };
+  for (let i = 1; i <= 9; i++) v['is' + order[i - 1]] = step === i;
+  return v;
+}
+}
+</script>
+</body>
+</html>

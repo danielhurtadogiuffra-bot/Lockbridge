@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Supervisión y tesorería</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6F8}
+a{color:#00337C}a:hover{color:#213242}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:12px;font-weight:600;color:#5E6E78;text-align:left;padding:10px 14px;border-bottom:1px solid #DDE3E8;white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid #EEF1F4;white-space:nowrap}
+.lnk{font:inherit;font-size:13px;font-weight:600;color:#00337C;background:none;border:0;cursor:pointer;padding:8px;min-height:36px}
+.box{background:#fff;border:1px solid #DDE3E8;border-radius:14px}
+button:focus-visible,a:focus-visible,[role=tab]:focus-visible{outline:2px solid #00337C;outline-offset:2px}input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #00337C;outline-offset:1px;border-color:#00337C}
+</style>
+</helmet>
+<div style="min-height: 1100px; font-family: Poppins, system-ui, sans-serif; color: #213242; background: #F4F6F8; display: flex">
+  <aside style="flex: 0 0 216px; background: #213242; padding: 24px 14px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box">
+    <img src="/_blob/b23050f95fbbb1b63f6e969413be54b4" alt="Lockbridge Capital" style="height: 30px; width: auto; align-self: flex-start; margin: 0 8px 8px">
+    <span style="color: #85959E; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin: 0 12px 14px">Equipo · Supervisión</span>
+    <sc-for list="{{topNav}}" as="t" hint-placeholder-count="1">
+      <button onClick="{{t.go}}" style="{{t.style}}"><span style="flex: 1">{{t.label}}</span><span style="{{t.countStyle}}">{{t.count}}</span></button>
+    </sc-for>
+    <span style="color: #85959E; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin: 14px 12px 4px">Fondos</span>
+    <sc-for list="{{fundNav}}" as="t" hint-placeholder-count="6">
+      <button onClick="{{t.go}}" style="{{t.style}}"><span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span>{{t.label}}</span><span style="{{t.subStyle}}">{{t.sub}}</span></span><span style="{{t.countStyle}}">{{t.count}}</span></button>
+    </sc-for>
+    <span style="color: #85959E; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin: 18px 12px 4px">Mi trabajo</span>
+    <sc-for list="{{nav}}" as="t" hint-placeholder-count="2">
+      <button onClick="{{t.go}}" style="{{t.style}}"><span style="flex: 1">{{t.label}}</span><span style="{{t.countStyle}}">{{t.count}}</span></button>
+    </sc-for>
+    <a href="Originacion.dc.html" style="color: #E3E8EC; font-size: 14px; text-decoration: none; padding: 11px 12px">Originación y comité</a>
+    <a href="Main.dc.html" style="color: #C9D2D8; font-size: 13px; text-decoration: none; padding: 10px 12px; margin-top: 18px">← Volver al inicio</a>
+  </aside>
+
+  <sc-if value="{{showRail}}" hint-placeholder-val="{{ true }}">
+    <nav aria-label="Proyectos del fondo" style="flex: 0 0 256px; background: #fff; border-right: 1px solid #DDE3E8; padding: 22px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #5E6E78; font-weight: 600; margin: 0 10px">{{fund.name}}</span>
+      <button onClick="{{goFund}}" style="{{fundRowStyle}}">Resumen del fondo</button>
+      <span style="font-size: 12px; color: #5E6E78; margin: 10px 10px 2px">Proyectos en supervisión · {{projCount}}</span>
+      <sc-for list="{{rail}}" as="r" hint-placeholder-count="3">
+        <button onClick="{{r.open}}" style="{{r.style}}">
+          <span style="font-size: 14px; font-weight: 600">{{r.n}}</span>
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #5E6E78"><span>{{r.kindLabel}}</span><span>· LTV {{r.ltvTxt}}</span></span>
+          <span style="{{r.alertStyle}}">{{r.alert}}</span>
+        </button>
+      </sc-for>
+      <sc-if value="{{noProj}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5E6E78; margin: 6px 10px">Aún no hay proyectos desembolsados. El fondo está en captación.</span></sc-if>
+    </nav>
+  </sc-if>
+
+  <main style="flex: 1 1 560px; min-width: 0; padding: 28px 30px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+
+    <sc-if value="{{isAll}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px"><h1 style="margin: 0; font-size: 26px; font-weight: 600">Todos los fondos</h1><span style="font-size: 12px; color: #5E6E78">Cierre noviembre 2026 · TC SBS 3.38 · datos ficticios</span></div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px">
+          <div class="box" style="padding: 18px"><div style="font-size: 12px; color: #5E6E78">Patrimonio administrado</div><div style="font-family: Michroma, sans-serif; font-size: 20px; margin-top: 6px">US$ 7.4 M</div></div>
+          <div class="box" style="padding: 18px"><div style="font-size: 12px; color: #5E6E78">Caja disponible</div><div style="font-family: Michroma, sans-serif; font-size: 20px; margin-top: 6px">US$ 612 K</div></div>
+          <div class="box" style="padding: 18px"><div style="font-size: 12px; color: #5E6E78">Proyectos en supervisión</div><div style="font-family: Michroma, sans-serif; font-size: 20px; margin-top: 6px">{{projTotal}}</div></div>
+          <div class="box" style="padding: 18px"><div style="font-size: 12px; color: #5E6E78">Proyectos con alerta</div><div style="font-family: Michroma, sans-serif; font-size: 20px; margin-top: 6px; color: #9B2C2C">{{alertTotal}}</div></div>
+        </div>
+        <div class="box" style="overflow-x: auto">
+          <table>
+            <thead><tr><th>Fondo</th><th>Partícipes</th><th>Patrimonio</th><th>Proyectos</th><th>Caja</th><th>TIR del fondo</th><th>Alertas</th><th></th></tr></thead>
+            <tbody>
+              <sc-for list="{{fundRows}}" as="f" hint-placeholder-count="6">
+                <tr><td style="font-weight: 600">{{f.name}}</td><td>{{f.p}}</td><td>{{f.pat}}</td><td>{{f.np}}</td><td>{{f.caja}}</td><td>{{f.tir}}</td><td style="{{f.aStyle}}">{{f.na}}</td><td><button onClick="{{f.go}}" class="lnk">Abrir →</button></td></tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isFund}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-family: Michroma, sans-serif; font-size: 24px; font-weight: 400">{{fund.name}}</h1><span style="font-size: 14px; color: #5E6E78">{{fund.strategy}} · {{fund.p}} partícipes · patrimonio {{fund.pat}}</span></div>
+        <div role="tablist" style="display: flex; gap: 4px; border-bottom: 1px solid #DDE3E8; flex-wrap: wrap">
+          <sc-for list="{{fundTabs}}" as="t" hint-placeholder-count="3"><button role="tab" onClick="{{t.go}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+        </div>
+        <sc-if value="{{fSum}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px">
+              <div class="box" style="padding: 16px 18px"><div style="font-size: 12px; color: #5E6E78">Colocado</div><div style="font-size: 20px; font-weight: 600">{{fund.col}}</div></div>
+              <div class="box" style="padding: 16px 18px"><div style="font-size: 12px; color: #5E6E78">Caja del fondo</div><div style="font-size: 20px; font-weight: 600">{{fund.caja}}</div></div>
+              <div class="box" style="padding: 16px 18px"><div style="font-size: 12px; color: #5E6E78">TIR del fondo</div><div style="font-size: 20px; font-weight: 600">{{fund.tir}}</div></div>
+              <div class="box" style="padding: 16px 18px"><div style="font-size: 12px; color: #5E6E78">Próximo pago a partícipes</div><div style="font-size: 20px; font-weight: 600">31/12/2026</div></div>
+            </div>
+            <div class="box" style="overflow-x: auto">
+              <div style="padding: 14px 16px 4px; font-weight: 600; font-size: 15px">Proyectos del fondo</div>
+              <table>
+                <thead><tr><th>Proyecto</th><th>Tipo</th><th>Saldo</th><th>LTV</th><th>Avance</th><th>Pagos</th><th>Alerta</th></tr></thead>
+                <tbody>
+                  <sc-for list="{{rail}}" as="r" hint-placeholder-count="3">
+                    <tr><td><button onClick="{{r.open}}" class="lnk" style="padding: 0; text-align: left">{{r.n}}</button><div style="font-size: 12px; color: #5E6E78">{{r.org}}</div></td><td style="font-size: 13px">{{r.kindLabel}}</td><td>{{r.saldo}}</td><td style="{{r.ltvStyle}}">{{r.ltvTxt}}</td><td style="font-size: 13px">{{r.prog}}</td><td style="font-size: 13px">{{r.pay}}</td><td style="{{r.aStyle}}">{{r.aTxt}}</td></tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </sc-if>
+    <sc-if value="{{fAuto}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <div class="box" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap"><strong style="font-size: 15px">Abonos programados a partícipes</strong><button onClick="{{togglePay}}" class="lnk" style="border: 1px solid #85959E; border-radius: 10px; padding: 8px 14px">{{payModeBtn}}</button></div>
+          <span style="font-size: 13px; color: #44535D; background: #E6ECF5; border-radius: 10px; padding: 10px 12px">{{payModeTxt}}. Los montos salen del cronograma del fondo, aplican la retención de IR y usan la cuenta registrada de cada partícipe. Al pagar, cada partícipe recibe su constancia por correo.</span>
+          <div style="overflow-x: auto">
+            <table>
+              <thead><tr><th>Fecha</th><th>Concepto</th><th>Partícipes</th><th>Bruto</th><th>Retención IR</th><th>Neto a abonar</th><th>Estado</th><th></th></tr></thead>
+              <tbody><sc-for list="{{payRuns}}" as="r" hint-placeholder-count="3"><tr><td>{{r.d}}</td><td>{{r.c}}</td><td>{{r.p}}</td><td>{{r.b}}</td><td>{{r.ret}}</td><td style="font-weight: 600">{{r.n}}</td><td><span style="{{r.badge}}">{{r.s}}</span></td><td><button onClick="{{r.go}}" class="lnk">{{r.act}}</button></td></tr></sc-for></tbody>
+            </table>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+          <div class="box" style="flex: 2 1 440px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+            <strong style="font-size: 15px; margin-bottom: 4px">Correos automáticos a partícipes</strong>
+            <span style="font-size: 13px; color: #5E6E78; margin-bottom: 8px">Se envían al correo registrado de cada partícipe y siempre invitan a entrar al portal.</span>
+            <sc-for list="{{rules}}" as="u" hint-placeholder-count="7">
+              <div style="display: flex; align-items: center; gap: 14px; border-top: 1px solid #EEF1F4; padding: 10px 0">
+                <button onClick="{{u.toggle}}" style="{{u.sw}}" aria-label="Activar o desactivar"><span style="{{u.knob}}"></span></button>
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px">{{u.n}}</strong><span style="font-size: 12px; color: #5E6E78">{{u.when}} · {{u.what}}</span></div>
+                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 12px; color: #5E6E78; white-space: nowrap"><span>Último: {{u.last}}</span><span>Apertura: {{u.open}}</span></div>
+              </div>
+            </sc-for>
+          </div>
+          <div class="box" style="flex: 1 1 300px; padding: 0; overflow: hidden">
+            <div style="padding: 12px 16px; font-size: 12px; color: #5E6E78; border-bottom: 1px solid #EEF1F4">Vista previa · One Sheet mensual</div>
+            <div style="background: #213242; padding: 16px 18px; border-bottom: 4px solid #F3CA4C"><img src="/_blob/b23050f95fbbb1b63f6e969413be54b4" alt="Lockbridge Capital" style="height: 24px; width: auto"></div>
+            <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: #44535D">
+              <strong style="color: #213242; font-size: 16px">Hola Ana, así va tu inversión en {{fund.name}}</strong>
+              <span>Valor de tu inversión: <strong style="color: #213242">US$ 66,120</strong> (+10.2% desde que invertiste).</span>
+              <span>Este mes: la obra avanzó a 64% y las ventas llegaron a 48%.</span>
+              <span>Tu próximo abono: <strong style="color: #213242">31/12/2026</strong>.</span>
+              <span style="align-self: flex-start; background: #00337C; color: #fff; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 13px">Ver mi inversión</span>
+              <span style="font-size: 11px; color: #85959E">Recibes este correo porque eres partícipe de {{fund.name}}. Puedes elegir qué correos recibir en Mis datos.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{fRep}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <div class="box" style="flex: 2 1 420px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap"><strong style="font-size: 15px">Memoria anual 2026 · {{fund.name}}</strong>
+            <sc-if value="{{memo}}" hint-placeholder-val="{{ false }}"><span style="background: #EAF5EE; color: #2E7D4F; border-radius: 100px; padding: 6px 12px; font-size: 12px; font-weight: 600">Borrador generado · Memoria_2026.docx</span></sc-if>
+          </div>
+          <span style="font-size: 13px; color: #5E6E78">El ERP arma la memoria con los datos del año. El equipo revisa, ajusta el texto y la publica en Documentos de cada partícipe.</span>
+          <sc-for list="{{memoSecs}}" as="m" hint-placeholder-count="8"><div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px; border-bottom: 1px solid #EEF1F4; padding-bottom: 6px"><span>{{m.n}}<br><span style="font-size: 12px; color: #5E6E78">Fuente: {{m.src}}</span></span><span style="{{m.st}}">{{m.ok}}</span></div></sc-for>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap">
+            <button onClick="{{genMemo}}" style="font: inherit; font-size: 14px; font-weight: 600; background: #00337C; color: #fff; border: 0; border-radius: 10px; padding: 12px 18px; cursor: pointer">Generar borrador de memoria</button>
+            <button onClick="{{genSheet}}" style="font: inherit; font-size: 14px; font-weight: 600; background: #F3CA4C; color: #213242; border: 0; border-radius: 10px; padding: 12px 18px; cursor: pointer">Generar One Sheet de noviembre</button>
+          </div>
+          <sc-if value="{{sheet}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #2E7D4F; font-weight: 600">One Sheet de noviembre generado. Queda en revisión antes de enviarse a los partícipes.</span></sc-if>
+        </div>
+        <div class="box" style="flex: 1 1 280px; overflow-x: auto">
+          <div style="padding: 14px 16px 4px; font-weight: 600; font-size: 15px">Valor cuota del fondo</div>
+          <table>
+            <thead><tr><th>Cierre</th><th>Valor cuota</th><th>Var. mes</th><th>Cuotas</th></tr></thead>
+            <tbody><sc-for list="{{vcRows}}" as="r" hint-placeholder-count="4"><tr><td>{{r.d}}</td><td style="font-weight: 600">{{r.v}}</td><td style="color: #2E7D4F">{{r.c}}</td><td>{{r.q}}</td></tr></sc-for></tbody>
+          </table>
+          <div style="padding: 10px 16px; font-size: 12px; color: #5E6E78">Patrimonio neto ÷ número de cuotas. Se calcula al cierre de cada mes.</div>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{fPay}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+              <div style="display: flex; flex-direction: column; gap: 4px"><strong>Corrida de pagos · 31/12/2026 · {{fund.name}}</strong><span style="font-size: 13px; color: #5E6E78">11 partícipes · rendimiento anual clase B · retención IR 5% aplicada</span></div>
+              <sc-if value="{{payPending}}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{approvePay}}" style="font: inherit; font-size: 14px; font-weight: 600; background: #F3CA4C; color: #213242; border: 0; border-radius: 10px; padding: 12px 18px; cursor: pointer">Aprobar y generar archivo del banco</button>
+              </sc-if>
+              <sc-if value="{{payDone}}" hint-placeholder-val="{{ false }}">
+                <span style="background: #EAF5EE; color: #2E7D4F; border-radius: 100px; padding: 8px 14px; font-size: 13px; font-weight: 600">Aprobado · pagos_masivos_IBK_3112.txt generado</span>
+              </sc-if>
+            </div>
+            <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; overflow-x: auto">
+              <table>
+                <thead><tr><th>Partícipe</th><th>Aporte</th><th>Rendimiento bruto</th><th>Retención IR</th><th>Neto a pagar</th><th>Cuenta destino</th></tr></thead>
+                <tbody>
+                  <tr><td>Partícipe 01</td><td>US$ 260,000</td><td>US$ 49,400</td><td>US$ 2,470</td><td style="font-weight: 600">US$ 46,930</td><td>BCP ···4411</td></tr>
+                  <tr><td>Partícipe 02</td><td>US$ 250,000</td><td>US$ 47,500</td><td>US$ 2,375</td><td style="font-weight: 600">US$ 45,125</td><td>IBK ···0932</td></tr>
+                  <tr><td>Partícipe 03</td><td>US$ 150,000</td><td>US$ 28,500</td><td>US$ 1,425</td><td style="font-weight: 600">US$ 27,075</td><td>BBVA ···7720</td></tr>
+                  <tr><td>Partícipe 04</td><td>S/ 100,000</td><td>S/ 19,000</td><td>S/ 950</td><td style="font-weight: 600">S/ 18,050</td><td>IBK ···5518</td></tr>
+                  <tr><td>Partícipe 05</td><td>US$ 100,000</td><td>US$ 19,000</td><td>US$ 950</td><td style="font-weight: 600">US$ 18,050</td><td>BCP ···2290</td></tr>
+                  <tr><td style="color: #5E6E78">+ 6 partícipes más</td><td></td><td></td><td></td><td></td><td></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </sc-if>
+
+    <sc-if value="{{fCf}}" hint-placeholder-val="{{ false }}">
+          <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px"><strong style="font-size: 16px">Flujo neto mensual · {{fund.name}} · real contra proyectado (US$ miles)</strong><span style="display: flex; gap: 16px; font-size: 12px; color: #44535D"><span><span style="display: inline-block; width: 10px; height: 10px; background: #00337C; border-radius: 2px"></span> Real</span><span><span style="display: inline-block; width: 10px; height: 10px; background: #85959E; border-radius: 2px"></span> Proyectado</span></span></div>
+            <div style="display: flex; align-items: flex-end; gap: 18px; height: 220px; border-bottom: 1px solid #CBD4DA; padding: 0 8px">
+              <sc-for list="{{cf}}" as="c" hint-placeholder-count="6">
+                <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end">
+                  <div style="display: flex; gap: 4px; align-items: flex-end; height: 100%; width: 100%; justify-content: center"><div style="{{c.realBar}}"></div><div style="{{c.planBar}}"></div></div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display: flex; gap: 18px; padding: 0 8px">
+              <sc-for list="{{cf}}" as="c" hint-placeholder-count="6">
+                <div style="flex: 1; text-align: center; font-size: 12px; color: #44535D">{{c.m}}<br><strong style="color: #213242">{{c.r}}</strong></div>
+              </sc-for>
+            </div>
+            <span style="font-size: 13px; color: #8A6A00">Noviembre quedó 22% bajo lo proyectado por menor preventa en Atria.</span>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isProj}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+          <span style="font-size: 13px; color: #5E6E78"><button onClick="{{goFund}}" class="lnk" style="padding: 0; min-height: 0">{{fund.name}}</button> › {{pj.n}}</span>
+          <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #5E6E78"><button onClick="{{prevP}}" class="lnk">‹ Anterior</button>{{pjPos}}<button onClick="{{nextP}}" class="lnk">Siguiente ›</button></span>
+        </div>
+        <div class="box" style="padding: 20px 22px; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 24px; font-weight: 600">{{pj.n}}</h1><span style="font-size: 14px; color: #5E6E78">{{pj.org}} · {{pj.kindLabel}} · desembolsado {{pj.disb}}</span></div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span style="font-family: Michroma, sans-serif; font-size: 20px">{{pj.saldo}}</span><span style="font-size: 12px; color: #5E6E78">Saldo · responsable {{pj.who}}</span></div>
+        </div>
+        <sc-if value="{{pjHasAlert}}" hint-placeholder-val="{{ false }}"><div style="background: #FBEAEA; color: #9B2C2C; border-radius: 12px; padding: 12px 16px; font-size: 14px; font-weight: 600">Alerta: {{pj.alert}}</div></sc-if>
+        <div role="tablist" style="display: flex; gap: 4px; border-bottom: 1px solid #DDE3E8; flex-wrap: wrap">
+          <sc-for list="{{pjTabs}}" as="t" hint-placeholder-count="5"><button role="tab" onClick="{{t.go}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+        </div>
+        <sc-if value="{{pSeg}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px">
+              <sc-for list="{{pj.kpis}}" as="k" hint-placeholder-count="4"><div class="box" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; color: #5E6E78">{{k.l}}</span><span style="font-size: 20px; font-weight: 600">{{k.v}}</span><div style="height: 6px; border-radius: 3px; background: #EEF1F4; overflow: hidden"><div style="{{k.bar}}"></div></div><span style="font-size: 12px; color: #5E6E78">{{k.s}}</span></div></sc-for>
+            </div>
+            <div class="box" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 8px"><strong style="font-size: 15px">Comentario de supervisión · noviembre 2026</strong><p style="margin: 0; font-size: 14px; line-height: 1.6; color: #44535D">{{pj.note}}</p></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{pCro}}" hint-placeholder-val="{{ false }}">
+          <div class="box" style="overflow-x: auto">
+            <table>
+              <thead><tr><th>N°</th><th>Vencimiento</th><th>Capital</th><th>Interés</th><th>Total</th><th>Pagado el</th><th>Estado</th></tr></thead>
+              <tbody>
+                <sc-for list="{{pj.sched}}" as="c" hint-placeholder-count="6"><tr><td>{{c.n}}</td><td>{{c.d}}</td><td>{{c.k}}</td><td>{{c.i}}</td><td style="font-weight: 600">{{c.t}}</td><td>{{c.pd}}</td><td><span style="{{c.badge}}">{{c.st}}</span></td></tr></sc-for>
+              </tbody>
+            </table>
+          </div>
+        </sc-if>
+        <sc-if value="{{pGar}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <div class="box" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px"><strong style="font-size: 15px">LTV = saldo ÷ tasación vigente</strong><span style="font-size: 13px; color: #5E6E78">Alerta 65% · tope 75%</span></div>
+              <div style="display: flex; align-items: center; gap: 12px"><div style="flex: 1; background: #EEF1F4; border-radius: 6px; height: 14px"><div style="{{pj.ltvBar}}"></div></div><span style="{{pj.ltvStyle}}">{{pj.ltvTxt}}</span></div>
+              <span style="font-size: 13px; color: #44535D">Saldo {{pj.saldo}} · tasación {{pj.tas}} (actualizada {{pj.tasDate}})</span>
+            </div>
+            <div class="box" style="overflow-x: auto">
+              <table>
+                <thead><tr><th>Garantía</th><th>Detalle</th><th>Valor</th><th>Estado</th><th>Vence o renueva</th></tr></thead>
+                <tbody><sc-for list="{{pj.gar}}" as="g" hint-placeholder-count="3"><tr><td style="font-weight: 600">{{g.t}}</td><td style="font-size: 13px">{{g.d}}</td><td>{{g.v}}</td><td style="{{g.stStyle}}">{{g.s}}</td><td>{{g.r}}</td></tr></sc-for></tbody>
+              </table>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{pRep}}" hint-placeholder-val="{{ false }}">
+          <div class="box" style="overflow-x: auto">
+            <table>
+              <thead><tr><th>Periodo</th><th>Documento</th><th>Subido por</th><th>Revisión</th><th></th></tr></thead>
+              <tbody><sc-for list="{{pj.reps}}" as="d" hint-placeholder-count="4"><tr><td>{{d.p}}</td><td>{{d.n}}</td><td>{{d.w}}</td><td><span style="{{d.badge}}">{{d.s}}</span></td><td><button class="lnk">{{d.a}}</button></td></tr></sc-for></tbody>
+            </table>
+          </div>
+        </sc-if>
+        <sc-if value="{{pLog}}" hint-placeholder-val="{{ false }}">
+          <div class="box" style="padding: 8px 20px">
+            <sc-for list="{{pj.log}}" as="l" hint-placeholder-count="4"><div style="display: flex; gap: 16px; padding: 12px 0; border-bottom: 1px solid #EEF1F4; font-size: 14px"><span style="flex: 0 0 90px; color: #5E6E78">{{l.d}}</span><span style="flex: 0 0 140px; font-weight: 600">{{l.w}}</span><span>{{l.t}}</span></div></sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isRecView}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <h1 style="margin: 0; font-size: 26px; font-weight: 600">Conciliación bancaria</h1>
+    <sc-if value="{{isRecView}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 13px">
+          <span style="background: #fff; border: 1px solid #85959E; border-radius: 100px; padding: 8px 14px">Cuentas Interbank PEN y USD · todos los fondos</span>
+          <span style="background: #fff; border: 1px solid #85959E; border-radius: 100px; padding: 8px 14px">Extracto cargado 01/12 08:15</span>
+          <span style="color: #5E6E78">{{recDone}} de {{recTotal}} conciliados</span>
+        </div>
+        <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; overflow-x: auto">
+          <table>
+            <thead><tr><th>Fecha</th><th>Descripción del banco</th><th>Monto</th><th>Sugerencia del sistema</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+              <sc-for list="{{moves}}" as="m" hint-placeholder-count="6">
+                <tr><td>{{m.d}}</td><td style="font-size: 13px">{{m.desc}}</td><td style="{{m.amtStyle}}">{{m.amt}}</td><td style="font-size: 13px">{{m.sug}}</td><td><span style="{{m.badge}}">{{m.st}}</span></td><td><button onClick="{{m.match}}" style="font: inherit; font-size: 13px; font-weight: 600; color: #00337C; background: none; border: 0; cursor: pointer; padding: 8px">{{m.act}}</button></td></tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </sc-if>
+
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isAlerts}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <h1 style="margin: 0; font-size: 26px; font-weight: 600">Alertas de supervisión</h1>
+        <div class="box" style="overflow-x: auto">
+          <table>
+            <thead><tr><th>Fondo</th><th>Proyecto</th><th>Alerta</th><th></th></tr></thead>
+            <tbody><sc-for list="{{alerts}}" as="a" hint-placeholder-count="3"><tr><td style="color: #5E6E78">{{a.f}}</td><td style="font-weight: 600">{{a.n}}</td><td style="color: #9B2C2C">{{a.alert}}</td><td><button onClick="{{a.open}}" class="lnk">Ver proyecto →</button></td></tr></sc-for></tbody>
+          </table>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = { view: 'fund', fund: 1, pj: 1, ftab: 'sum', ptab: 'seg', rec: {}, paid: false }; }
+renderVals() {
+  const st = this.state, view = st.view;
+  const FUNDS = [
+    ['Prospera I', 'Inmobiliario · titulización', 7, 'US$ 990 K', '94%', 'US$ 59 K', '17.2%'],
+    ['Prospera II', 'Inmobiliario · titulización', 11, 'US$ 1.48 M', '81%', 'US$ 281 K', '18.9%'],
+    ['Altura', 'Préstamos · mutuos', 6, 'S/ 5.8 M', '96%', 'S/ 233 K', '16.1%'],
+    ['Altura II', 'Préstamos · mutuos', 5, 'S/ 3.3 M', '42%', 'S/ 1.9 M', 'en inversión'],
+    ['Ecominerals II', 'Minería · préstamos', 4, 'US$ 2.33 M', '92%', 'US$ 186 K', '15.8%'],
+    ['Prospera III', 'Inmobiliario · titulización', 6, 'US$ 880 K', '0%', 'US$ 880 K', 'en captación']];
+  // name, originator, fund, kind 0=tit 1=loan, saldo, tasación, ltv, alert, who, disb, kpi data
+  const P = [
+    ['Proyecto Lince', 'Vidarq', 0, 0, 'US$ 310 K', 'US$ 1.20 M', 26, '', 'M. Ríos', 'mar 2024', [100, 92, 88]],
+    ['Atria', 'Vidarq', 1, 0, 'US$ 1.20 M', 'US$ 2.60 M', 46, 'Ventas de noviembre 22% bajo lo proyectado', 'M. Ríos', 'jun 2025', [64, 48, 41]],
+    ['Lince Park', 'Vidarq', 1, 0, 'US$ 2.10 M', 'US$ 3.90 M', 54, '', 'J. Salas', 'ago 2026', [30, 22, 15]],
+    ['Mutuo M4', 'Metrópoli', 2, 1, 'S/ 2.10 M', 'S/ 4.30 M', 49, '', 'J. Salas', 'feb 2025', [14, 24]],
+    ['Mutuo M6', 'Inmobiliaria Andina', 2, 1, 'S/ 1.60 M', 'S/ 2.90 M', 55, '', 'J. Salas', 'may 2025', [10, 24]],
+    ['Mutuo M7', 'Metrópoli', 2, 1, 'S/ 1.85 M', 'S/ 2.72 M', 68, 'LTV sobre 65%: la tasación de octubre bajó 11%', 'J. Salas', 'ago 2025', [8, 24]],
+    ['Mutuo M5', 'Metrópoli', 3, 1, 'S/ 1.40 M', 'S/ 2.50 M', 56, '', 'J. Salas', 'set 2026', [2, 24]],
+    ['Planta Paltarumi', 'Paltarumi', 4, 1, 'US$ 500 K', 'US$ 820 K', 61, '', 'M. Ríos', 'nov 2025', [6, 18]],
+    ['Eco Gold', 'Eco Gold SAC', 4, 1, 'US$ 1.40 M', 'US$ 2.20 M', 64, 'Cuota 7 con 12 días de atraso', 'M. Ríos', 'mar 2026', [6, 18]]];
+  const kindLabel = k => k === 0 ? 'Titulización' : 'Préstamo';
+  const openP = i => () => this.setState({ view: 'proj', pj: i, fund: P[i][2], ptab: 'seg' });
+  const projs = P.map((r, i) => {
+    const loan = r[3] === 1, late = r[7].includes('atraso'), on = view === 'proj' && st.pj === i;
+    return { i, n: r[0], org: r[1], fi: r[2], kindLabel: kindLabel(r[3]), saldo: r[4], tas: r[5], ltv: r[6], ltvTxt: r[6] + '%', alert: r[7], who: r[8], disb: r[9],
+      prog: loan ? 'Cuota ' + r[10][0] + ' de ' + r[10][1] : 'Obra ' + r[10][0] + '% · ventas ' + r[10][1] + '%',
+      pay: late ? '1 cuota atrasada' : 'Al día',
+      aTxt: r[7] ? 'Sí' : '—', aStyle: 'font-weight:600;color:' + (r[7] ? '#9B2C2C' : '#2E7D4F'),
+      ltvStyle: 'font-weight:600;color:' + (r[6] > 65 ? '#A8481B' : '#213242'),
+      alertStyle: r[7] ? 'font-size:11px;font-weight:600;color:#9B2C2C' : 'display:none',
+      open: openP(i), raw: r,
+      style: 'font:inherit;text-align:left;cursor:pointer;color:#213242;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;border:1px solid ' + (on ? '#00337C' : 'transparent') + ';background:' + (on ? '#E6ECF5' : 'transparent') }; });
+  const fi = st.fund, F = FUNDS[fi];
+  const fund = { name: F[0], strategy: F[1], p: String(F[2]), pat: F[3], col: F[4], caja: F[5], tir: F[6] };
+  const rail = projs.filter(p => p.fi === fi);
+  const alerts = projs.filter(p => p.alert).map(p => ({ ...p, f: FUNDS[p.fi][0] }));
+  const fundNav = FUNDS.map((f, k) => { const on = fi === k && (view === 'fund' || view === 'proj'); const na = projs.filter(p => p.fi === k && p.alert).length;
+    return { label: f[0], sub: projs.filter(p => p.fi === k).length + ' proyectos', count: na ? String(na) : '', go: () => this.setState({ view: 'fund', fund: k, ftab: 'sum' }),
+      subStyle: 'font-size:11px;color:' + (on ? '#44535D' : '#85959E'),
+      countStyle: na ? 'font-size:12px;font-weight:600;border-radius:100px;padding:1px 8px;background:#9B2C2C;color:#fff' : 'display:none',
+      style: 'display:flex;align-items:center;gap:8px;font:inherit;font-size:14px;text-align:left;border:0;border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer;color:' + (on ? '#213242' : '#E3E8EC') + ';background:' + (on ? '#F3CA4C' : 'transparent') + ';font-weight:' + (on ? 600 : 400) }; });
+  const navBtn = (k, label, count, alertColor) => { const on = view === k;
+    return { label, count, go: () => this.setState({ view: k }),
+      countStyle: count ? 'font-size:12px;font-weight:600;border-radius:100px;padding:1px 8px;background:' + (on ? '#213242;color:#F3CA4C' : alertColor ? '#9B2C2C;color:#fff' : '#F3CA4C;color:#213242') : 'display:none',
+      style: 'display:flex;align-items:center;gap:8px;font:inherit;font-size:14px;text-align:left;border:0;border-radius:10px;padding:11px 12px;min-height:44px;cursor:pointer;color:' + (on ? '#213242' : '#E3E8EC') + ';background:' + (on ? '#F3CA4C' : 'transparent') + ';font-weight:' + (on ? 600 : 400) }; };
+  // reconciliation
+  const mv = [
+    ['28/11','TRANSF INTERBANCARIA 00219344','+ 100,000.00','Aporte · Partícipe 12 · Prospera II', false],
+    ['27/11','PAGO PROV 20610999094','− 48,200.00','Prospera II · desembolso a Atria · cuota 4', false],
+    ['25/11','ITF','− 2.40','Gasto bancario', true],
+    ['22/11','ABONO METROPOLI SAC','+ 41,800.00','Altura · Mutuo M4 · cuota 14', false],
+    ['20/11','COMISION MANT CTA','− 15.00','Gasto bancario', true],
+    ['18/11','TRANSF 0011-0234','− 1,850.00','Fee de administración · factura E001-512', false]];
+  const moves = mv.map((m, i) => { const done = m[4] || st.rec[i];
+    return { d: m[0], desc: m[1], amt: m[2], sug: m[3], st: done ? 'Conciliado' : 'Por confirmar', act: done ? 'Ver' : 'Confirmar',
+      amtStyle: 'font-weight:600;color:' + (m[2][0] === '+' ? '#2E7D4F' : '#213242'),
+      badge: 'border-radius:100px;padding:3px 10px;font-size:12px;font-weight:600;background:' + (done ? '#EAF5EE;color:#2E7D4F' : '#FDF5DB;color:#8A6A00'),
+      match: () => this.setState({ rec: { ...st.rec, [i]: true } }) }; });
+  const recDone = moves.filter(m => m.st === 'Conciliado').length;
+  const topNav = [navBtn('all', 'Todos los fondos', '')];
+  const nav = [navBtn('alerts', 'Alertas', String(alerts.length), true), navBtn('rec', 'Conciliación bancaria', String(moves.length - recDone))];
+  const tabStyle = on => 'font:inherit;font-size:14px;background:none;border:0;cursor:pointer;padding:12px 14px;min-height:44px;margin-bottom:-1px;border-bottom:3px solid ' + (on ? '#00337C' : 'transparent') + ';color:' + (on ? '#213242' : '#5E6E78') + ';font-weight:' + (on ? 600 : 400);
+  const fundTabs = [['sum', 'Proyectos'], ['pay', 'Pagos a partícipes'], ['cf', 'Flujo de caja'], ['rep', 'Reportes y valor cuota'], ['auto', 'Comunicaciones y abonos']].map(([k, label]) => ({ label, go: () => this.setState({ ftab: k }), style: tabStyle(st.ftab === k) }));
+  const cfd = [['Jun',140,120],['Jul',95,110],['Ago',180,160],['Set',150,150],['Oct',210,190],['Nov',117,150]];
+  const cf = cfd.map(c => ({ m: c[0], r: String(c[1]),
+    realBar: 'width:40%;border-radius:4px 4px 0 0;background:#00337C;height:' + (c[1] / 220 * 100) + '%',
+    planBar: 'width:40%;border-radius:4px 4px 0 0;background:#85959E;height:' + (c[2] / 220 * 100) + '%' }));
+  // project detail
+  const cur = projs[st.pj], r = cur.raw, loan = r[3] === 1, late = r[7].includes('atraso');
+  const bar = (pct, c) => 'height:100%;width:' + Math.min(100, pct) + '%;background:' + (c || '#00337C');
+  const kpis = loan
+    ? [['Cuotas pagadas', r[10][0] + ' de ' + r[10][1], r[10][0] / r[10][1] * 100, late ? 'Cuota ' + (r[10][0] + 1) + ' atrasada 12 días' : 'Próxima cuota 15/12/2026'],
+       ['Saldo de capital', r[4], 100 - r[10][0] / r[10][1] * 100, 'Del monto desembolsado'],
+       ['LTV', r[6] + '%', r[6], 'Alerta en 65%'],
+       ['Días de atraso', late ? '12' : '0', late ? 40 : 0, late ? 'Gestión de cobranza en curso' : 'Sin atrasos']]
+    : [['Avance de obra', r[10][0] + '%', r[10][0], 'Informe del supervisor de obra'],
+       ['Unidades vendidas', r[10][1] + '%', r[10][1], 'Preventa y ventas firmadas'],
+       ['Cobranza de ventas', r[10][2] + '%', r[10][2], 'Flujo recaudado en el fideicomiso'],
+       ['LTV', r[6] + '%', r[6], 'Alerta en 65%']];
+  const sched = [];
+  const n0 = loan ? r[10][0] : 4;
+  for (let k = Math.max(1, n0 - 2); k <= n0 + 3; k++) {
+    const paid = k <= n0, lateRow = late && k === n0 + 1;
+    sched.push({ n: String(k), d: '15/' + String(((k + 5) % 12) + 1).padStart(2, '0') + '/2026', k: loan ? '58,300' : '—', i: loan ? '24,100' : '48,200', t: loan ? '82,400' : '48,200',
+      pd: paid ? 'a tiempo' : lateRow ? '—' : '—', st: paid ? 'Pagada' : lateRow ? 'Atrasada' : 'Por vencer',
+      badge: 'border-radius:100px;padding:3px 10px;font-size:12px;font-weight:600;background:' + (paid ? '#EAF5EE;color:#2E7D4F' : lateRow ? '#FBEAEA;color:#9B2C2C' : '#EEF1F4;color:#5E6E78') });
+  }
+  const gar = (r[3] === 0
+    ? [['Fideicomiso de titulización', 'Flujos de venta de unidades del proyecto', 'Recaudado: ' + r[10][2] + '%', 'Vigente', 'Hasta liquidación'], ['Hipoteca 1er rango', 'Terreno del proyecto', r[5], 'Inscrita en SUNARP', 'Tasación anual · mar 2027'], ['Póliza CAR', 'Todo riesgo de construcción endosada', '—', 'Vigente', 'Renueva 30/06/2027']]
+    : [['Hipoteca 1er rango', 'Inmueble en garantía', r[5], 'Inscrita en SUNARP', 'Tasación anual · oct 2027'], ['Pagaré', 'Con acuerdo de llenado', '—', 'En custodia', '—'], ['Póliza de seguro', 'Todo riesgo endosada al fondo', '—', r[0] === 'Mutuo M7' ? 'Vence en 10 días' : 'Vigente', r[0] === 'Mutuo M7' ? '31/12/2026' : '30/06/2027']])
+    .map(g => ({ t: g[0], d: g[1], v: g[2], s: g[3], r: g[4], stStyle: 'font-weight:600;color:' + (g[3].includes('Vence') ? '#A8481B' : '#2E7D4F') }));
+  const badge = s => 'border-radius:100px;padding:3px 10px;font-size:12px;font-weight:600;background:' + (s === 'Aprobado' ? '#EAF5EE;color:#2E7D4F' : s === 'Por revisar' ? '#FDF5DB;color:#8A6A00' : '#FBEAEA;color:#9B2C2C');
+  const reps = (loan
+    ? [['Nov 2026', 'Estados financieros mensuales', r[1], 'Por revisar', 'Revisar'], ['Nov 2026', 'Constancia de pago de cuota', r[1], late ? 'Falta' : 'Aprobado', late ? 'Recordar' : 'Ver'], ['Oct 2026', 'Tasación actualizada', 'Perito', 'Aprobado', 'Ver'], ['Oct 2026', 'Estados financieros mensuales', r[1], 'Aprobado', 'Ver']]
+    : [['Nov 2026', 'Informe de avance de obra', 'Supervisor de obra', 'Por revisar', 'Revisar'], ['Nov 2026', 'Reporte de ventas y cobranza', r[1], 'Aprobado', 'Ver'], ['Nov 2026', 'Estado de cuenta del fideicomiso', 'Fiduciaria', 'Aprobado', 'Ver'], ['Oct 2026', 'Informe de avance de obra', 'Supervisor de obra', 'Aprobado', 'Ver']])
+    .map(d => ({ p: d[0], n: d[1], w: d[2], s: d[3], a: d[4], badge: badge(d[3]) }));
+  const log = [['02/12', 'Sistema', r[7] ? 'Alerta generada: ' + r[7] : 'Supervisión mensual sin observaciones'], ['30/11', r[8], 'Visita al proyecto y registro fotográfico'], ['28/11', r[1], 'Subió los reportes de noviembre'], ['15/11', 'Tesorería', 'Pago recibido y conciliado']].map(l => ({ d: l[0], w: l[1], t: l[2] }));
+  const note = loan ? (late ? 'El deudor pagó la cuota con 12 días de atraso el mes pasado y esta cuota sigue pendiente. Se envió carta notarial de requerimiento y se coordina reunión con gerencia.' : r[6] > 65 ? 'La tasación de octubre bajó 11% y el LTV pasó el umbral de 65%. Se pidió al deudor garantía adicional o un prepago parcial para volver a 60%.' : 'El deudor paga a tiempo y mantiene sus ratios. Sin observaciones este mes.')
+    : (r[7] ? 'La obra avanza según cronograma, pero las ventas de noviembre quedaron 22% bajo lo proyectado. Se pidió al originador un plan comercial para diciembre y enero.' : 'Obra y ventas en línea con lo proyectado. La cobranza en el fideicomiso cubre el cronograma de pagos.');
+  const pj = { ...cur, kpis: kpis.map(k => ({ l: k[0], v: k[1], bar: bar(k[2], k[0] === 'LTV' && r[6] > 65 ? '#A8481B' : '#00337C'), s: k[3] })), sched, gar, reps, log, note,
+    tasDate: 'oct 2026', ltvBar: 'height:100%;border-radius:6px;width:' + r[6] + '%;background:' + (r[6] > 65 ? '#A8481B' : '#00337C') };
+  const pjTabs = [['seg', 'Seguimiento'], ['cro', 'Cronograma de pagos'], ['gar', 'Garantías y LTV'], ['rep', 'Reportes del originador'], ['log', 'Bitácora']].map(([k, label]) => ({ label, go: () => this.setState({ ptab: k }), style: tabStyle(st.ptab === k) }));
+  const pos = rail.findIndex(p => p.i === st.pj);
+  const jump = d => () => { if (!rail.length) return; const n = rail[(pos + d + rail.length) % rail.length]; this.setState({ pj: n.i }); };
+  const fundRows = FUNDS.map((f, k) => { const na = projs.filter(p => p.fi === k && p.alert).length;
+    return { name: f[0], p: String(f[2]), pat: f[3], np: String(projs.filter(p => p.fi === k).length), caja: f[5], tir: f[6], na: na ? String(na) : '—', aStyle: 'font-weight:600;color:' + (na ? '#9B2C2C' : '#5E6E78'), go: () => this.setState({ view: 'fund', fund: k, ftab: 'sum' }) }; });
+  const memoSecs = [['Datos generales y política de inversiones', 'Reglamento vigente'], ['Comité de inversiones', 'Miembros y sesiones del año'], ['Política de distribución', 'Pagos a partícipes del año'], ['Resultado operativo', 'Contabilidad del fondo'], ['Cartera por proyecto: originador, saldo, vencimiento, valor y LTV', 'Supervisión'], ['Hechos relevantes del año', 'Bitácoras de proyectos y comité'], ['Valor cuota y número de cuotas', 'Registro de partícipes'], ['Estados financieros auditados', 'Se adjunta al recibirlos del auditor']].map((m, i) => ({ n: m[0], src: m[1], ok: i < 7 ? 'Completo' : 'Pendiente', st: 'font-weight:600;font-size:12px;color:' + (i < 7 ? '#2E7D4F' : '#8A6A00') }));
+  const vcRows = [['30/11/2026', '1.1020', '+0.97%', '1,480,000'], ['31/10/2026', '1.0914', '+1.03%', '1,480,000'], ['30/09/2026', '1.0803', '+1.15%', '1,380,000'], ['31/08/2026', '1.0680', '+1.02%', '1,380,000']].map(r => ({ d: r[0], v: r[1], c: r[2], q: r[3] }));
+  const ruleOn = st.rules || {};
+  const R = [['One Sheet mensual', 'Día 5 de cada mes', 'Cómo va tu inversión en ' + fund.name + ' este mes, con botón para entrar al portal', '05/12', '78%'],
+    ['Aviso de próximo abono', '3 días antes de cada pago', 'Monto neto que vas a recibir y cuenta de destino', '28/12 (programado)', '—'],
+    ['Confirmación de abono', 'Cuando el banco confirma el pago', 'Constancia del abono con el detalle de retención', '30/06', '84%'],
+    ['Invitación a entrar', 'Si no entra en 60 días', 'Resumen de valor y utilidad, con enlace directo a Mi cartera', '14/11', '41%'],
+    ['Hecho relevante', 'Cuando supervisión publica uno', 'Qué pasó en el proyecto y qué hace Lockbridge', '08/10', '88%'],
+    ['Sesión de seguimiento', '10 días antes de cada sesión', 'Invitación con agenda y enlace para confirmar', '05/01 (programado)', '—'],
+    ['Actualizar mis datos', '30 días antes de vencer la ficha', 'Enlace a Mis datos para actualizar la ficha PLAFT', '15/02 (programado)', '—']];
+  const rules = R.map((r, i) => { const on = ruleOn[i] !== false;
+    return { n: r[0], when: r[1], what: r[2], last: r[3], open: r[4], toggle: () => this.setState({ rules: { ...ruleOn, [i]: !on } }),
+      sw: 'width:40px;height:22px;border-radius:11px;border:0;cursor:pointer;position:relative;flex:0 0 40px;background:' + (on ? '#2E7D4F' : '#CBD4DA'),
+      knob: 'position:absolute;top:3px;width:16px;height:16px;border-radius:8px;background:#fff;left:' + (on ? '21px' : '3px') }; });
+  const pr = st.payRun || {};
+  const payRuns = [['31/12/2026', 'Rendimiento anual clase B', '11 partícipes', 'US$ 198,400', 'US$ 9,920', 'US$ 188,480'], ['31/03/2027', 'Intereses trimestrales', '11 partícipes', 'US$ 52,300', 'US$ 2,615', 'US$ 49,685'], ['30/06/2027', 'Intereses trimestrales', '11 partícipes', 'US$ 52,300', 'US$ 2,615', 'US$ 49,685']].map((r, i) => {
+    const s2 = pr[i] || (i === 0 ? 'Por aprobar' : 'Programado');
+    return { d: r[0], c: r[1], p: r[2], b: r[3], ret: r[4], n: r[5], s: s2, act: s2 === 'Por aprobar' ? 'Aprobar' : s2 === 'Programado' ? 'Ver detalle' : 'Ver constancia',
+      go: () => { if (s2 === 'Por aprobar') this.setState({ payRun: { ...pr, [i]: 'Enviado al banco' } }); },
+      badge: 'white-space:nowrap;border-radius:100px;padding:3px 10px;font-size:12px;font-weight:600;background:' + (s2 === 'Por aprobar' ? '#FDF5DB;color:#8A6A00' : s2 === 'Programado' ? '#EEF1F4;color:#5E6E78' : '#EAF5EE;color:#2E7D4F') }; });
+  return { topNav, fundNav, nav, fund, rail, projCount: String(rail.length), noProj: rail.length === 0, fundTabs, fundRows, alerts, cf, moves, pj, pjTabs,
+    projTotal: String(projs.length), alertTotal: String(alerts.length), pjHasAlert: !!cur.alert, pjPos: pos >= 0 ? (pos + 1) + ' de ' + rail.length : '', prevP: jump(-1), nextP: jump(1),
+    showRail: view === 'fund' || view === 'proj', isAll: view === 'all', isFund: view === 'fund', isProj: view === 'proj', isRecView: view === 'rec', isAlerts: view === 'alerts',
+    fSum: st.ftab === 'sum', fAuto: st.ftab === 'auto', rules, payRuns, autoPay: !st.manualPay, togglePay: () => this.setState({ manualPay: !st.manualPay }), payModeTxt: st.manualPay ? 'Manual: tesorería genera el archivo cuando lo decide' : 'Automático: 2 días antes el sistema genera el archivo del banco y pide 1 aprobación', payModeBtn: st.manualPay ? 'Activar abonos automáticos' : 'Pasar a manual', fRep: st.ftab === 'rep', memo: !!(st.memo || {})[fi], genMemo: () => this.setState({ memo: { ...(st.memo || {}), [fi]: true } }), sheet: !!(st.sheet || {})[fi], genSheet: () => this.setState({ sheet: { ...(st.sheet || {}), [fi]: true } }), memoSecs, vcRows, fPay: st.ftab === 'pay', fCf: st.ftab === 'cf',
+    pSeg: st.ptab === 'seg', pCro: st.ptab === 'cro', pGar: st.ptab === 'gar', pRep: st.ptab === 'rep', pLog: st.ptab === 'log',
+    goFund: () => this.setState({ view: 'fund', ftab: 'sum' }),
+    fundRowStyle: 'font:inherit;font-size:14px;text-align:left;cursor:pointer;border-radius:10px;padding:10px 12px;min-height:40px;color:#213242;border:1px solid ' + (view === 'fund' ? '#00337C' : 'transparent') + ';background:' + (view === 'fund' ? '#E6ECF5' : 'transparent') + ';font-weight:' + (view === 'fund' ? 600 : 400),
+    recDone: String(recDone), recTotal: String(moves.length),
+    payPending: !st.paid, payDone: st.paid, approvePay: () => this.setState({ paid: true }) };
+}
+}
+</script>
+</body>
+</html>

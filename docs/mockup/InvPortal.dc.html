@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Portal del inversionista</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6F8}
+a{color:#00337C}a:hover{color:#213242}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:12px;font-weight:600;color:#5E6E78;text-align:left;padding:10px 14px;border-bottom:1px solid #DDE3E8;white-space:nowrap}
+td{padding:13px 14px;border-bottom:1px solid #EEF1F4;white-space:nowrap}
+button:focus-visible,a:focus-visible,[role=tab]:focus-visible{outline:2px solid #00337C;outline-offset:2px}input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #00337C;outline-offset:1px;border-color:#00337C}
+</style>
+</helmet>
+<div style="position: relative; min-height: 2300px; font-family: Poppins, system-ui, sans-serif; color: #213242; background: #F4F6F8; display: flex; flex-wrap: wrap">
+  <aside style="flex: 1 1 220px; max-width: 240px; background: #213242; padding: 24px 16px; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box">
+    <img src="/_blob/b23050f95fbbb1b63f6e969413be54b4" alt="Lockbridge Capital" style="height: 30px; width: auto; align-self: flex-start; margin: 0 8px 24px">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="6">
+      <sc-if value="{{t.sep}}" hint-placeholder-val="{{ false }}"><div style="border-top: 1px solid rgba(255,255,255,.15); margin: 14px 8px 8px"></div></sc-if>
+      <button onClick="{{t.go}}" style="{{t.style}}">{{t.label}}</button>
+    </sc-for>
+    <a href="Main.dc.html" style="color: #C9D2D8; font-size: 13px; text-decoration: none; padding: 10px 12px; margin-top: 24px">← Volver al inicio</a>
+  </aside>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px">
+      <div><span style="font-size: 13px; color: #5E6E78">Hola, Ana Lucía Torres</span><h1 style="margin: 4px 0 0; font-size: 26px; font-weight: 600">{{title}}</h1></div>
+      <span style="font-size: 12px; color: #5E6E78">Datos al 30/11/2026 · TC 3.38</span>
+    </div>
+
+    <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 24px">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px">
+          <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; color: #5E6E78">Valor de la cartera</span><span style="font-family: Michroma, sans-serif; font-size: 22px">US$ 143,820</span><span style="font-size: 12px; color: #2E7D4F">+8.6% sobre lo aportado</span></div>
+          <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; color: #5E6E78">Aportado</span><span style="font-family: Michroma, sans-serif; font-size: 22px">US$ 132,400</span><span style="font-size: 12px; color: #5E6E78">3 fondos</span></div>
+          <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; color: #5E6E78">Utilidad generada</span><span style="font-family: Michroma, sans-serif; font-size: 22px; color: #2E7D4F">US$ 20,730</span><span style="font-size: 12px; color: #5E6E78">US$ 9,310 cobrada + US$ 11,420 devengada</span></div>
+          <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; color: #5E6E78">Próximo pago</span><span style="font-family: Michroma, sans-serif; font-size: 22px">15 ene</span><span style="font-size: 12px; color: #5E6E78">US$ 1,180 · Ecominerals II</span></div>
+        </div>
+        <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; gap: 20px">
+            <div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+              <span style="font-weight: 600; font-size: 16px">Distribución por fondo</span>
+              <svg viewBox="0 0 480 280" role="img" aria-label="Distribución de la cartera por fondo" style="width: 100%; height: auto; display: block">
+                <sc-for list="{{homePie.slices}}" as="sl" hint-placeholder-count="3"><path d="{{sl.d}}" fill="{{sl.fill}}" stroke="#FFFFFF" stroke-width="2"></path></sc-for>
+                <circle cx="240" cy="140" r="42" fill="#FFFFFF"></circle>
+                <text x="240" y="136" text-anchor="middle" font-size="11" fill="#5E6E78">Total</text>
+                <text x="240" y="153" text-anchor="middle" font-size="13" font-weight="600" fill="#213242">US$ 143.8 K</text>
+                <sc-for list="{{homePie.slices}}" as="sl" hint-placeholder-count="3"><polyline points="{{sl.pts}}" fill="none" stroke="#85959E" stroke-width="1"></polyline><text x="{{sl.tx}}" y="{{sl.ty}}" text-anchor="{{sl.anchor}}" font-size="13" font-weight="600" fill="#213242">{{sl.n}}</text><text x="{{sl.tx}}" y="{{sl.ty2}}" text-anchor="{{sl.anchor}}" font-size="12" fill="#44535D">{{sl.sub}}</text></sc-for>
+              </svg>
+            </div>
+            <div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+              <span style="font-weight: 600; font-size: 16px">Renta fija y renta variable</span>
+              <svg viewBox="0 0 480 280" role="img" aria-label="Distribución de la cartera entre renta fija y renta variable" style="width: 100%; height: auto; display: block">
+                <sc-for list="{{typePie.slices}}" as="sl" hint-placeholder-count="3"><path d="{{sl.d}}" fill="{{sl.fill}}" stroke="#FFFFFF" stroke-width="2"></path></sc-for>
+                <circle cx="240" cy="140" r="42" fill="#FFFFFF"></circle>
+                <text x="240" y="136" text-anchor="middle" font-size="11" fill="#5E6E78">Total</text>
+                <text x="240" y="153" text-anchor="middle" font-size="13" font-weight="600" fill="#213242">US$ 143.8 K</text>
+                <sc-for list="{{typePie.slices}}" as="sl" hint-placeholder-count="3"><polyline points="{{sl.pts}}" fill="none" stroke="#85959E" stroke-width="1"></polyline><text x="{{sl.tx}}" y="{{sl.ty}}" text-anchor="{{sl.anchor}}" font-size="13" font-weight="600" fill="#213242">{{sl.n}}</text><text x="{{sl.tx}}" y="{{sl.ty2}}" text-anchor="{{sl.anchor}}" font-size="12" fill="#44535D">{{sl.sub}}</text></sc-for>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 8px 0; overflow-x: auto">
+          <div style="padding: 14px 18px 6px; font-weight: 600; font-size: 16px">Mis inversiones</div>
+          <table>
+            <thead><tr><th>Fondo</th><th>Tipo</th><th>Aporte</th><th>Valor actual</th><th>Tasa</th><th>Vence</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+              <sc-for list="{{holdings}}" as="h" hint-placeholder-count="3">
+                <tr><td style="font-weight: 600">{{h.name}}</td><td>{{h.kind}}</td><td>{{h.amt}}</td><td>{{h.val}}</td><td>{{h.rate}}</td><td>{{h.end}}</td><td><span style="background: #EAF5EE; color: #2E7D4F; border-radius: 100px; padding: 3px 10px; font-size: 12px; font-weight: 600">{{h.status}}</span></td><td><button onClick="{{h.open}}" style="font: inherit; font-size: 13px; font-weight: 600; color: #00337C; background: none; border: 0; cursor: pointer; padding: 8px">Ver detalle →</button></td></tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
+            <span style="font-weight: 600; font-size: 16px">Valor de la cartera por mes (US$ miles)</span>
+            <span style="display: flex; gap: 16px; font-size: 12px; color: #44535D"><span><span style="display: inline-block; width: 14px; height: 3px; background: #00337C; vertical-align: middle"></span> Valor de la cartera</span><span><span style="display: inline-block; width: 14px; height: 0; border-top: 2px dashed #85959E; vertical-align: middle"></span> Aportado</span></span>
+          </div>
+          <svg viewBox="0 0 900 300" role="img" aria-label="Valor de la cartera por mes, de marzo a noviembre de 2026, de 60 a 143.8 mil dólares" style="width: 100%; height: auto; display: block">
+            <sc-for list="{{vc.grid}}" as="g" hint-placeholder-count="4"><line x1="56" x2="880" y1="{{g.y}}" y2="{{g.y}}" stroke="#EEF1F4" stroke-width="1"></line><text x="48" y="{{g.ty}}" text-anchor="end" font-size="12" fill="#5E6E78">{{g.t}}</text></sc-for>
+            <path d="{{vc.area}}" fill="#00337C" fill-opacity="0.08"></path>
+            <path d="{{vc.contrib}}" fill="none" stroke="#85959E" stroke-width="2" stroke-dasharray="6 5"></path>
+            <path d="{{vc.line}}" fill="none" stroke="#00337C" stroke-width="2.5"></path>
+            <sc-for list="{{vc.pts}}" as="q" hint-placeholder-count="9"><circle cx="{{q.x}}" cy="{{q.y}}" r="4" fill="#00337C"></circle><text x="{{q.x}}" y="{{q.ly}}" text-anchor="middle" font-size="12" font-weight="600" fill="#213242">{{q.v}}</text><text x="{{q.x}}" y="290" text-anchor="middle" font-size="12" fill="#5E6E78">{{q.m}}</text></sc-for>
+          </svg>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap"><span style="font-size: 18px; font-weight: 600">Nuevas oportunidades de inversión</span><button onClick="{{goNew}}" style="font: inherit; font-size: 14px; font-weight: 600; color: #00337C; background: none; border: 0; cursor: pointer; padding: 8px">Ver todas →</button></div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px">
+          <sc-for list="{{funds}}" as="fd" hint-placeholder-count="3">
+            <button onClick="{{fd.openFromHome}}" style="font: inherit; text-align: left; cursor: pointer; color: #213242; background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; overflow: hidden; padding: 0; display: flex; flex-direction: column">
+              <span style="{{fd.band}}"><span style="font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; opacity: .85">{{fd.kind}}</span><span style="font-family: Michroma, sans-serif; font-size: 16px">{{fd.name}}</span></span>
+              <span style="padding: 12px 16px; font-size: 13px; color: #44535D">{{fd.rate}} · {{fd.term}} · {{fd.yieldType}} · mín. {{fd.min}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+          <sc-for list="{{holdings}}" as="h" hint-placeholder-count="3">
+            <button onClick="{{h.open}}" style="{{h.chip}}">{{h.name}}</button>
+          </sc-for>
+          <span style="flex: 1"></span>
+          <button style="font: inherit; font-size: 13px; font-weight: 600; color: #00337C; background: #fff; border: 1px solid #00337C; border-radius: 10px; padding: 10px 14px; cursor: pointer">Descargar One Sheet (PDF)</button>
+        </div>
+
+        <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 16px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
+          <div style="flex: 1 1 260px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px">
+            <div><div style="font-size: 12px; color: #5E6E78">Tus cuotas</div><div style="font-size: 20px; font-weight: 600">{{vcq.cuotas}}</div><div style="font-size: 12px; color: #5E6E78">{{vcq.clase}}</div></div>
+            <div><div style="font-size: 12px; color: #5E6E78">Valor cuota al 30/11/2026</div><div style="font-size: 20px; font-weight: 600">{{vcq.cur}}</div><div style="font-size: 12px; color: #2E7D4F; font-weight: 600">{{vcq.chg}} desde la suscripción</div></div>
+            <div><div style="font-size: 12px; color: #5E6E78">Valor nominal</div><div style="font-size: 16px; font-weight: 600">{{vcq.nom}}</div></div>
+            <div><div style="font-size: 12px; color: #5E6E78">Valor de tu inversión</div><div style="font-size: 16px; font-weight: 600">{{vcq.val}}</div></div>
+          </div>
+          <div style="flex: 2 1 380px; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 13px; font-weight: 600">Evolución del valor cuota (últimos 12 meses)</span>
+            <svg viewBox="0 0 520 150" style="width: 100%; height: auto" role="img" aria-label="Evolución del valor cuota">
+              <line x1="30" x2="510" y1="125" y2="125" stroke="#DDE3E8"></line>
+              <path d="{{vcq.area}}" fill="#E6ECF5"></path>
+              <path d="{{vcq.line}}" fill="none" stroke="#00337C" stroke-width="2.5"></path>
+              <sc-for list="{{vcq.pts}}" as="q" hint-placeholder-count="12"><circle cx="{{q.x}}" cy="{{q.y}}" r="3" fill="#00337C"></circle><text x="{{q.x}}" y="143" text-anchor="middle" font-size="10" fill="#5E6E78">{{q.m}}</text></sc-for>
+              <text x="510" y="{{vcq.lastY}}" text-anchor="end" font-size="12" font-weight="600" fill="#213242">{{vcq.cur}}</text>
+            </svg>
+          </div>
+        </div>
+        <article style="background: #fff; border: 1px solid #DDE3E8; border-radius: 16px; overflow: hidden">
+          <header style="background: #213242; padding: 20px 28px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+            <img src="/_blob/b23050f95fbbb1b63f6e969413be54b4" alt="Lockbridge Capital" style="height: 34px; width: auto">
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span style="color: #C9D2D8; font-size: 12px">{{sel.month}}</span><span style="color: #fff; font-size: 24px; font-weight: 500">Fondo {{sel.name}}</span></div>
+          </header>
+          <div style="padding: 28px; display: flex; flex-direction: column; gap: 28px">
+
+            <div style="display: flex; flex-wrap: wrap; gap: 28px">
+              <section style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 10px">
+                <h2 style="margin: 0; font-size: 18px; font-weight: 600; border-bottom: 2px solid #213242; padding-bottom: 6px">Resumen ejecutivo</h2>
+                <p style="margin: 0; font-size: 14px; line-height: 1.65; color: #44535D; text-align: justify">{{sel.note}}</p>
+              </section>
+              <section style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 10px">
+                <h2 style="margin: 0; font-size: 16px; font-weight: 600; text-align: center">{{sel.chartTitle}}</h2>
+                <div style="display: flex; justify-content: center; gap: 18px; font-size: 12px; color: #44535D"><span><span style="display: inline-block; width: 10px; height: 10px; background: #00337C; border-radius: 2px"></span> Mensual</span><span><span style="display: inline-block; width: 10px; height: 10px; background: #F3CA4C; border-radius: 2px"></span> Acumulado</span></div>
+                <div style="display: flex; align-items: flex-end; gap: 14px; height: 150px; border-bottom: 1px solid #CBD4DA; padding: 0 6px">
+                  <sc-for list="{{sel.bars}}" as="b" hint-placeholder-count="5">
+                    <div style="flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; position: relative">
+                      <span style="{{b.accStyle}}">{{b.acc}}</span>
+                      <span style="font-size: 11px; font-weight: 600">{{b.v}}</span>
+                      <div style="{{b.bar}}"></div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="display: flex; gap: 14px; padding: 0 6px">
+                  <sc-for list="{{sel.bars}}" as="b" hint-placeholder-count="5"><span style="flex: 1; text-align: center; font-size: 11px; color: #5E6E78">{{b.m}}</span></sc-for>
+                </div>
+              </section>
+            </div>
+
+            <section style="display: flex; flex-direction: column; gap: 10px">
+              <h2 style="margin: 0; font-size: 18px; font-weight: 600; border-bottom: 2px solid #213242; padding-bottom: 6px">{{sel.tableTitle}}</h2>
+              <div style="overflow-x: auto">
+                <table>
+                  <thead><tr style="background: #213242"><sc-for list="{{sel.th}}" as="h" hint-placeholder-count="6"><th style="color: #F3CA4C; border: 0">{{h.t}}</th></sc-for></tr></thead>
+                  <tbody>
+                    <sc-for list="{{sel.rows}}" as="r" hint-placeholder-count="4">
+                      <tr style="{{r.style}}"><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="6"><td>{{c.t}}</td></sc-for></tr>
+                    </sc-for>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section style="display: flex; flex-direction: column; gap: 14px">
+              <h2 style="margin: 0; font-size: 18px; font-weight: 600; border-bottom: 2px solid #213242; padding-bottom: 6px">{{sel.gaugeTitle}}</h2>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 20px">
+                <sc-for list="{{sel.gauges}}" as="g" hint-placeholder-count="4">
+                  <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+                    <span style="font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase">{{g.l}}</span>
+                    <div role="img" aria-label="{{g.aria}}" style="width: 160px; height: 80px; overflow: hidden; position: relative">
+                      <div style="{{g.ring}}"><div style="width: 100px; height: 100px; border-radius: 50%; background: #fff"></div></div>
+                      <span style="position: absolute; left: 0; right: 0; bottom: 2px; text-align: center; font-size: 20px; font-weight: 600">{{g.v}}</span>
+                    </div>
+                    <span style="font-size: 11px; color: #5E6E78">{{g.sub}}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+
+            <section style="display: flex; flex-direction: column; gap: 10px">
+              <h2 style="margin: 0; font-size: 18px; font-weight: 600; border-bottom: 2px solid #213242; padding-bottom: 6px">Indicadores de rentabilidad</h2>
+              <div style="overflow-x: auto">
+                <table>
+                  <thead><tr><th>Indicador</th><sc-for list="{{sel.indMonths}}" as="m" hint-placeholder-count="5"><th style="text-align: right">{{m.t}}</th></sc-for></tr></thead>
+                  <tbody>
+                    <sc-for list="{{sel.ind}}" as="r" hint-placeholder-count="4">
+                      <tr><td style="font-weight: 600">{{r.l}}</td><sc-for list="{{r.vals}}" as="v" hint-placeholder-count="5"><td style="text-align: right">{{v.t}}</td></sc-for></tr>
+                    </sc-for>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section style="display: flex; flex-direction: column; gap: 14px">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; border-bottom: 2px solid #213242; padding-bottom: 6px"><h2 style="margin: 0; font-size: 18px; font-weight: 600">Composición del fondo</h2><span style="font-size: 12px; color: #5E6E78">Patrimonio {{sel.aum}}</span></div>
+              <svg viewBox="0 0 760 320" role="img" aria-label="Composición del fondo" style="width: 100%; max-width: 760px; height: auto; display: block; margin: 0 auto">
+              <sc-for list="{{sel.pieData.slices}}" as="sl" hint-placeholder-count="4"><path d="{{sl.d}}" fill="{{sl.fill}}" stroke="#FFFFFF" stroke-width="2"></path></sc-for>
+              <circle cx="380" cy="160" r="58" fill="#FFFFFF"></circle>
+              <text x="380" y="154" text-anchor="middle" font-size="12" fill="#5E6E78">{{sel.nItems}}</text>
+              <text x="380" y="174" text-anchor="middle" font-size="16" font-weight="600" fill="#213242">{{sel.aum}}</text>
+              <sc-for list="{{sel.pieData.slices}}" as="sl" hint-placeholder-count="4"><polyline points="{{sl.pts}}" fill="none" stroke="#85959E" stroke-width="1"></polyline><text x="{{sl.tx}}" y="{{sl.ty}}" text-anchor="{{sl.anchor}}" font-size="13" font-weight="600" fill="#213242">{{sl.n}}</text><text x="{{sl.tx}}" y="{{sl.ty2}}" text-anchor="{{sl.anchor}}" font-size="12" fill="#44535D">{{sl.sub}}</text></sc-for>
+            </svg>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; background: #F4F6F8; border-radius: 12px; padding: 16px">
+                <sc-for list="{{sel.sum}}" as="k" hint-placeholder-count="5">
+                  <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5E6E78">{{k.l}}</span><span style="font-size: 17px; font-weight: 600">{{k.v}}</span></div>
+                </sc-for>
+              </div>
+            </section>
+          </div>
+        </article>
+
+        <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 8px 0; overflow-x: auto">
+          <div style="padding: 12px 18px 6px; font-weight: 600; font-size: 16px">Mi inversión en este fondo · {{sel.amt}} aportados · valor {{sel.val}} · TIR {{sel.tir}}</div>
+          <table>
+            <thead><tr><th>Fecha</th><th>Concepto</th><th>Monto</th><th>Estado</th></tr></thead>
+            <tbody>
+              <sc-for list="{{sel.pays}}" as="p" hint-placeholder-count="3">
+                <tr><td>{{p.d}}</td><td>{{p.c}}</td><td>{{p.m}}</td><td style="{{p.st}}">{{p.s}}</td></tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isDocs}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <sc-for list="{{docFunds}}" as="h" hint-placeholder-count="4"><button onClick="{{h.go}}" style="{{h.chip}}">{{h.name}}</button></sc-for>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+          <div style="flex: 2 1 460px; display: flex; flex-direction: column; gap: 16px">
+            <sc-for list="{{docGroups}}" as="g" hint-placeholder-count="3">
+              <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; overflow: hidden">
+                <div style="padding: 14px 18px; display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid #EEF1F4"><strong style="font-size: 15px">{{g.title}}</strong><span style="font-size: 12px; color: #5E6E78">{{g.sub}}</span></div>
+                <sc-for list="{{g.items}}" as="d" hint-placeholder-count="4">
+                  <div style="display: flex; align-items: center; gap: 12px; padding: 11px 18px; border-bottom: 1px solid #F4F6F8; font-size: 14px"><span style="{{d.tagStyle}}">{{d.tag}}</span><span style="flex: 1">{{d.n}}</span><span style="font-size: 12px; color: #5E6E78; white-space: nowrap">{{d.f}}</span><span style="font-size: 13px; color: #00337C; font-weight: 600">Descargar</span></div>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+          <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 16px">
+            <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+              <strong style="font-size: 15px">Comité de inversiones</strong>
+              <span style="font-size: 12px; color: #5E6E78">Aprueba cada operación del fondo con la presentación a comité.</span>
+              <sc-for list="{{committee}}" as="m" hint-placeholder-count="3"><div style="font-size: 14px; border-bottom: 1px solid #F4F6F8; padding-bottom: 6px"><strong>{{m.n}}</strong><br><span style="font-size: 12px; color: #5E6E78">{{m.r}}</span></div></sc-for>
+            </div>
+            <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+              <strong style="font-size: 15px">Datos del fondo</strong>
+              <span style="font-size: 13px; color: #44535D">Custodio de garantías: fiduciaria</span>
+              <span style="font-size: 13px; color: #44535D">Auditor externo: firma auditora</span>
+              <span style="font-size: 13px; color: #44535D">Valor nominal de cuota: 1.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isReq}}" hint-placeholder-val="{{ false }}">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+        <button onClick="{{goNew}}" style="font: inherit; text-align: left; cursor: pointer; color: #213242; background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 8px"><strong style="font-size: 16px">Nuevo aporte</strong><span style="font-size: 13px; color: #5E6E78">Ve a Nuevas inversiones: fondos abiertos con su detalle.</span></button>
+        <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 8px"><strong style="font-size: 16px">Cambiar cuenta de pagos</strong><span style="font-size: 13px; color: #5E6E78">Requiere validar tu identidad otra vez con selfie.</span></div>
+        <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 8px"><strong style="font-size: 16px">Solicitar rescate</strong><span style="font-size: 13px; color: #5E6E78">Solo si el reglamento del fondo lo permite antes del vencimiento.</span></div>
+        <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 8px"><strong style="font-size: 16px">Sesión de seguimiento</strong><span style="font-size: 13px; color: #5E6E78">Prospera III · jueves 15/01/2027, 6:00 p.m. (virtual). Avance del proyecto y preguntas. La presentación y la grabación de la sesión anterior están en Documentos.</span><span style="font-size: 13px; color: #00337C; font-weight: 600">Confirmar asistencia</span></div>
+      </div>
+    </sc-if>
+      <sc-if value="{{isNew}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <sc-if value="{{listMode}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 20px">
+              <div><p style="margin: 0; color: #5E6E78; font-size: 14px">Fondos abiertos que tu perfil permite. Tus datos y KYC ya están validados, solo eliges fondo y monto.</p></div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px">
+                <sc-for list="{{funds}}" as="fd" hint-placeholder-count="3">
+                  <div style="border: 1px solid #DDE3E8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; background: #fff">
+                    <div style="{{fd.band}}"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span style="font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; opacity: .85">{{fd.kind}}</span><span style="{{fd.stateStyle}}">{{fd.state}}</span></span><span style="font-family: Michroma, sans-serif; font-size: 18px">{{fd.name}}</span></div>
+                    <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; flex: 1">
+                      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+                        <div><div style="font-size: 11px; color: #5E6E78">Tasa objetivo</div><div style="font-size: 18px; font-weight: 600">{{fd.rate}}</div></div>
+                        <div><div style="font-size: 11px; color: #5E6E78">Plazo</div><div style="font-size: 18px; font-weight: 600">{{fd.term}}</div></div>
+                        <div><div style="font-size: 11px; color: #5E6E78">Renta</div><div style="font-size: 14px; font-weight: 600">{{fd.yieldType}}</div></div>
+                        <div><div style="font-size: 11px; color: #5E6E78">Mínimo</div><div style="font-size: 14px; font-weight: 600">{{fd.min}}</div></div>
+                      </div>
+                      <div style="display: flex; flex-direction: column; gap: 6px">
+                        <div style="height: 8px; border-radius: 4px; background: #EEF1F4; overflow: hidden"><div style="{{fd.barStyle}}"></div></div>
+                        <span style="font-size: 12px; color: #5E6E78">{{fd.placed}} colocado · cierra {{fd.close}}</span>
+                      </div>
+                      <button onClick="{{fd.open}}" style="margin-top: auto; font: inherit; font-size: 14px; font-weight: 600; background: #00337C; color: #fff; border: 0; border-radius: 10px; padding: 12px; cursor: pointer; min-height: 44px">Ver detalle</button>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px">
+                <span style="font-size: 16px; font-weight: 600">Track record · fondos liquidados</span>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+                  <sc-for list="{{track}}" as="tr" hint-placeholder-count="3">
+                    <div style="border: 1px solid #DDE3E8; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; background: #fff"><span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #2E7D4F">Liquidado · {{tr.end}}</span><strong style="font-size: 15px">{{tr.n}}</strong><span style="font-size: 13px; color: #44535D">{{tr.k}} · {{tr.amt}} · {{tr.term}}</span><span style="font-size: 20px; font-weight: 600; color: #00337C">TIR {{tr.tir}}</span></div>
+                  </sc-for>
+                </div>
+                <span style="font-size: 12px; color: #5E6E78">Rentabilidades pasadas no garantizan resultados futuros.</span>
+              </div>
+
+            </div>
+          </sc-if>
+          <sc-if value="{{detailMode}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 20px">
+              <button onClick="{{closeDetail}}" style="align-self: flex-start; font: inherit; font-size: 13px; font-weight: 600; color: #00337C; background: none; border: 0; cursor: pointer; padding: 6px 0">← Todas las oportunidades</button>
+              <div style="{{fdet.bandBig}}">
+                <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; opacity: .85">{{fdet.kind}} · {{fdet.yieldType}}</span><span style="font-family: Michroma, sans-serif; font-size: 24px">{{fdet.name}}</span><span style="font-size: 14px; opacity: .9">{{fdet.pitch}}</span></div>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px">
+                <sc-for list="{{fdet.terms}}" as="t" hint-placeholder-count="6">
+                  <div style="background: #F4F6F8; border-radius: 12px; padding: 12px 14px"><div style="font-size: 11px; color: #5E6E78">{{t.l}}</div><div style="font-size: 16px; font-weight: 600">{{t.v}}</div></div>
+                </sc-for>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 16px">
+                <div style="flex: 1 1 300px; border: 1px solid #DDE3E8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+                  <span style="font-weight: 600; font-size: 15px">Por qué este fondo</span>
+                  <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #44535D">{{fdet.thesis}}</p>
+                  <sc-for list="{{fdet.whys}}" as="w" hint-placeholder-count="3"><span style="font-size: 14px; display: flex; gap: 8px"><span style="color: #2E7D4F; font-weight: 700">✓</span>{{w}}</span></sc-for>
+                </div>
+                <div style="flex: 1 1 300px; border: 1px solid #DDE3E8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px">
+                  <span style="font-weight: 600; font-size: 15px">Cómo funciona tu inversión</span>
+                  <sc-for list="{{fdet.struct}}" as="x" hint-placeholder-count="4">
+                    <div style="{{x.style}}"><strong style="font-size: 13px">{{x.t}}</strong><span style="font-size: 12px; opacity: .85">{{x.d}}</span></div>
+                    <span style="{{x.arrow}}">↓</span>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 16px">
+                <div style="flex: 1 1 300px; border: 1px solid #DDE3E8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+                  <span style="font-weight: 600; font-size: 15px">Operaciones del fondo</span>
+                  <span style="font-size: 12px; color: #5E6E78">Abre cada operación para ver el originador, sus condiciones y sus garantías.</span>
+                  <sc-for list="{{fdet.assets}}" as="a" hint-placeholder-count="3">
+                    <button onClick="{{a.open}}" style="font: inherit; text-align: left; cursor: pointer; color: #213242; background: #fff; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; border: 1px solid #DDE3E8; border-radius: 10px; padding: 10px 12px"><span><strong>{{a.n}}</strong><br><span style="font-size: 12px; color: #5E6E78">{{a.d}}</span></span><span style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-weight: 600; white-space: nowrap">{{a.p}}</span><span style="font-size: 12px; color: #00337C; font-weight: 600">Ver →</span></span></button>
+                  </sc-for>
+                </div>
+                <div style="flex: 1 1 260px; border: 1px solid #DDE3E8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+                  <span style="font-weight: 600; font-size: 15px">Garantías y riesgos</span>
+                  <sc-for list="{{fdet.risks}}" as="r" hint-placeholder-count="3"><span style="font-size: 14px; color: #44535D; line-height: 1.5">• {{r}}</span></sc-for>
+                  <span style="font-size: 13px; color: #00337C; font-weight: 600; margin-top: 4px">One Sheet (PDF) · Reglamento de Participación (PDF) · Presentación del fondo</span>
+                </div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 16px">
+                <div style="flex: 1 1 280px; border: 1px solid #DDE3E8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+                  <span style="font-weight: 600; font-size: 15px">Cuándo recibes tu dinero</span>
+                  <sc-for list="{{fdet.timeline}}" as="x" hint-placeholder-count="4"><div style="display: flex; gap: 12px; font-size: 14px; border-left: 3px solid #F3CA4C; padding: 2px 0 2px 12px"><strong style="flex: 0 0 96px">{{x.w}}</strong><span style="color: #44535D">{{x.d}}</span></div></sc-for>
+                </div>
+                <div style="flex: 1 1 340px; border: 1px solid #00337C; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+                  <span style="font-weight: 600; font-size: 15px">Simula tu inversión</span>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{sim.chips}}" as="c" hint-placeholder-count="4"><button onClick="{{c.go}}" style="{{c.style}}">{{c.l}}</button></sc-for></div>
+                  <sc-for list="{{sim.rows}}" as="r" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px; border-bottom: 1px solid #EEF1F4; padding-bottom: 6px"><span style="color: #44535D">{{r.l}}</span><strong style="{{r.s}}">{{r.v}}</strong></div></sc-for>
+                  <span style="font-size: 12px; color: #5E6E78">{{sim.note}}</span>
+                </div>
+              </div>
+              <div style="border: 1px solid #DDE3E8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-weight: 600; font-size: 15px; margin-bottom: 6px">Preguntas frecuentes</span>
+                <sc-for list="{{faqs}}" as="q" hint-placeholder-count="5">
+                  <button onClick="{{q.toggle}}" style="font: inherit; text-align: left; background: none; border: 0; border-top: 1px solid #EEF1F4; padding: 12px 0; cursor: pointer; color: #213242; display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 600"><span>{{q.q}}</span><span>{{q.sign}}</span></button>
+                  <sc-if value="{{q.open}}" hint-placeholder-val="{{ false }}"><p style="margin: 0 0 10px; font-size: 14px; line-height: 1.6; color: #44535D">{{q.a}}</p></sc-if>
+                </sc-for>
+              </div>
+              <div style="background: #FDF5DB; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+                <span style="font-weight: 600; font-size: 15px">Invertir en {{fdet.name}}</span>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+                  <label class="f">Monto a invertir ({{fdet.ccy}})<input type="text" value="50,000"></label>
+                  <label class="f">Clase de cuota<select><option>{{fdet.classLabel}}</option></select></label>
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap"><button onClick="{{startInv}}" style="font: inherit; font-size: 14px; font-weight: 600; background: #00337C; color: #fff; border: 0; border-radius: 10px; padding: 12px 20px; cursor: pointer; min-height: 44px">Invertir en este fondo</button><sc-if value="{{invStarted}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #2E7D4F; font-weight: 600">Suscripción iniciada. Revisa y firma tus documentos en Solicitudes.</span></sc-if></div>
+                <span style="font-size: 13px; color: #44535D">Rendimiento estimado anual: <strong>{{fdet.est}}</strong>. Rentabilidades pasadas o proyectadas no garantizan resultados futuros.</span>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+    <sc-if value="{{isMe}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 18px">
+        <div style="background: #FDF5DB; border-radius: 12px; padding: 14px 18px; font-size: 14px; line-height: 1.5"><strong>Tu ficha vence el 15/03/2027.</strong> Por norma PLAFT pedimos actualizar tus datos al menos una vez al año. Te avisaremos 30 días antes.</div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px">
+          <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+            <strong style="font-size: 16px">Datos personales</strong>
+            <label class="f" style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Correo<input type="email" value="ana.torres@correo.pe" style="font: inherit; font-weight: 400; font-size: 14px; padding: 10px 12px; border: 1px solid #85959E; border-radius: 10px"></label>
+            <label class="f" style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Celular<input type="tel" value="+51 987 654 321" style="font: inherit; font-weight: 400; font-size: 14px; padding: 10px 12px; border: 1px solid #85959E; border-radius: 10px"></label>
+            <label class="f" style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Dirección<input type="text" value="Av. Ejemplo 123, Miraflores, Lima" style="font: inherit; font-weight: 400; font-size: 14px; padding: 10px 12px; border: 1px solid #85959E; border-radius: 10px"></label>
+            <label class="f" style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Ocupación<input type="text" value="Ingeniera industrial · independiente" style="font: inherit; font-weight: 400; font-size: 14px; padding: 10px 12px; border: 1px solid #85959E; border-radius: 10px"></label>
+            <span style="font-size: 12px; color: #5E6E78">Nombre, DNI y fecha de nacimiento vienen de RENIEC y no se editan.</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 18px">
+            <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+              <strong style="font-size: 16px">Cuenta de pagos</strong>
+              <span style="font-size: 14px">BCP · Ahorros USD · ****4821</span>
+              <span style="font-size: 12px; color: #5E6E78">Cambiarla requiere validar tu identidad otra vez con selfie.</span>
+              <button style="align-self: flex-start; font: inherit; font-size: 13px; font-weight: 600; color: #00337C; background: #fff; border: 1px solid #00337C; border-radius: 10px; padding: 9px 14px; cursor: pointer">Cambiar cuenta</button>
+            </div>
+            <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+              <strong style="font-size: 16px">Perfil de inversionista</strong>
+              <span style="font-size: 14px">Moderado · evaluado el 15/03/2026</span>
+              <button style="align-self: flex-start; font: inherit; font-size: 13px; font-weight: 600; color: #00337C; background: #fff; border: 1px solid #00337C; border-radius: 10px; padding: 9px 14px; cursor: pointer">Volver a hacer el test</button>
+            </div>
+            <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+              <strong style="font-size: 16px">Correos que recibes</strong>
+              <label style="display: flex; gap: 10px; font-size: 14px"><input type="checkbox" checked> One Sheet mensual de mis fondos</label>
+              <label style="display: flex; gap: 10px; font-size: 14px"><input type="checkbox" checked> Aviso y confirmación de abonos</label>
+              <label style="display: flex; gap: 10px; font-size: 14px"><input type="checkbox" checked> Hechos relevantes de mis proyectos</label>
+              <label style="display: flex; gap: 10px; font-size: 14px"><input type="checkbox" checked> Invitaciones a sesiones de seguimiento</label>
+              <label style="display: flex; gap: 10px; font-size: 14px"><input type="checkbox"> Nuevas oportunidades de inversión</label>
+              <span style="font-size: 12px; color: #5E6E78">Los avisos legales y de abonos se envían siempre.</span>
+            </div>
+            <div style="background: #fff; border: 1px solid #DDE3E8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+              <strong style="font-size: 16px">Declaraciones y seguridad</strong>
+              <span style="font-size: 14px">Origen de fondos · PEP: No · DJ de partícipe firmada</span>
+              <span style="font-size: 14px">Contraseña y verificación en dos pasos</span>
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+          <button onClick="{{saveMe}}" style="font: inherit; font-size: 14px; font-weight: 600; background: #00337C; color: #fff; border: 0; border-radius: 10px; padding: 12px 20px; cursor: pointer; min-height: 44px">Guardar cambios</button>
+          <sc-if value="{{meSaved}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #2E7D4F; font-weight: 600">Datos actualizados. Cumplimiento revisará los cambios y te confirmará por correo.</span></sc-if>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+  <sc-if value="{{hasOp}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(33,50,66,.35); display: flex; justify-content: flex-end">
+      <aside aria-label="Detalle de la operación" style="width: 480px; max-width: 100%; background: #fff; height: 100%; overflow-y: auto; box-shadow: -8px 0 24px rgba(0,0,0,.15); display: flex; flex-direction: column">
+        <div style="background: #213242; color: #fff; padding: 20px 22px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 4px solid #F3CA4C">
+          <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #C9D2D8">{{opd.fund}} · {{opd.type}}</span><span style="font-size: 20px; font-weight: 600">{{opd.n}}</span><span style="font-size: 13px; color: #C9D2D8">Originador: {{opd.org}}</span></div>
+          <button onClick="{{closeOp}}" aria-label="Cerrar" style="font: inherit; font-size: 20px; color: #fff; background: none; border: 0; cursor: pointer; padding: 4px 8px">×</button>
+        </div>
+        <div role="tablist" style="display: flex; border-bottom: 1px solid #DDE3E8; padding: 0 12px">
+          <sc-for list="{{opTabs}}" as="t" hint-placeholder-count="3"><button role="tab" onClick="{{t.go}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+        </div>
+        <div style="padding: 20px 22px; display: flex; flex-direction: column; gap: 14px">
+          <sc-if value="{{oTabOp}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 14px">
+              <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #44535D">{{opd.desc}}</p>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+                <sc-for list="{{opd.facts}}" as="x" hint-placeholder-count="6"><div style="background: #F4F6F8; border-radius: 10px; padding: 10px 12px"><div style="font-size: 11px; color: #5E6E78">{{x.l}}</div><div style="font-size: 15px; font-weight: 600">{{x.v}}</div></div></sc-for>
+              </div>
+              <span style="font-weight: 600; font-size: 14px">Avance</span>
+              <div style="height: 8px; border-radius: 4px; background: #EEF1F4; overflow: hidden"><div style="{{opd.bar}}"></div></div>
+              <span style="font-size: 12px; color: #5E6E78">{{opd.progress}}</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{oTabOrg}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 14px">
+              <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #44535D">{{opd.orgDesc}}</p>
+              <span style="font-weight: 600; font-size: 14px">Historial con Lockbridge</span>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+                <sc-for list="{{opd.hist}}" as="x" hint-placeholder-count="4"><div style="border: 1px solid #DDE3E8; border-radius: 10px; padding: 10px 12px"><div style="font-size: 11px; color: #5E6E78">{{x.l}}</div><div style="font-size: 18px; font-weight: 600">{{x.v}}</div></div></sc-for>
+              </div>
+              <span style="font-weight: 600; font-size: 14px">Operaciones anteriores</span>
+              <sc-for list="{{opd.prev}}" as="x" hint-placeholder-count="2"><div style="display: flex; justify-content: space-between; gap: 10px; font-size: 13px; border-bottom: 1px solid #EEF1F4; padding-bottom: 6px"><span>{{x.n}}</span><span style="color: #2E7D4F; font-weight: 600">{{x.s}}</span></div></sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{oTabGar}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <div style="background: #EAF5EE; border-radius: 10px; padding: 12px 14px; font-size: 14px">Cobertura de garantías: <strong>{{opd.cover}}</strong> · LTV <strong>{{opd.ltv}}</strong></div>
+              <sc-for list="{{opd.gar}}" as="g" hint-placeholder-count="3">
+                <div style="border: 1px solid #DDE3E8; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px"><div style="display: flex; justify-content: space-between; gap: 10px"><strong style="font-size: 14px">{{g.t}}</strong><span style="font-weight: 600; font-size: 14px">{{g.v}}</span></div><span style="font-size: 13px; color: #44535D">{{g.d}}</span><span style="font-size: 12px; color: #2E7D4F; font-weight: 600">{{g.s}}</span></div>
+              </sc-for>
+              <span style="font-size: 13px; color: #00337C; font-weight: 600">Tasación (PDF) · Partida registral (PDF) · Contrato de fideicomiso (PDF)</span>
+            </div>
+          </sc-if>
+        </div>
+      </aside>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2300}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = { tab: 'home', sel: 0, fund: 0, detail: false, opSel: null, opTab: 'op', inv: false }; }
+renderVals() {
+  const tab = this.state.tab;
+  const tdefs = [['home','Mi cartera'],['detail','Detalle por inversión'],['docs','Documentos'],['req','Solicitudes'],['new','+ Nuevas inversiones'],['me','Mis datos']];
+  const tabs = tdefs.map(([k, label]) => ({ label, sep: k === 'new', go: () => this.setState({ tab: k, detail: false, opSel: null, meSaved: false }),
+    style: 'font:inherit;font-size:14px;text-align:left;border:0;border-radius:10px;padding:11px 12px;min-height:44px;cursor:pointer;color:' + (tab === k ? '#213242' : '#E3E8EC') + ';background:' + (tab === k ? '#F3CA4C' : 'transparent') + ';font-weight:' + (tab === k ? 600 : 400) }));
+  const bar = (p, c) => 'width:' + p + '%;height:100%;border-radius:6px;background:' + c;
+  const data = [
+    { name: 'Prospera III', kind: 'Inmobiliario', amt: 'US$ 60,000', val: 'US$ 66,120', rate: '17% var.', end: 'sep 2028', status: 'Vigente', share: 46, tir: '16.4%',
+      note: 'Proyecto residencial en Miraflores con 68 departamentos. Preventa al 32% del mínimo que pide el banco; licencia de obra aprobada en octubre.',
+      kpis: [{ l: 'Ventas', p: 32 }, { l: 'Construcción', p: 8 }, { l: 'Terreno pagado', p: 100 }],
+      pays: [{ d: '31/12/2026', c: 'Rendimiento anual', m: 'US$ 5,100', s: 'Programado' }, { d: '31/12/2027', c: 'Rendimiento anual', m: 'US$ 5,100', s: 'Programado' }, { d: '30/09/2028', c: 'Capital + rendimiento', m: 'US$ 63,825', s: 'Programado' }] },
+    { name: 'Altura II', kind: 'Deuda · mutuos', amt: 'S/ 150,000', val: 'S/ 161,250', rate: '15% fijo', end: 'jun 2028', status: 'Vigente', share: 33, tir: '15.0%',
+      note: 'Dos mutuos a proyectos inmobiliarios con garantía hipotecaria. LTV promedio 52%. Ambos al día en intereses.',
+      kpis: [{ l: 'Colocado', p: 94 }, { l: 'LTV promedio', p: 52 }, { l: 'Cobrado al día', p: 100 }],
+      pays: [{ d: '30/09/2026', c: 'Intereses trimestrales', m: 'S/ 5,625', s: 'Pagado' }, { d: '31/12/2026', c: 'Intereses trimestrales', m: 'S/ 5,625', s: 'Programado' }, { d: '31/03/2027', c: 'Intereses trimestrales', m: 'S/ 5,625', s: 'Programado' }] },
+    { name: 'Ecominerals II', kind: 'Minería · fideicomiso', amt: 'US$ 28,000', val: 'US$ 29,850', rate: '16% fijo', end: 'mar 2028', status: 'Vigente', share: 21, tir: '16.0%',
+      note: 'Préstamo a planta de tratamiento minero con flujos cedidos a fideicomiso. Producción de noviembre dentro de lo proyectado.',
+      kpis: [{ l: 'Producción vs plan', p: 97 }, { l: 'Cobertura del flujo', p: 100 }, { l: 'Capital devuelto', p: 18 }],
+      pays: [{ d: '15/11/2026', c: 'Cuota mensual', m: 'US$ 1,180', s: 'Pagado' }, { d: '15/12/2026', c: 'Cuota mensual', m: 'US$ 1,180', s: 'Pagado' }, { d: '15/01/2027', c: 'Cuota mensual', m: 'US$ 1,180', s: 'Programado' }] }];
+  const HP = ['#00337C', '#F3CA4C', '#85959E'];
+  const holdings = data.map((h, i) => ({ ...h, pct: h.share + '%', bar: bar(h.share, '#00337C'), dot: 'flex:0 0 12px;width:12px;height:12px;border-radius:3px;background:' + HP[i],
+    open: () => this.setState({ tab: 'detail', sel: i }),
+    chip: 'font:inherit;font-size:13px;font-weight:600;border-radius:100px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid ' + (this.state.sel === i ? '#00337C' : '#85959E') + ';background:' + (this.state.sel === i ? '#00337C' : '#fff') + ';color:' + (this.state.sel === i ? '#fff' : '#213242') }));
+  const PAL = ['#00337C', '#F3CA4C', '#85959E', '#213242', '#7FA3D6'];
+  const pieOf = (items, cx = 380, cy = 160, r = 120, H = 320, pal = PAL) => {
+    const tot = items.reduce((t, it) => t + it.v, 0);
+    let a0 = -Math.PI / 2;
+    const sl = items.map((it, i) => {
+      const a1 = a0 + it.v / tot * 2 * Math.PI, mid = (a0 + a1) / 2, big = a1 - a0 > Math.PI ? 1 : 0;
+      const p = (ang, rr) => [cx + rr * Math.cos(ang), cy + rr * Math.sin(ang)];
+      const [x0, y0] = p(a0, r), [x1, y1] = p(a1, r);
+      const o = { n: it.n, sub: it.m + ' · ' + Math.round(it.v / tot * 100) + '%', fill: pal[i % pal.length], mid, right: Math.cos(mid) >= 0,
+        d: 'M' + cx + ' ' + cy + ' L' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A' + r + ' ' + r + ' 0 ' + big + ' 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Z' };
+      o.ex = p(mid, r - 6); o.ey = p(mid, r + 14); o.ly = o.ey[1];
+      a0 = a1; return o; });
+    [true, false].forEach(side => {
+      const g = sl.filter(o => o.right === side).sort((m, n) => m.ly - n.ly);
+      for (let k = 1; k < g.length; k++) if (g[k].ly - g[k - 1].ly < 38) g[k].ly = g[k - 1].ly + 38;
+      const over = g.length ? g[g.length - 1].ly - (H - 24) : 0;
+      if (over > 0) g.forEach(o => { o.ly -= over; });
+    });
+    return { slices: sl.map(o => { const lx = o.right ? cx + r + 26 : cx - r - 26;
+      return { d: o.d, fill: o.fill, n: o.n, sub: o.sub, anchor: o.right ? 'start' : 'end',
+        pts: o.ex[0].toFixed(1) + ',' + o.ex[1].toFixed(1) + ' ' + o.ey[0].toFixed(1) + ',' + o.ly.toFixed(1) + ' ' + lx + ',' + o.ly.toFixed(1),
+        tx: String(o.right ? lx + 6 : lx - 6), ty: String(o.ly - 2), ty2: String(o.ly + 14) }; }) };
+  };
+  const os = [
+    { month: 'Noviembre 2026', aum: 'US$ 880 K', chartTitle: 'Ventas (millones de S/)', bars: [['Jul', 0.9, 0.9], ['Ago', 1.4, 2.3], ['Set', 0.6, 2.9], ['Oct', 1.8, 4.7], ['Nov', 1.2, 5.9]],
+      tableTitle: 'Ejecución de ventas', th: ['Unidades', '#', 'Proyecto S/', 'Vendido', 'Separado', 'Disponible'],
+      rows: [['Departamentos', '68', '49,980,000', '14 · 9,870,000', '2 · 1,420,000', '52 · 38,690,000'], ['Estacionamientos', '82', '4,510,000', '11 · 605,000', '2 · 110,000', '69 · 3,795,000'], ['Locales comerciales', '2', '1,750,000', '0', '0', '2 · 1,750,000'], ['Total', '', '56,240,000', '19%', '2.7%', '78%']],
+      gaugeTitle: 'Avance del proyecto', gauges: [['Ventas', 21, 'vendido + separado'], ['Indirectos', 14, 'ejecutado'], ['Construcción', 8, 'ejecutado'], ['Terreno', 100, 'pagado']],
+      ind: [['Ventas (S/ M)', ['56.2', '56.2', '56.2', '56.2', '56.2']], ['Utilidad bruta', ['25%', '25%', '25%', '24%', '24%']], ['Utilidad operativa', ['15%', '15%', '15%', '15%', '14%']], ['Utilidad neta', ['12%', '12%', '12%', '12%', '11%']]],
+      comp: [['Torre Jesús María · Vidarq', 520], ['Proyecto Colón · Vidarq', 300], ['Caja y depósitos', 60]],
+      sum: [['Rendimiento acumulado', '+10.2%'], ['TIR del fondo', '16.4%'], ['LTV', 'No aplica'], ['Colocado', '93%'], ['Plazo restante', '21 meses']] },
+    { month: 'Noviembre 2026', aum: 'US$ 1.72 M', chartTitle: 'Intereses cobrados (miles de S/)', bars: [['Jul', 210, 210], ['Ago', 210, 420], ['Set', 215, 635], ['Oct', 222, 857], ['Nov', 222, 1079]],
+      tableTitle: 'Cartera de mutuos', th: ['Mutuo', 'Proyecto', 'Saldo S/', 'Tasa', 'LTV', 'Estado'],
+      rows: [['M4', 'Metrópoli 4', '2,100,000', '16%', '49%', 'Al día'], ['M7', 'Metrópoli 7', '1,850,000', '16%', '61%', 'Al día'], ['M8', 'Metrópoli 8', '1,100,000', '17%', '68%', 'Al día'], ['Total', '', '5,050,000', '16.2%', '57%', '']],
+      gaugeTitle: 'Avance del fondo', gauges: [['Colocado', 96, 'del patrimonio'], ['Cobrado al día', 100, 'de cuotas'], ['LTV promedio', 57, 'tope 75%'], ['Plazo', 25, 'transcurrido']],
+      ind: [['Ingresos (S/ miles)', ['210', '210', '215', '222', '222']], ['Margen financiero', ['86%', '86%', '86%', '87%', '87%']], ['Gastos del fondo', ['4%', '4%', '4%', '4%', '4%']], ['Rendimiento neto anual', ['15.1%', '15.1%', '15.2%', '15.3%', '15.3%']]],
+      comp: [['Mutuo M4 · Metrópoli', 620], ['Mutuo M7 · Metrópoli', 547], ['Mutuo M8 · Metrópoli', 325], ['Mutuo Los Álamos', 160], ['Caja y depósitos', 68]],
+      sum: [['Rendimiento acumulado', '+7.5%'], ['TIR del fondo', '16.1%'], ['LTV promedio', '54%'], ['Colocado', '96%'], ['Plazo restante', '18 meses']] },
+    { month: 'Noviembre 2026', aum: 'US$ 2.33 M', chartTitle: 'Producción (miles de US$)', bars: [['Jul', 410, 410], ['Ago', 380, 790], ['Set', 445, 1235], ['Oct', 430, 1665], ['Nov', 418, 2083]],
+      tableTitle: 'Préstamos del fondo', th: ['Préstamo', 'Empresa', 'Saldo US$', 'Tasa', 'Cobertura', 'Estado'],
+      rows: [['P1', 'Eco Gold', '1,400,000', '16%', '1.4x', '1 cuota atrasada'], ['P2', 'Paltarumi', '500,000', '15%', '1.8x', 'Al día'], ['P3', 'Capital de trabajo', '244,000', '16%', '1.6x', 'Al día'], ['Total', '', '2,144,000', '15.8%', '1.5x', '']],
+      gaugeTitle: 'Avance del fondo', gauges: [['Producción vs plan', 97, 'noviembre'], ['Flujo al fideicomiso', 100, 'cedido'], ['LTV promedio', 61, 'tope 75%'], ['Capital devuelto', 18, 'del total']],
+      ind: [['Producción (US$ miles)', ['410', '380', '445', '430', '418']], ['Margen EBITDA planta', ['31%', '29%', '33%', '32%', '31%']], ['Cobertura de servicio de deuda', ['1.5x', '1.4x', '1.6x', '1.5x', '1.5x']], ['Rendimiento neto anual', ['15.6%', '15.6%', '15.7%', '15.8%', '15.8%']]],
+      comp: [['Préstamo Eco Gold', 1400], ['Préstamo Paltarumi', 500], ['Línea de capital de trabajo', 244], ['Caja y depósitos', 186]],
+      sum: [['Rendimiento acumulado', '+6.6%'], ['TIR del fondo', '15.8%'], ['LTV promedio', '61%'], ['Colocado', '92%'], ['Plazo restante', '15 meses']] }];
+  const o = os[this.state.sel], tot = o.comp.reduce((a, c) => a + c[1], 0);
+  let acc = 0;
+  const stops = o.comp.map((c, i) => { const from = acc / tot * 100; acc += c[1]; return PAL[i % 5] + ' ' + from.toFixed(1) + '% ' + (acc / tot * 100).toFixed(1) + '%'; }).join(', ');
+  const fmt = v => v >= 1000 ? 'US$ ' + (v / 1000).toFixed(2) + ' M' : 'US$ ' + v + ' K';
+  const maxAcc = Math.max(...o.bars.map(b => b[2])), maxM = Math.max(...o.bars.map(b => b[1]));
+  const s = { ...data[this.state.sel], ...o,
+    bars: o.bars.map(b => ({ m: b[0], v: String(b[1]), acc: String(b[2]),
+      bar: 'width:60%;border-radius:4px 4px 0 0;background:#00337C;height:' + Math.round(b[1] / maxM * 60) + '%',
+      accStyle: 'position:absolute;left:50%;transform:translateX(-50%);bottom:' + Math.round(b[2] / maxAcc * 70 + 22) + '%;font-size:10px;font-weight:600;background:#F3CA4C;border-radius:4px;padding:1px 5px' })),
+    th: o.th.map(t => ({ t })),
+    rows: o.rows.map(r => ({ cells: r.map(t => ({ t })), style: r[0] === 'Total' ? 'font-weight:600;background:#F4F6F8' : '' })),
+    gauges: o.gauges.map(g => ({ l: g[0], v: g[1] + '%', sub: g[2], aria: g[0] + ' ' + g[1] + '%',
+      ring: 'width:160px;height:160px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(from -90deg, #00337C 0% ' + (g[1] / 2) + '%, #85959E ' + (g[1] / 2) + '% 50%, transparent 50% 100%)' })),
+    indMonths: o.bars.map(b => ({ t: b[0] + '-26' })),
+    ind: o.ind.map(r => ({ l: r[0], vals: r[1].map(t => ({ t })) })),
+    nItems: o.comp.length + ' componentes', pieData: pieOf(o.comp.map(c => ({ n: c[0], v: c[1], m: fmt(c[1]) }))),
+    pie: 'flex:0 0 180px;width:180px;height:180px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(' + stops + ')',
+    comp: o.comp.map((c, i) => ({ n: c[0], m: fmt(c[1]), pct: Math.round(c[1] / tot * 100) + '%', dot: 'flex:0 0 12px;width:12px;height:12px;border-radius:3px;background:' + PAL[i % 5] })),
+    sum: o.sum.map(k => ({ l: k[0], v: k[1] })),
+    pays: data[this.state.sel].pays.map(p => ({ ...p, st: 'font-weight:600;color:' + (p.s === 'Pagado' ? '#2E7D4F' : '#5E6E78') })) };
+  const sel = s;
+  const titles = { new: 'Nuevas inversiones', me: 'Mis datos', home: 'Mi cartera', detail: 'One Sheet · ' + s.name, docs: 'Mis documentos', req: 'Solicitudes' };
+  const vm = [['Mar', 60.0, 60.0], ['Abr', 60.8, 60.0], ['May', 61.6, 60.0], ['Jun', 106.9, 104.4], ['Jul', 108.3, 104.4], ['Ago', 137.6, 132.4], ['Set', 139.0, 132.4], ['Oct', 141.1, 132.4], ['Nov', 143.8, 132.4]];
+  const X = i => 90 + i * 95, Y = v => 260 - v / 160 * 230;
+  const vc = { grid: [0, 40, 80, 120, 160].map(t => ({ y: Y(t).toFixed(1), ty: (Y(t) + 4).toFixed(1), t: String(t) })),
+    pts: vm.map((r, i) => ({ x: String(X(i)), y: Y(r[1]).toFixed(1), ly: (Y(r[1]) - 12).toFixed(1), v: r[1].toFixed(1), m: r[0] + '-26' })),
+    line: vm.map((r, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(r[1]).toFixed(1)).join(' '),
+    area: vm.map((r, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(r[1]).toFixed(1)).join(' ') + ' L' + X(8) + ' ' + Y(0) + ' L' + X(0) + ' ' + Y(0) + ' Z',
+    contrib: vm.map((r, i) => (i ? 'H' + X(i) + ' V' : 'M' + X(0) + ' ') + Y(r[2]).toFixed(1)).join(' ') };
+  const fdata = [
+    { name: 'Prospera III', kind: 'Inmobiliario', yieldType: 'Renta variable', rate: '17% anual', term: '30 meses', ccy: 'USD', min: 'US$ 10,000', pct: 62, state: 'En captación', placed: 'US$ 6.2 M de 10 M', close: '31/01/2027', color: '#213242',
+      pitch: 'Titulización de proyectos residenciales en Lima con cascada de pagos.', classLabel: 'Clase B · rendimiento variable', est: '15% a 19%',
+      terms: [['Tasa objetivo', '17% anual'], ['Plazo', '30 meses'], ['Moneda', 'USD'], ['Mínimo', 'US$ 10,000'], ['Pagos', 'Al cierre de cada proyecto'], ['LTV objetivo', '≤ 60%']],
+      assets: [['Torre Jesús María', 'Residencial · 120 dptos · en comité', '45%', 'Vidarq', 0], ['Residencial San Miguel', 'Residencial · 80 dptos · en evaluación', '30%', 'Inversiones Costa', 0], ['Condominio Surco', 'Residencial · prospecto', '25%', 'Grupo Vértice', 0]],
+      risks: ['Fideicomiso de titulización con los flujos de venta de cada proyecto', 'Hipoteca de primer rango sobre el terreno', 'Riesgo de ventas más lentas que lo proyectado', 'Cuotas sin mercado secundario: liquidez al vencimiento'] },
+    { name: 'Altura II', kind: 'Deuda · mutuos', yieldType: 'Renta fija', rate: '15% anual', term: '24 meses', ccy: 'PEN', min: 'S/ 30,000', pct: 41, state: 'En captación', placed: 'S/ 3.3 M de 8 M', close: '28/02/2027', color: '#00337C',
+      pitch: 'Préstamos a empresas inmobiliarias con garantía hipotecaria y cuotas fijas.', classLabel: 'Clase A · rendimiento fijo', est: '15% fijo',
+      terms: [['Tasa', '15% anual'], ['Plazo', '24 meses'], ['Moneda', 'PEN'], ['Mínimo', 'S/ 30,000'], ['Pagos', 'Intereses trimestrales'], ['LTV máximo', '65%']],
+      assets: [['Mutuo M5', 'Metrópoli · desembolsado', '35%', 'Metrópoli', 1], ['Mutuo M8', 'Metrópoli · en formalización', '28%', 'Metrópoli', 1], ['Mutuo M9 y otros', 'Constructora Lima Norte · en evaluación', '37%', 'Constructora Lima Norte', 1]],
+      risks: ['Hipoteca y pagaré por cada mutuo', 'Riesgo de impago del deudor', 'Concentración en sector construcción', 'Cuotas sin mercado secundario'] },
+    { name: 'Ecominerals II', kind: 'Minería · fideicomiso', yieldType: 'Renta fija', rate: '16% anual', term: '24 meses', ccy: 'USD', min: 'US$ 25,000', pct: 78, state: 'Últimos cupos', placed: 'US$ 2.3 M de 3 M', close: '15/01/2027', color: '#44535D',
+      pitch: 'Financiamiento a planta de procesamiento minero con fideicomiso de flujos.', classLabel: 'Clase A · rendimiento fijo', est: '16% fijo',
+      terms: [['Tasa', '16% anual'], ['Plazo', '24 meses'], ['Moneda', 'USD'], ['Mínimo', 'US$ 25,000'], ['Pagos', 'Intereses semestrales'], ['Cobertura', '1.5x flujos']],
+      assets: [['Planta Paltarumi', 'Préstamo · desembolsado', '42%', 'Paltarumi', 2], ['Ampliación Paltarumi', 'Préstamo · en evaluación', '58%', 'Paltarumi', 2]],
+      risks: ['Fideicomiso de flujos de venta de mineral', 'Garantía mobiliaria sobre equipos', 'Riesgo de precio de metales', 'Riesgo operativo y ambiental de la planta'] }];
+  const det = !!this.state.detail;
+  const band = (c, big) => 'background:' + c + ';color:#fff;padding:' + (big ? '22px 24px;border-radius:16px' : '16px 18px') + ';display:flex;flex-direction:column;gap:4px;border-bottom:4px solid #F3CA4C';
+  const funds = fdata.map((f, i) => ({ ...f, band: band(f.color), open: () => this.setState({ simI: 1, faq: 0, fund: i, detail: true, opSel: null, inv: false }), openFromHome: () => this.setState({ simI: 1, faq: 0, tab: 'new', fund: i, detail: true, opSel: null, inv: false }),
+    barStyle: 'height:100%;width:' + f.pct + '%;background:#F3CA4C', stateStyle: 'font-size:11px;font-weight:600;border-radius:100px;padding:2px 9px;white-space:nowrap;background:' + (f.state === 'Últimos cupos' ? '#F3CA4C;color:#213242' : 'rgba(255,255,255,.18);color:#fff') }));
+  const track = [['Renta Lima I', 'Inmobiliario · titulización', 'US$ 3.2 M', '30 meses', 'jun 2025', '16.8%'], ['Mutuos 2023', 'Préstamos · mutuos', 'S/ 6.5 M', '24 meses', 'dic 2025', '15.6%'], ['Paltarumi I', 'Minería · préstamo', 'US$ 1.1 M', '18 meses', 'ago 2026', '16.2%']].map(t => ({ n: t[0], k: t[1], amt: t[2], term: t[3], end: t[4], tir: t[5] }));
+
+  const f = fdata[this.state.fund];
+  const fdet = { ...f, bandBig: band(f.color, true), terms: f.terms.map(t => ({ l: t[0], v: t[1] })), assets: f.assets.map((a, k) => ({ n: a[0], d: a[1], p: a[2], open: () => this.setState({ opSel: k, opTab: 'op' }) })) };
+  const FX = {
+    'Prospera III': { thesis: 'Lima tiene déficit de vivienda de calidad en distritos consolidados. El fondo financia proyectos residenciales de un desarrollador con 12 años de trayectoria y cobra a medida que se venden los departamentos.', whys: ['Garantía real: hipoteca del terreno y fideicomiso con los flujos de venta', 'Desarrollador con 4 operaciones previas con Lockbridge, todas al día', 'Retorno variable con participación en la utilidad del proyecto'],
+      struct: [['Tú y los demás partícipes', 'Suscriben cuotas del fondo'], ['Fondo Prospera III', 'Administrado por Lockbridge Capital'], ['3 proyectos residenciales', 'Financiados vía titulización'], ['Garantías', 'Fideicomiso de flujos + hipoteca 1er rango']],
+      timeline: [['Mes 0', 'Suscribes y aportas. Recibes tu constancia.'], ['Cada mes', 'One Sheet con avance de obra y ventas.'], ['Mes 12 y 24', 'Rendimiento anual según la cascada de pagos.'], ['Mes 30', 'Devolución de capital y utilidad residual.']],
+      kind: 'var', rates: [0.15, 0.17, 0.19], years: 2.5, chips: [10000, 25000, 50000, 100000] },
+    'Altura II': { thesis: 'Empresas inmobiliarias formales necesitan capital de trabajo rápido que la banca no da a tiempo. El fondo presta con garantía hipotecaria y cobra cuotas fijas.', whys: ['Cada préstamo con hipoteca de primer rango y LTV máximo de 65%', 'Pagos trimestrales: ves la renta desde el primer trimestre', 'Tasa fija: sabes cuánto recibes desde el día uno'],
+      struct: [['Tú y los demás partícipes', 'Suscriben cuotas del fondo'], ['Fondo Altura II', 'Administrado por Lockbridge Capital'], ['Préstamos a empresas', 'Mutuos con cronograma de cuotas'], ['Garantías', 'Hipoteca + pagaré + seguro endosado']],
+      timeline: [['Mes 0', 'Suscribes y aportas. Recibes tu constancia.'], ['Cada trimestre', 'Recibes los intereses en tu cuenta.'], ['Cada mes', 'One Sheet con el estado de cada préstamo.'], ['Mes 24', 'Devolución de tu capital.']],
+      kind: 'fix', rate: 0.15, years: 2, per: 4, perLabel: 'trimestre', chips: [30000, 50000, 100000, 200000] },
+    'Ecominerals II': { thesis: 'Plantas de procesamiento con contratos de venta firmados necesitan financiar capacidad. El fondo presta con un fideicomiso que recibe directamente el pago de los compradores del mineral.', whys: ['El fideicomiso cobra antes que la empresa: los flujos pagan primero al fondo', 'Garantía mobiliaria sobre los equipos de la planta', 'Pagos semestrales a tasa fija'],
+      struct: [['Tú y los demás partícipes', 'Suscriben cuotas del fondo'], ['Fondo Ecominerals II', 'Administrado por Lockbridge Capital'], ['Préstamos a la planta', 'Con cronograma semestral'], ['Garantías', 'Fideicomiso de flujos + garantía mobiliaria']],
+      timeline: [['Mes 0', 'Suscribes y aportas. Recibes tu constancia.'], ['Cada semestre', 'Recibes los intereses en tu cuenta.'], ['Cada mes', 'One Sheet con producción y ventas.'], ['Mes 24', 'Devolución de tu capital.']],
+      kind: 'fix', rate: 0.16, years: 2, per: 2, perLabel: 'semestre', chips: [25000, 50000, 100000, 200000] } };
+  const fx = FX[f.name], cur = f.ccy === 'PEN' ? 'S/' : 'US$';
+  const amt = fx.chips[Math.min(this.state.simI || 1, 3)];
+  const money = v => cur + ' ' + Math.round(v).toLocaleString('en-US');
+  const ir = 0.95;
+  let simRows, simNote;
+  if (fx.kind === 'fix') {
+    const n = fx.per * fx.years, cup = amt * fx.rate / fx.per;
+    simRows = [['Pago cada ' + fx.perLabel + ' (neto de IR 5%)', money(cup * ir)], ['Número de pagos', String(n)], ['Capital devuelto al final', money(amt)], ['Total que recibes', money(amt + cup * n * ir)]];
+    simNote = 'Tasa fija ' + (fx.rate * 100) + '% anual. Retención de IR de 5% para personas naturales domiciliadas.';
+  } else {
+    simRows = [['Escenario conservador (' + (fx.rates[0] * 100) + '%)', money(amt * (1 + fx.rates[0] * fx.years * ir))], ['Escenario base (' + (fx.rates[1] * 100) + '%)', money(amt * (1 + fx.rates[1] * fx.years * ir))], ['Escenario optimista (' + (fx.rates[2] * 100) + '%)', money(amt * (1 + fx.rates[2] * fx.years * ir))]];
+    simNote = 'Total estimado al mes 30, neto de IR 5%. Rendimiento variable: depende de las ventas de los proyectos y no está garantizado.';
+  }
+  const sim = { rows: simRows.map((r, i) => ({ l: r[0], v: r[1], s: 'color:' + (i === simRows.length - 1 || (fx.kind === 'var' && i === 1) ? '#00337C' : '#213242') })), note: simNote,
+    chips: fx.chips.map((c, i) => ({ l: money(c), go: () => this.setState({ simI: i }), style: 'font:inherit;font-size:13px;font-weight:600;border-radius:100px;padding:8px 14px;cursor:pointer;border:1px solid ' + ((this.state.simI || 1) === i ? '#00337C' : '#85959E') + ';background:' + ((this.state.simI || 1) === i ? '#00337C' : '#fff') + ';color:' + ((this.state.simI || 1) === i ? '#fff' : '#213242') })) };
+  fdet.thesis = fx.thesis; fdet.whys = fx.whys; fdet.timeline = fx.timeline.map(t => ({ w: t[0], d: t[1] }));
+  fdet.struct = fx.struct.map((x, i) => ({ t: x[0], d: x[1], style: 'border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;' + (i === 1 ? 'background:#213242;color:#fff;border-bottom:3px solid #F3CA4C' : i === 3 ? 'background:#EAF5EE;color:#213242' : 'background:#F4F6F8;color:#213242'), arrow: i === 3 ? 'display:none' : 'text-align:center;color:#85959E;font-size:14px;line-height:1' }));
+  const FQ = [['¿Puedo retirar mi dinero antes del plazo?', 'No. Es un fondo cerrado: el capital se devuelve al vencimiento. Puedes ceder tus cuotas a otro inversionista con aprobación de Lockbridge.'],
+    ['¿Qué pasa si una operación se atrasa o no paga?', 'Lockbridge activa las garantías: ejecuta la hipoteca o el fideicomiso según el contrato. El fondo diversifica en varias operaciones para reducir el impacto de una sola.'],
+    ['¿Quién custodia el dinero?', 'Los aportes van a la cuenta bancaria del fondo, separada de la de Lockbridge. Los flujos de los proyectos pasan por fideicomisos administrados por una fiduciaria.'],
+    ['¿Qué impuestos pago?', 'Como persona natural domiciliada, el fondo retiene 5% de IR sobre las ganancias. Recibes tu certificado de retenciones cada año.'],
+    ['¿Cómo sigo mi inversión?', 'En tu portal: One Sheet mensual, valor cuota, cronograma de pagos, documentos y sesiones de seguimiento con el equipo.']];
+  const fo = this.state.faq == null ? 0 : this.state.faq;
+  const faqs = FQ.map((q, i) => ({ q: q[0], a: q[1], open: fo === i, sign: fo === i ? '−' : '+', toggle: () => this.setState({ faq: fo === i ? -1 : i }) }));
+  const ORG = {
+    'Vidarq': ['Desarrolladora inmobiliaria con 12 años en Lima y más de 1,400 departamentos entregados.', 4, '100%', '0', 'US$ 7.8 M', [['Prospera I · Proyecto Lince', 'Pagado a tiempo'], ['Prospera II · Atria', 'Al día']]],
+    'Inversiones Costa': ['Promotora inmobiliaria enfocada en vivienda media en Lima Oeste, 8 años de operación.', 1, '100%', '0', 'S/ 4.2 M', [['La Muralla · Residencial Magdalena', 'En curso']]],
+    'Grupo Vértice': ['Grupo inmobiliario con proyectos en Surco y La Molina; primera operación con Lockbridge.', 0, '—', '—', '—', []],
+    'Metrópoli': ['Constructora y arrendadora de inmuebles comerciales, 15 años en el mercado.', 3, '97%', '4', 'S/ 3.6 M', [['Altura · Mutuo M3', 'Pagado (4 días de retraso en 1 cuota)'], ['Altura II · Mutuo M5', 'Al día']]],
+    'Constructora Lima Norte': ['Constructora de vivienda social en Lima Norte, 6 años de operación.', 0, '—', '—', '—', []],
+    'Paltarumi': ['Planta de procesamiento de mineral en Ica con contratos de compra con exportadores.', 1, '100%', '0', 'US$ 0.5 M', [['Ecominerals · Planta Paltarumi', 'Al día']]] };
+  const GAR = [
+    [['Fideicomiso de titulización', 'Flujos de venta de departamentos del proyecto', 'Inscrito', 'US$ 4.6 M'], ['Hipoteca 1er rango', 'Terreno del proyecto · partida registral', 'Inscrita en SUNARP', 'US$ 3.25 M'], ['Fianza solidaria', 'Accionistas del originador', 'Firmada', '—']],
+    [['Hipoteca 1er rango', 'Inmueble comercial en Lima · tasación 2026', 'Inscrita en SUNARP', 'S/ 1.9 M'], ['Pagaré con acuerdo de llenado', 'Emitido por el deudor y aval', 'Firmado', '—'], ['Póliza de seguro endosada', 'Todo riesgo a favor del fondo', 'Vigente', '—']],
+    [['Fideicomiso de flujos', 'Ventas de mineral con ACRES como fiduciario', 'Constituido', 'US$ 0.9 M'], ['Garantía mobiliaria', 'Equipos de la planta', 'Inscrita en SUNARP', 'US$ 0.4 M'], ['Fianza solidaria', 'Accionistas', 'Firmada', '—']]];
+  let opd = null, opTabs = [];
+  if (this.state.opSel != null) {
+    const a = f.assets[this.state.opSel], o = ORG[a[3]], g = GAR[a[4]];
+    const typ = a[4] === 0 ? 'Titulización' : 'Préstamo';
+    opd = { n: a[0], org: a[3], fund: f.name, type: typ, desc: a[0] + ': ' + a[1] + '. Representa ' + a[2] + ' del fondo.',
+      facts: [['Tipo', typ], ['Participación en el fondo', a[2]], ['Tasa', f.rate], ['Plazo', f.term], ['Moneda', f.ccy], ['Pagos', f.terms[4][1]]].map(x => ({ l: x[0], v: x[1] })),
+      bar: 'height:100%;width:' + (a[1].includes('desembolsado') ? 100 : a[1].includes('formalización') ? 70 : 40) + '%;background:#00337C',
+      progress: a[1].includes('desembolsado') ? 'Desembolsado · pagos al día' : a[1].includes('formalización') ? 'Aprobado en comité · firmando contratos' : 'En evaluación · los fondos se desembolsan al aprobarse',
+      orgDesc: o[0], hist: [['Operaciones con Lockbridge', String(o[1])], ['Pagos a tiempo', o[2]], ['Días promedio de retraso', o[3]], ['Monto financiado', o[4]]].map(x => ({ l: x[0], v: x[1] })),
+      prev: o[5].length ? o[5].map(x => ({ n: x[0], s: x[1] })) : [{ n: 'Primera operación con Lockbridge', s: '' }],
+      gar: g.map(x => ({ t: x[0], d: x[1], s: x[2], v: x[3] })), cover: a[4] === 1 ? '1.7x' : '1.5x', ltv: a[4] === 1 ? '58%' : '55%' };
+    opTabs = [['op', 'Operación'], ['org', 'Originador'], ['gar', 'Garantías']].map(([k, label]) => ({ label, go: () => this.setState({ opTab: k }),
+      style: 'font:inherit;font-size:14px;background:none;border:0;cursor:pointer;padding:12px 12px;min-height:44px;margin-bottom:-1px;border-bottom:3px solid ' + (this.state.opTab === k ? '#00337C' : 'transparent') + ';color:' + (this.state.opTab === k ? '#213242' : '#5E6E78') + ';font-weight:' + (this.state.opTab === k ? 600 : 400) }));
+  }
+  const VCQ = [['60,000 cuotas', 'Clase B · variable', 'US$', 1.102, [1.000, 1.004, 1.010, 1.018, 1.025, 1.031, 1.040, 1.052, 1.063, 1.075, 1.089, 1.102]],
+    ['150,000 cuotas', 'Clase A · fija', 'S/', 1.075, [1.000, 1.000, 1.000, 1.000, 1.000, 1.000, 1.012, 1.025, 1.037, 1.050, 1.062, 1.075]],
+    ['28,000 cuotas', 'Clase A · fija', 'US$', 1.0661, [1.000, 1.000, 1.000, 1.000, 1.006, 1.013, 1.020, 1.026, 1.033, 1.040, 1.053, 1.0661]]];
+  const vq = VCQ[Math.min(this.state.sel, 2)], hv = vq[4], lo = Math.min(...hv) - 0.01, hi = Math.max(...hv) + 0.01;
+  const MM = ['Dic', 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov'];
+  const vx = i => 40 + i * 42, vy = v => 120 - (v - lo) / (hi - lo) * 105;
+  const vline = hv.map((v, i) => (i ? 'L' : 'M') + vx(i) + ' ' + vy(v).toFixed(1)).join(' ');
+  const vcq = { cuotas: vq[0], clase: vq[1], cur: vq[2] + ' ' + vq[3].toFixed(4), nom: vq[2] + ' 1.0000', chg: '+' + ((vq[3] - 1) * 100).toFixed(1) + '%',
+    val: vq[2] + ' ' + Math.round(parseInt(vq[0].replace(/\D/g, '')) * vq[3]).toLocaleString('en-US'),
+    line: vline, area: vline + ' L' + vx(11) + ' 125 L' + vx(0) + ' 125 Z', lastY: (vy(hv[11]) - 8).toFixed(1),
+    pts: hv.map((v, i) => ({ x: String(vx(i)), y: vy(v).toFixed(1), m: MM[i] })) };
+  const dfSel = this.state.dfund || 0;
+  const DF = ['Todos mis fondos', 'Prospera III', 'Altura II', 'Ecominerals II'];
+  const docFunds = DF.map((n, i) => ({ name: n, go: () => this.setState({ dfund: i }), chip: 'font:inherit;font-size:13px;font-weight:600;border-radius:100px;padding:9px 16px;cursor:pointer;border:1px solid ' + (dfSel === i ? '#00337C' : '#85959E') + ';background:' + (dfSel === i ? '#00337C' : '#fff') + ';color:' + (dfSel === i ? '#fff' : '#213242') }));
+  const fnm = dfSel ? DF[dfSel] : 'Prospera III';
+  const tagS = c => 'font-size:11px;font-weight:600;border-radius:6px;padding:3px 8px;white-space:nowrap;background:' + c;
+  const mk = (tag, col, n, f) => ({ tag, tagStyle: tagS(col), n, f });
+  const docGroups = [
+    { title: 'Mis documentos', sub: 'Firmados y emitidos para ti', items: [mk('Contrato', '#E6ECF5;color:#00337C', 'Contrato de suscripción de cuotas · ' + fnm, '12/03/2026'), mk('DJ', '#E6ECF5;color:#00337C', 'Declaración jurada de partícipe · ' + fnm, '12/03/2026'), mk('Constancia', '#EAF5EE;color:#2E7D4F', 'Constancia de participación · ' + fnm, '15/03/2026'), mk('Tributario', '#FDF5DB;color:#8A6A00', 'Certificado de retenciones 2025', '28/02/2026'), mk('Estado', '#EEF1F4;color:#44535D', 'Estado de cuenta noviembre 2026', '05/12/2026')] },
+    { title: 'Documentos del fondo · 2026', sub: fnm, items: [mk('Reporte', '#E6ECF5;color:#00337C', 'One Sheet noviembre 2026', '05/12/2026'), mk('Reporte', '#E6ECF5;color:#00337C', 'One Sheet octubre 2026', '05/11/2026'), mk('Sesión', '#FDF5DB;color:#8A6A00', 'Sesión de seguimiento octubre · presentación y grabación', '16/10/2026'), mk('Hecho', '#FBEAEA;color:#9B2C2C', 'Hecho relevante: aprobación de licencia de obra', '08/10/2026'), mk('Reglamento', '#EEF1F4;color:#44535D', 'Reglamento de participación (vigente)', '01/02/2026')] },
+    { title: 'Documentos del fondo · 2025', sub: fnm, items: [mk('Memoria', '#EAF5EE;color:#2E7D4F', 'Memoria anual 2025', '31/03/2026'), mk('EEFF', '#EAF5EE;color:#2E7D4F', 'Estados financieros auditados 2025', '31/03/2026'), mk('Sesión', '#FDF5DB;color:#8A6A00', 'Sesión de seguimiento diciembre · presentación y grabación', '12/12/2025')] }];
+  const committee = [['Presidente del comité', 'Socio de Lockbridge Capital'], ['Director de inversiones', 'Lockbridge Capital'], ['Miembro independiente', 'Especialista en financiamiento inmobiliario']].map(m => ({ n: m[0], r: m[1] }));
+  return { docFunds, docGroups, committee, vcq, vc, homePie: pieOf(data.map(h => ({ n: h.name, v: h.share, m: h.val })), 240, 140, 82, 280), typePie: pieOf([{ n: 'Renta fija', v: 54, m: '2 fondos' }, { n: 'Renta variable', v: 46, m: '1 fondo' }], 240, 140, 82, 280, ['#213242', '#F3CA4C']), tabs, holdings, sel, title: titles[tab], isHome: tab === 'home', isDetail: tab === 'detail', isDocs: tab === 'docs', isReq: tab === 'req', isNew: tab === 'new', isMe: tab === 'me', meSaved: !!this.state.meSaved, saveMe: () => this.setState({ meSaved: true }), funds, fdet, listMode: !det, sim, faqs, track, detailMode: det, closeDetail: () => this.setState({ detail: false, opSel: null, inv: false }), opd: opd || {}, opTabs, hasOp: !!opd, oTabOp: this.state.opTab === 'op', oTabOrg: this.state.opTab === 'org', oTabGar: this.state.opTab === 'gar', closeOp: () => this.setState({ opSel: null }), goNew: () => this.setState({ tab: 'new', detail: false }), startInv: () => this.setState({ inv: true }), invStarted: !!this.state.inv };
+}
+}
+</script>
+</body>
+</html>
