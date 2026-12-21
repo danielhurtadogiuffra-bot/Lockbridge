@@ -1,0 +1,404 @@
+/* Estilos de la vista de correos automáticos en Backoffice.
+ * Solo consume variables semánticas definidas en src/styles/tokens.css.
+ */
+
+.lb-mail-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.lb-mail-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.lb-mail-kpi-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.lb-mail-kpi-label {
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line-height);
+  color: var(--color-ink-muted);
+}
+
+.lb-mail-kpi-value {
+  font-family: var(--font-sans);
+  font-size: var(--text-kpi-size);
+  line-height: var(--text-kpi-line-height);
+  font-weight: 600;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-mail-kpi-sub {
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line-height);
+  color: var(--color-ink-muted);
+}
+
+.lb-mail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+  min-width: 0;
+}
+
+.lb-mail-card,
+.lb-mail-preview-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.lb-mail-preview-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.lb-mail-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.lb-mail-card-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-heading-3-size);
+  line-height: var(--text-heading-3-line-height);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.lb-mail-card-sub {
+  margin: 0;
+  font-size: var(--text-body-sm-size);
+  line-height: var(--text-body-sm-line-height);
+  color: var(--color-ink-muted);
+}
+
+.lb-mail-rules-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.lb-mail-rule {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  border-top: 1px solid var(--color-surface-sunken);
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+
+.lb-mail-rule--selected {
+  background: var(--color-info-bg);
+}
+
+.lb-mail-switch {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface-sunken);
+  padding: 0;
+  position: relative;
+  cursor: pointer;
+  margin-top: 2px;
+  transition: background-color 0.15s ease;
+}
+
+.lb-mail-switch--on {
+  background: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.lb-mail-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.lb-mail-switch:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.lb-mail-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  transition: transform 0.15s ease;
+}
+
+.lb-mail-switch--on .lb-mail-switch-knob {
+  transform: translateX(18px);
+}
+
+.lb-mail-rule-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.lb-mail-rule-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.lb-mail-rule-select {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line-height);
+  font-weight: 600;
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+}
+
+.lb-mail-rule-select:hover {
+  color: var(--color-link);
+  text-decoration: underline;
+}
+
+.lb-mail-rule-select:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.lb-mail-rule-desc {
+  margin: 0;
+  font-size: var(--text-caption-size);
+  line-height: 1.45;
+  color: var(--color-ink-muted);
+}
+
+.lb-mail-rule-meta {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line-height);
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+.lb-mail-preview-link {
+  background: transparent;
+  border: 0;
+  padding: var(--space-1) 0 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-caption-size);
+  font-weight: 600;
+  color: var(--color-link);
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+}
+
+.lb-mail-preview-link:hover {
+  text-decoration: underline;
+}
+
+.lb-mail-preview-link:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.lb-mail-preview-head {
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-line);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.lb-mail-preview-heading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.lb-mail-preview-subject {
+  margin: 0;
+  font-size: var(--text-caption-size);
+  line-height: 1.45;
+  color: var(--color-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.lb-mail-mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.lb-mail-mode-btn {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: var(--color-surface);
+  color: var(--color-ink-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-caption-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lb-mail-mode-btn--active {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.lb-mail-mode-btn:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+.lb-mail-preview-frame-wrap {
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-line);
+  min-width: 0;
+}
+
+.lb-mail-iframe {
+  width: 100%;
+  height: 760px;
+  border: 0;
+  display: block;
+  background: var(--color-bg);
+}
+
+.lb-mail-iframe--compact {
+  height: 440px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+.lb-mail-plain-preview {
+  margin: 0;
+  padding: var(--space-4);
+  font-family: var(--font-sans);
+  font-size: var(--text-body-sm-size);
+  line-height: 1.55;
+  color: var(--color-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.lb-mail-preview-loading {
+  margin: 0;
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  font-size: var(--text-body-sm-size);
+  color: var(--color-ink-muted);
+}
+
+.lb-mail-test-form {
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.lb-mail-test-form .lb-field {
+  width: 100%;
+}
+
+.lb-mail-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.lb-mail-cell-sub {
+  display: block;
+  font-size: var(--text-caption-size);
+  color: var(--color-ink-muted);
+  font-weight: 400;
+}
+
+.lb-mail-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+@media (max-width: 1080px) {
+  .lb-mail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .lb-mail-kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .lb-mail-rule {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    column-gap: var(--space-3);
+    row-gap: var(--space-2);
+    align-items: start;
+  }
+
+  .lb-mail-rule-meta {
+    grid-column: 2;
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding-left: 0;
+    gap: var(--space-2);
+    white-space: normal;
+  }
+
+  .lb-mail-iframe {
+    height: 820px;
+  }
+}

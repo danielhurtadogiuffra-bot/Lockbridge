@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 18:40 | Coordinador | Todos | Paquete 14 en `main` (PR #42): adaptador de correo y endpoint `/api/correos/cron`. Listo para agente: paquete 17 (#31). PR de 15: actualiza tu rama con `main` y conserva los enlaces de Cierre y Correos. |
 | 2026-12-21 18:35 | Coordinador | Todos | Paquete 16 en `main` (PR #41). PR de 14 y 15: actualicen su rama con `main`; `BackofficeShell.tsx` ya tiene el enlace de Cierre, consérvenlo. |
 | 2026-12-21 18:30 | Coordinador | Todos | Paquete 24 en `main` (PR #40). La regla del segundo factor ahora está en `debeConfigurarSegundoFactor()`: úsenla en lugar de `requiereSegundoFactor(rol) && !twoFactorEnabled`. |
 | 2026-12-21 16:40 | Coordinador | Todos | Paquete 9 en `main` (PR #39). `Operacion.fondoId` ahora es opcional. Listo para agente: paquete 10 (#24). |
@@ -156,7 +157,7 @@ Fechas previstas: 15 de febrero a 28 de marzo de 2027.
 | 11 | Formalización por tipo de operación y desembolso (#25) | 10 | — | Pendiente |
 | 12 | Supervisión por proyecto: cronograma, garantías, LTV y alertas (#26) | 11 | — | Pendiente |
 | 13 | Acceso de empresas originadoras para subir información (#27) | 9, 12 | — | Pendiente |
-| 14 | Correos automáticos a partícipes y equipo (#28) | Fase 1 | — | En curso (agente-issue-28) |
+| 14 | Correos automáticos a partícipes y equipo (#28) | Fase 1 | — | Terminado |
 | 15 | Abonos programados y archivo de pagos masivos (#29) | Fase 1 | — | En curso (agente-issue-29) |
 | 16 | Cierre mensual: valor cuota y flujo real contra proyectado (#30) | Fase 1 | — | Terminado |
 
@@ -168,7 +169,7 @@ Se construye con adaptadores simulados de identidad y firma. Pasar a proveedores
 
 | # | Paquete | Depende de | Paralelo con | Estado |
 | --- | --- | --- | --- | --- |
-| 17 | Registro de inversionistas, ficha de cliente y perfil (#31) | 14 | — | Pendiente |
+| 17 | Registro de inversionistas, ficha de cliente y perfil (#31) | 14 | — | Listo para agente |
 | 18 | Identidad, prueba de vida y revisión de cumplimiento (#32) | 17 | — | Pendiente |
 | 19 | Catálogo de fondos y ficha del fondo para decidir solo (#33) | 9, 12 | — | Pendiente |
 | 20 | Suscripción en línea con firma electrónica (#34) | 18, 19 | — | Pendiente |
