@@ -11,6 +11,7 @@ export interface UsuarioAcceso {
   nombre?: string;
   rol: RolUsuario;
   twoFactorEnabled: boolean;
+  requiereCambioClave?: boolean;
   asignaciones: AsignacionFondoAcceso[];
 }
 
@@ -58,6 +59,10 @@ export function puede(
   fondoId?: string,
 ): boolean {
   if (!usuario) {
+    return false;
+  }
+
+  if (usuario.requiereCambioClave) {
     return false;
   }
 

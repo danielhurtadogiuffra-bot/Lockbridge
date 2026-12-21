@@ -21,6 +21,7 @@ interface EstadoSesion {
   autenticado: boolean;
   rol?: string;
   twoFactorEnabled?: boolean;
+  requiereCambioClave?: boolean;
   destinoPrincipal?: string;
 }
 
@@ -97,6 +98,12 @@ export function IngresarForm({ destinoInicial }: IngresarFormProps) {
       }
 
       const destinoFinal = resolverDestinoPermitido(destinoInicial, estado);
+      if (estado.requiereCambioClave) {
+        const params = new URLSearchParams({ destino: destinoFinal });
+        window.location.assign(`/cambiar-clave?${params.toString()}`);
+        return;
+      }
+
       if (requiereSegundoFactor(estado.rol) && !estado.twoFactorEnabled) {
         const params = new URLSearchParams({ configurar: "1", destino: destinoFinal });
         window.location.assign(`/segundo-factor?${params.toString()}`);

@@ -257,12 +257,13 @@ model User {
   image            String?
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
-  rol              RolUsuario        @default(INVERSIONISTA)
-  twoFactorEnabled Boolean?          @default(false)
-  sessions         Session[]
-  accounts         Account[]
-  twoFactors       TwoFactor[]
-  asignaciones     AsignacionFondo[]
+  rol                 RolUsuario        @default(INVERSIONISTA)
+  twoFactorEnabled    Boolean?          @default(false)
+  requiereCambioClave Boolean           @default(false) @map("requiere_cambio_clave")
+  sessions            Session[]
+  accounts            Account[]
+  twoFactors          TwoFactor[]
+  asignaciones        AsignacionFondo[]
 
   @@map("user")
 }
@@ -342,6 +343,27 @@ model AsignacionFondo {
   @@index([usuarioId])
   @@index([fondoId])
   @@map("asignaciones_fondo")
+}
+
+model InvitacionUsuario {
+  id                String     @id @default(cuid())
+  email             String
+  nombre            String
+  rol               RolUsuario
+  fondosIds         String[]   @default([]) @map("fondos_ids")
+  participeId       String?    @map("participe_id")
+  tokenHash         String     @unique @map("token_hash")
+  expiraEn          DateTime   @map("expira_en")
+  usadaEn           DateTime?  @map("usada_en")
+  revocadaEn        DateTime?  @map("revocada_en")
+  invitadoPorId     String     @map("invitado_por_id")
+  invitadoPorCorreo String     @map("invitado_por_correo")
+  usuarioCreadoId   String?    @map("usuario_creado_id")
+  createdAt         DateTime   @default(now()) @map("created_at")
+
+  @@index([email])
+  @@index([expiraEn])
+  @@map("invitaciones_usuario")
 }
 
 // === Documentos ===

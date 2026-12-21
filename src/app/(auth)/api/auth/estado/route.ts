@@ -23,6 +23,7 @@ export async function GET(request: Request) {
       autenticado: true,
       rol: usuario.rol,
       twoFactorEnabled: usuario.twoFactorEnabled,
+      requiereCambioClave: Boolean(usuario.requiereCambioClave),
       email: usuario.email ?? "",
       destinoPrincipal: portalPrincipalPorRol(usuario.rol),
     },
