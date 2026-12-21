@@ -150,13 +150,13 @@ Fechas previstas: 15 de febrero a 28 de marzo de 2027.
 | # | Paquete | Depende de | Paralelo con | Estado |
 | --- | --- | --- | --- | --- |
 | 9 | Originación por fondo: operaciones, solicitud de información y evaluación (#23) | Fase 1 | — | Terminado |
-| 10 | Comité de inversiones: presentación, sesiones y votación (#24) | 9 | — | Listo para agente |
+| 10 | Comité de inversiones: presentación, sesiones y votación (#24) | 9 | — | En curso (agente-issue-24) |
 | 11 | Formalización por tipo de operación y desembolso (#25) | 10 | — | Pendiente |
 | 12 | Supervisión por proyecto: cronograma, garantías, LTV y alertas (#26) | 11 | — | Pendiente |
 | 13 | Acceso de empresas originadoras para subir información (#27) | 9, 12 | — | Pendiente |
-| 14 | Correos automáticos a partícipes y equipo (#28) | Fase 1 | — | Listo para agente |
-| 15 | Abonos programados y archivo de pagos masivos (#29) | Fase 1 | — | Listo para agente |
-| 16 | Cierre mensual: valor cuota y flujo real contra proyectado (#30) | Fase 1 | — | Listo para agente |
+| 14 | Correos automáticos a partícipes y equipo (#28) | Fase 1 | — | En curso (agente-issue-28) |
+| 15 | Abonos programados y archivo de pagos masivos (#29) | Fase 1 | — | En curso (agente-issue-29) |
+| 16 | Cierre mensual: valor cuota y flujo real contra proyectado (#30) | Fase 1 | — | En curso (agente-issue-30) |
 
 ## Tablero · Fase 3 (Retail)
 
@@ -182,7 +182,7 @@ Las integraciones bancarias se construyen con adaptador simulado hasta elegir ba
 | 21 | Pagos por API bancaria (#35) | 15 | — | Pendiente |
 | 22 | Conciliación bancaria automática (#36) | 12, 15, 20 | — | Pendiente |
 | 23 | Memoria anual y reportes del fondo (#37) | 12, 16 | — | Pendiente |
-| 24 | Inicio de sesión con Microsoft 365 para el equipo (#38) | Fase 1 | — | Listo para agente |
+| 24 | Inicio de sesión con Microsoft 365 para el equipo (#38) | Fase 1 | — | En curso (agente-issue-38) |
 
 ## Registro de decisiones
 
