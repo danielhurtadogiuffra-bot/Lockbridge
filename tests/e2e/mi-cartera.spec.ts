@@ -56,7 +56,7 @@ async function asegurarUsuarioLucia(): Promise<void> {
           data: {
             id: LUCIA_ID,
             email: LUCIA_EMAIL,
-            name: "Lucía Paredes",
+            name: "Lucía Paredes Quispe",
             rol: "INVERSIONISTA",
             emailVerified: true,
             twoFactorEnabled: false,
@@ -75,6 +75,11 @@ async function asegurarUsuarioLucia(): Promise<void> {
     if (!usuario) {
       throw new Error(`No se pudo asegurar el usuario ficticio ${LUCIA_EMAIL}.`);
     }
+
+    await prisma.participe.update({
+      where: { id: "prt-02" },
+      data: { usuarioId: usuario.id },
+    });
 
     const cuentaExistente = await prisma.account.findFirst({
       where: {

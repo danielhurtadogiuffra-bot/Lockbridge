@@ -86,9 +86,9 @@ export default async function MiCarteraPage() {
     redirect("/acceso-denegado");
   }
 
-  const participe = await prisma.participe.findFirst({
+  const participe = await prisma.participe.findUnique({
     where: {
-      OR: [{ usuarioId: usuario.id }, ...(usuario.email ? [{ correo: usuario.email }] : [])],
+      usuarioId: usuario.id,
     },
     select: {
       id: true,
