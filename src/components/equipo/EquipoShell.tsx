@@ -40,6 +40,8 @@ function NavContenido({
   const enComite = pathname === "/equipo/comite" || pathname.startsWith("/equipo/comite/");
   const enFormalizacion =
     pathname === "/equipo/formalizacion" || pathname.startsWith("/equipo/formalizacion/");
+  const enSupervision =
+    pathname === "/equipo/supervision" || pathname.startsWith("/equipo/supervision/");
   const enResumen = pathname === "/equipo" || pathname === "/equipo/nueva-operacion";
   const fondoSeleccionado = enResumen ? (fondoQuery ?? fondos[0]?.id ?? SIN_FONDO_ID) : null;
 
@@ -118,11 +120,14 @@ function NavContenido({
         <span className="lb-eq-nav-link-title">Formalización</span>
       </Link>
 
-      <span className="lb-eq-nav-section">Próximos módulos</span>
-      <span className="lb-eq-nav-link--disabled" aria-disabled="true">
-        <span>Supervisión y tesorería</span>
-        <span className="lb-eq-soon">Próximamente</span>
-      </span>
+      <Link
+        href="/equipo/supervision"
+        className={enSupervision ? "lb-eq-nav-link lb-eq-nav-link--active" : "lb-eq-nav-link"}
+        aria-current={enSupervision ? "page" : undefined}
+        onClick={cerrarMenu}
+      >
+        <span className="lb-eq-nav-link-title">Supervisión</span>
+      </Link>
 
       {usuario.rol === "ADMIN" ? (
         <>

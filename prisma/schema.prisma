@@ -97,8 +97,10 @@ model Fondo {
   reportesMensuales ReporteMensual[]
   sesionesComite    SesionComite[]
   cierresMensuales  CierreMensual[]
-  flujosMensuales   FlujoMensual[]
-  corridasPagos     CorridaPagos[]
+  flujosMensuales          FlujoMensual[]
+  corridasPagos            CorridaPagos[]
+  configuracionSupervision ConfiguracionSupervisionFondo?
+  alertasSupervision       AlertaSupervision[]
 
   @@map("fondos")
 }
@@ -158,6 +160,11 @@ model Operacion {
   itemsFormalizacion      ItemFormalizacion[]
   expedienteFormalizacion ExpedienteFormalizacion?
   desembolso              Desembolso?
+  cuotasProyecto          CuotaProyecto[]
+  garantias               Garantia[]
+  reportesOriginador      ReporteOriginador[]
+  comentariosSupervision  ComentarioSupervision[]
+  alertasSupervision      AlertaSupervision[]
 
   @@index([fondoId])
   @@index([originadorId])
@@ -450,6 +457,7 @@ model Documento {
   presentacionesComite PresentacionComite[]
   actasComite          ActaComite[]
   itemsFormalizacion   ItemFormalizacion[]
+  reportesOriginador   ReporteOriginador[]
 
   @@unique([fondoId, codigoDocumento, version])
   @@index([fondoId, esActual])
@@ -1215,4 +1223,186 @@ model RevisionCumplimiento {
   @@index([fichaClienteId])
   @@index([verificacionId])
   @@map("revisiones_cumplimiento")
+}
+
+// === Supervisión por proyecto ===
+
+enum EstadoCuotaProyecto {
+  PENDIENTE
+  PAGADA
+  ATRASADA
+}
+
+enum TipoGarantiaProyecto {
+  HIPOTECA
+  GARANTIA_MOBILIARIA
+  FIDEICOMISO_TITULIZACION
+  FIDEICOMISO_FLUJOS
+  PAGARE
+  POLIZA_SEGURO
+  OTRA
+}
+
+enum EstadoGarantiaProyecto {
+  VIGENTE
+  INSCRITA_SUNARP
+  EN_CUSTODIA
+  POR_VENCER
+  VENCIDA
+  LIBERADA
+}
+
+enum EstadoRevisionReporteOriginador {
+  FALTANTE
+  POR_REVISAR
+  OBSERVADO
+  APROBADO
+}
+
+enum TipoAlertaSupervision {
+  CUOTA_ATRASADA
+  LTV_SOBRE_ALERTA
+  LTV_SOBRE_TOPE
+  VENCIMIENTO_30_DIAS
+  REPORTE_FALTANTE
+}
+
+enum EstadoAlertaSupervision {
+  ACTIVA
+  ATENDIDA
+}
+
+model ConfiguracionSupervisionFondo {
+  id                   String   @id @default(cuid())
+  fondoId              String   @unique @map("fondo_id")
+  ltvAlertaPct         Decimal  @default(65.00) @map("ltv_alerta_pct") @db.Decimal(5, 2)
+  ltvTopePct           Decimal  @default(75.00) @map("ltv_tope_pct") @db.Decimal(5, 2)
+  actualizadoPorId     String?  @map("actualizado_por_id")
+  actualizadoPorCorreo String?  @map("actualizado_por_correo")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  fondo Fondo @relation(fields: [fondoId], references: [id], onDelete: Cascade)
+
+  @@map("configuracion_supervision_fondo")
+}
+
+model CuotaProyecto {
+  id                  String              @id @default(cuid())
+  operacionId         String              @map("operacion_id")
+  numero              Int
+  fechaVencimiento    DateTime            @map("fecha_vencimiento")
+  capital             Decimal             @db.Decimal(18, 2)
+  interes             Decimal             @db.Decimal(18, 2)
+  moneda              Moneda
+  montoPagado         Decimal?            @map("monto_pagado") @db.Decimal(18, 2)
+  pagadoEn            DateTime?           @map("pagado_en")
+  referenciaPago      String?             @map("referencia_pago")
+  estado              EstadoCuotaProyecto @default(PENDIENTE)
+  registradoPorId     String?             @map("registrado_por_id")
+  registradoPorCorreo String?             @map("registrado_por_correo")
+  createdAt           DateTime            @default(now()) @map("created_at")
+  updatedAt           DateTime            @updatedAt @map("updated_at")
+
+  operacion Operacion @relation(fields: [operacionId], references: [id], onDelete: Cascade)
+
+  @@unique([operacionId, numero])
+  @@index([operacionId, fechaVencimiento])
+  @@index([estado])
+  @@map("cuotas_proyecto")
+}
+
+model Garantia {
+  id                    String                 @id @default(cuid())
+  operacionId           String                 @map("operacion_id")
+  tipo                  TipoGarantiaProyecto
+  titulo                String
+  detalle               String
+  moneda                Moneda?
+  valorDeclarado        Decimal?               @map("valor_declarado") @db.Decimal(18, 2)
+  tasacionVigente       Decimal?               @map("tasacion_vigente") @db.Decimal(18, 2)
+  fechaTasacion         DateTime?              @map("fecha_tasacion")
+  venceTasacionEn       DateTime?              @map("vence_tasacion_en")
+  vencePolizaORenuevaEn DateTime?              @map("vence_poliza_o_renueva_en")
+  estado                EstadoGarantiaProyecto @default(VIGENTE)
+  computaEnLtv          Boolean                @default(false) @map("computa_en_ltv")
+  actualizadoPorId      String?                @map("actualizado_por_id")
+  actualizadoPorCorreo  String?                @map("actualizado_por_correo")
+  createdAt             DateTime               @default(now()) @map("created_at")
+  updatedAt             DateTime               @updatedAt @map("updated_at")
+
+  operacion Operacion @relation(fields: [operacionId], references: [id], onDelete: Cascade)
+
+  @@index([operacionId])
+  @@index([estado])
+  @@map("garantias")
+}
+
+model ReporteOriginador {
+  id                  String                          @id @default(cuid())
+  operacionId         String                          @map("operacion_id")
+  periodo             String
+  nombre              String
+  subidoPorNombre     String?                         @map("subido_por_nombre")
+  subidoPorId         String?                         @map("subido_por_id")
+  documentoId         String?                         @map("documento_id")
+  estadoRevision      EstadoRevisionReporteOriginador @default(POR_REVISAR) @map("estado_revision")
+  observacionRevision String?                         @map("observacion_revision")
+  revisadoPorId       String?                         @map("revisado_por_id")
+  revisadoPorCorreo   String?                         @map("revisado_por_correo")
+  revisadoEn          DateTime?                       @map("revisado_en")
+  createdAt           DateTime                        @default(now()) @map("created_at")
+  updatedAt           DateTime                        @updatedAt @map("updated_at")
+
+  operacion Operacion  @relation(fields: [operacionId], references: [id], onDelete: Cascade)
+  documento Documento? @relation(fields: [documentoId], references: [id], onDelete: SetNull)
+
+  @@index([operacionId, periodo])
+  @@index([estadoRevision])
+  @@map("reportes_originador")
+}
+
+model ComentarioSupervision {
+  id                         String   @id @default(cuid())
+  operacionId                String   @map("operacion_id")
+  mes                        String
+  texto                      String   @db.Text
+  avanceObraPct              Decimal? @map("avance_obra_pct") @db.Decimal(5, 2)
+  unidadesVendidasPct        Decimal? @map("unidades_vendidas_pct") @db.Decimal(5, 2)
+  cobranzaVentasPct          Decimal? @map("cobranza_ventas_pct") @db.Decimal(5, 2)
+  esHechoRelevantePublicable Boolean  @default(false) @map("es_hecho_relevante_publicable")
+  tituloHechoRelevante       String?  @map("titulo_hecho_relevante")
+  autorId                    String   @map("autor_id")
+  autorNombre                String   @map("autor_nombre")
+  autorCorreo                String   @map("autor_correo")
+  createdAt                  DateTime @default(now()) @map("created_at")
+  updatedAt                  DateTime @updatedAt @map("updated_at")
+
+  operacion Operacion @relation(fields: [operacionId], references: [id], onDelete: Cascade)
+
+  @@index([operacionId, mes])
+  @@index([esHechoRelevantePublicable])
+  @@map("comentarios_supervision")
+}
+
+model AlertaSupervision {
+  id          String                  @id @default(cuid())
+  fondoId     String                  @map("fondo_id")
+  operacionId String                  @map("operacion_id")
+  tipo        TipoAlertaSupervision
+  claveUnica  String                  @unique @map("clave_unica")
+  mensaje     String
+  severidad   String
+  estado      EstadoAlertaSupervision @default(ACTIVA)
+  detectadaEn DateTime                @default(now()) @map("detectada_en")
+  resueltaEn  DateTime?               @map("resuelta_en")
+  updatedAt   DateTime                @updatedAt @map("updated_at")
+
+  fondo     Fondo     @relation(fields: [fondoId], references: [id], onDelete: Cascade)
+  operacion Operacion @relation(fields: [operacionId], references: [id], onDelete: Cascade)
+
+  @@index([fondoId, estado])
+  @@index([operacionId, estado])
+  @@index([tipo])
+  @@map("alertas_supervision")
 }
