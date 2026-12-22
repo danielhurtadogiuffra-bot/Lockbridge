@@ -1,3 +1,4 @@
+import type { RolUsuario } from "../../lib/acceso";
 import type {
   EstadoEnvioCorreoCodigo,
   PlantillaCorreoCodigo,
@@ -8,7 +9,7 @@ import type {
 export interface ActorCorreo {
   id: string;
   email?: string | null;
-  rol: "ADMIN" | "BACKOFFICE" | "INVERSIONES" | "COMITE" | "INVERSIONISTA";
+  rol: RolUsuario;
   twoFactorEnabled: boolean;
   requiereCambioClave?: boolean;
 }

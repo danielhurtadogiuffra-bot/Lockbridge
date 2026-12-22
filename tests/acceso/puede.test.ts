@@ -27,6 +27,7 @@ describe("política de roles y portales", () => {
     expect(requiereSegundoFactor("INVERSIONES")).toBe(true);
     expect(requiereSegundoFactor("COMITE")).toBe(true);
     expect(requiereSegundoFactor("INVERSIONISTA")).toBe(false);
+    expect(requiereSegundoFactor("EMPRESA")).toBe(false);
   });
 
   it("permite desactivar el segundo factor con SEGUNDO_FACTOR_OBLIGATORIO=false", () => {
@@ -53,22 +54,30 @@ describe("política de roles y portales", () => {
     expect(portalPrincipalPorRol("COMITE")).toBe("/equipo");
     expect(portalPrincipalPorRol("BACKOFFICE")).toBe("/backoffice");
     expect(portalPrincipalPorRol("ADMIN")).toBe("/backoffice");
+    expect(portalPrincipalPorRol("EMPRESA")).toBe("/empresa");
   });
 
   it("restringe los roles permitidos por portal", () => {
     expect(rolesPermitidosParaPortal("inversionista")).toEqual(["INVERSIONISTA"]);
     expect(rolesPermitidosParaPortal("equipo")).toEqual(["INVERSIONES", "COMITE", "ADMIN"]);
     expect(rolesPermitidosParaPortal("backoffice")).toEqual(["BACKOFFICE", "ADMIN"]);
+    expect(rolesPermitidosParaPortal("empresa")).toEqual(["EMPRESA"]);
 
     expect(puedeAccederPortal("INVERSIONISTA", "inversionista")).toBe(true);
     expect(puedeAccederPortal("INVERSIONISTA", "equipo")).toBe(false);
     expect(puedeAccederPortal("INVERSIONISTA", "backoffice")).toBe(false);
+    expect(puedeAccederPortal("INVERSIONISTA", "empresa")).toBe(false);
+    expect(puedeAccederPortal("EMPRESA", "empresa")).toBe(true);
+    expect(puedeAccederPortal("EMPRESA", "inversionista")).toBe(false);
+    expect(puedeAccederPortal("EMPRESA", "equipo")).toBe(false);
+    expect(puedeAccederPortal("EMPRESA", "backoffice")).toBe(false);
     expect(puedeAccederPortal("COMITE", "equipo")).toBe(true);
     expect(puedeAccederPortal("INVERSIONES", "backoffice")).toBe(false);
     expect(puedeAccederPortal("BACKOFFICE", "inversionista")).toBe(false);
     expect(puedeAccederPortal("ADMIN", "backoffice")).toBe(true);
     expect(puedeAccederPortal("ADMIN", "equipo")).toBe(true);
     expect(puedeAccederPortal("ADMIN", "inversionista")).toBe(false);
+    expect(puedeAccederPortal("ADMIN", "empresa")).toBe(false);
   });
 
   it("resuelve el portal a partir de la ruta", () => {
@@ -77,6 +86,9 @@ describe("política de roles y portales", () => {
     expect(resolverPortalDeRuta("/equipo")).toBe("equipo");
     expect(resolverPortalDeRuta("/equipo/comite")).toBe("equipo");
     expect(resolverPortalDeRuta("/backoffice/fondos")).toBe("backoffice");
+    expect(resolverPortalDeRuta("/empresa")).toBe("empresa");
+    expect(resolverPortalDeRuta("/empresa/operaciones/op-1")).toBe("empresa");
+    expect(resolverPortalDeRuta("/empresas")).toBeNull();
     expect(resolverPortalDeRuta("/ingresar")).toBeNull();
     expect(resolverPortalDeRuta("/inversionistas")).toBeNull();
   });
@@ -98,6 +110,7 @@ describe("puede(usuario, accion, fondoId?)", () => {
     "portal:inversionista",
     "portal:equipo",
     "portal:backoffice",
+    "portal:empresa",
     "fondo:ver",
     "fondo:evaluar",
     "fondo:votar_comite",

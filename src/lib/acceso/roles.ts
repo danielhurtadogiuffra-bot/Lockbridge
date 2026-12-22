@@ -4,6 +4,7 @@ export const ROLES_USUARIO = [
   "INVERSIONES",
   "COMITE",
   "INVERSIONISTA",
+  "EMPRESA",
 ] as const;
 
 export type RolUsuario = (typeof ROLES_USUARIO)[number];
@@ -17,7 +18,7 @@ export const ROLES_INTERNOS = [
 
 export type RolInterno = (typeof ROLES_INTERNOS)[number];
 
-export type PortalId = "inversionista" | "equipo" | "backoffice";
+export type PortalId = "inversionista" | "equipo" | "backoffice" | "empresa";
 
 export interface OpcionesSegundoFactor {
   autenticadoConMicrosoft?: boolean;
@@ -29,12 +30,14 @@ export const ETIQUETA_ROL: Record<RolUsuario, string> = {
   INVERSIONES: "Inversiones",
   COMITE: "Comité de inversiones",
   INVERSIONISTA: "Inversionista",
+  EMPRESA: "Empresa originadora",
 };
 
 const ROLES_POR_PORTAL: Record<PortalId, readonly RolUsuario[]> = {
   inversionista: ["INVERSIONISTA"],
   equipo: ["INVERSIONES", "COMITE", "ADMIN"],
   backoffice: ["BACKOFFICE", "ADMIN"],
+  empresa: ["EMPRESA"],
 };
 
 const CONJUNTO_ROLES_USUARIO = new Set<string>(ROLES_USUARIO);
@@ -77,6 +80,8 @@ export function portalPrincipalPorRol(rol: RolUsuario): string {
     case "BACKOFFICE":
     case "ADMIN":
       return "/backoffice";
+    case "EMPRESA":
+      return "/empresa";
   }
 }
 
@@ -97,6 +102,9 @@ export function resolverPortalDeRuta(pathname: string): PortalId | null {
   }
   if (pathname === "/backoffice" || pathname.startsWith("/backoffice/")) {
     return "backoffice";
+  }
+  if (pathname === "/empresa" || pathname.startsWith("/empresa/")) {
+    return "empresa";
   }
   return null;
 }

@@ -396,6 +396,9 @@ describe("matriz completa de segundo factor: rol Ã— SEGUNDO_FACTOR_OBLIGATORIO Ã
     if (rol === "INVERSIONISTA") {
       return "portal:inversionista" as const;
     }
+    if (rol === "EMPRESA") {
+      return "portal:empresa" as const;
+    }
     if (rol === "INVERSIONES" || rol === "COMITE") {
       return "portal:equipo" as const;
     }
@@ -433,7 +436,9 @@ describe("matriz completa de segundo factor: rol Ã— SEGUNDO_FACTOR_OBLIGATORIO Ã
       };
 
       expect(puede(usuario, accionPortalDeRol(rol))).toBe(!esperadoDebeConfigurar);
-      expect(puede(usuario, "fondo:ver", "fnd-1")).toBe(!esperadoDebeConfigurar);
+      expect(puede(usuario, "fondo:ver", "fnd-1")).toBe(
+        rol === "EMPRESA" ? false : !esperadoDebeConfigurar,
+      );
     },
   );
 });

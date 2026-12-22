@@ -48,6 +48,14 @@ export interface ParticipeResumenUsuario {
   usuarioId: string | null;
 }
 
+export interface OriginadorResumenUsuario {
+  id: string;
+  razonSocial: string;
+  ruc: string;
+  contactoNombre: string;
+  usuarioId: string | null;
+}
+
 export interface AsignacionUsuarioDb {
   fondoId: string;
   rol: RolUsuario;
@@ -60,6 +68,7 @@ export interface InvitacionRegistroDb {
   rol: RolUsuario;
   fondosIds: string[];
   participeId: string | null;
+  originadorId: string | null;
   tokenHash: string;
   expiraEn: Date;
   usadaEn: Date | null;
@@ -85,6 +94,11 @@ export interface UsuarioPanelItem {
     correo: string;
     documentoEnmascarado: string;
   } | null;
+  originador: {
+    id: string;
+    razonSocial: string;
+    ruc: string;
+  } | null;
 }
 
 export interface InvitacionPanelItem {
@@ -96,6 +110,8 @@ export interface InvitacionPanelItem {
   fondosEtiquetas: string[];
   participeId: string | null;
   participeNombre: string | null;
+  originadorId: string | null;
+  originadorNombre: string | null;
   expiraEn: string;
   usadaEn: string | null;
   revocadaEn: string | null;
@@ -109,6 +125,7 @@ export interface PanelUsuariosRespuesta {
   invitaciones: InvitacionPanelItem[];
   fondosDisponibles: FondoResumenUsuario[];
   participes: ParticipeResumenUsuario[];
+  originadores: OriginadorResumenUsuario[];
 }
 
 export type ConsultaInvitacionRespuesta =
@@ -147,6 +164,7 @@ export interface InvitarUsuarioEntrada {
   rol: RolUsuario;
   fondosIds?: string[];
   participeId?: string | null;
+  originadorId?: string | null;
   baseUrl: string;
   ipAddress?: string | null;
 }
@@ -177,6 +195,7 @@ export interface ActivarInvitacionResultado {
   rol: RolUsuario;
   requiereSegundoFactor: boolean;
   participeVinculadoId: string | null;
+  originadorVinculadoId: string | null;
 }
 
 export interface RevocarInvitacionEntrada {
@@ -232,10 +251,16 @@ export interface RepositorioUsuariosTx {
   buscarParticipePorId(id: string): Promise<ParticipeResumenUsuario | null>;
   buscarParticipePorUsuarioId(usuarioId: string): Promise<ParticipeResumenUsuario | null>;
   actualizarUsuarioIdParticipe(participeId: string, usuarioId: string | null): Promise<void>;
+  buscarOriginadorPorId(id: string): Promise<OriginadorResumenUsuario | null>;
+  vincularOriginadorSiDisponible(originadorId: string, usuarioId: string): Promise<boolean>;
   buscarInvitacionPorId(id: string): Promise<InvitacionRegistroDb | null>;
   buscarInvitacionPorTokenHash(tokenHash: string): Promise<InvitacionRegistroDb | null>;
   buscarInvitacionPendientePorParticipe(
     participeId: string,
+    ahora: Date,
+  ): Promise<InvitacionRegistroDb | null>;
+  buscarInvitacionPendientePorOriginador(
+    originadorId: string,
     ahora: Date,
   ): Promise<InvitacionRegistroDb | null>;
   revocarInvitacionesPendientesPorEmail(email: string, ahora: Date): Promise<number>;
@@ -246,6 +271,7 @@ export interface RepositorioUsuariosTx {
     rol: RolUsuario;
     fondosIds: string[];
     participeId: string | null;
+    originadorId: string | null;
     tokenHash: string;
     expiraEn: Date;
     invitadoPorId: string;
@@ -267,11 +293,13 @@ export interface RepositorioUsuarios {
       UsuarioRegistroDb & {
         asignaciones: AsignacionUsuarioDb[];
         participe: ParticipeResumenUsuario | null;
+        originador: OriginadorResumenUsuario | null;
       }
     >
   >;
   listarInvitaciones(): Promise<InvitacionRegistroDb[]>;
   listarFondos(): Promise<FondoResumenUsuario[]>;
   listarParticipes(): Promise<ParticipeResumenUsuario[]>;
+  listarOriginadores(): Promise<OriginadorResumenUsuario[]>;
   buscarInvitacionPorTokenHash(tokenHash: string): Promise<InvitacionRegistroDb | null>;
 }

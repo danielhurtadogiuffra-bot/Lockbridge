@@ -20,6 +20,7 @@ export type AccionAcceso =
   | "portal:inversionista"
   | "portal:equipo"
   | "portal:backoffice"
+  | "portal:empresa"
   | "fondo:ver"
   | "fondo:evaluar"
   | "fondo:votar_comite"
@@ -88,6 +89,8 @@ export function puede(
       return puedeAccederPortal(usuario.rol, "equipo");
     case "portal:backoffice":
       return puedeAccederPortal(usuario.rol, "backoffice");
+    case "portal:empresa":
+      return puedeAccederPortal(usuario.rol, "empresa");
     case "auditoria:ver":
       return usuario.rol === "ADMIN";
     case "fondo:ver":

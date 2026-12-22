@@ -48,6 +48,7 @@ export async function POST(request: Request) {
         ? datos.fondosIds.filter((item): item is string => typeof item === "string")
         : [],
       participeId: typeof datos.participeId === "string" ? datos.participeId : null,
+      originadorId: typeof datos.originadorId === "string" ? datos.originadorId : null,
       baseUrl: resolverBaseUrlSolicitud(request),
       ipAddress: obtenerIpSolicitud(request),
     });

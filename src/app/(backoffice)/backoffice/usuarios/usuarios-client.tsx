@@ -52,6 +52,7 @@ function varianteRol(rol: RolUsuario): LbBadgeVariant {
     case "COMITE":
       return "warning";
     case "INVERSIONISTA":
+    case "EMPRESA":
       return "neutral";
   }
 }
@@ -86,7 +87,7 @@ function etiquetaSeguridad(usuario: UsuarioPanelItem): { texto: string; variante
   if (usuario.requiereCambioClave) {
     return { texto: "Cambio de clave pendiente", variante: "warning" };
   }
-  if (usuario.rol === "INVERSIONISTA") {
+  if (usuario.rol === "INVERSIONISTA" || usuario.rol === "EMPRESA") {
     return { texto: "Acceso estándar", variante: "neutral" };
   }
   if (usuario.twoFactorEnabled) {
@@ -102,6 +103,7 @@ export function UsuariosClient({ datosIniciales }: UsuariosClientProps) {
   const [rol, setRol] = useState<RolUsuario>("INVERSIONISTA");
   const [fondosIds, setFondosIds] = useState<string[]>([]);
   const [participeId, setParticipeId] = useState("");
+  const [originadorId, setOriginadorId] = useState("");
   const [enviandoInvitacion, setEnviandoInvitacion] = useState(false);
   const [errorInvitacion, setErrorInvitacion] = useState<string | null>(null);
   const [mensajeGlobal, setMensajeGlobal] = useState<string | null>(null);
@@ -145,6 +147,11 @@ export function UsuariosClient({ datosIniciales }: UsuariosClientProps) {
     setMensajeGlobal(null);
     setCopiado(false);
 
+    if (rol === "EMPRESA" && !originadorId) {
+      setErrorInvitacion("Selecciona el originador al que pertenecerá este usuario.");
+      return;
+    }
+
     setEnviandoInvitacion(true);
     try {
       const respuesta = await fetch("/backoffice/usuarios/api/invitar", {
@@ -154,8 +161,9 @@ export function UsuariosClient({ datosIniciales }: UsuariosClientProps) {
           nombre,
           email,
           rol,
-          fondosIds: rol === "INVERSIONISTA" ? [] : fondosIds,
+          fondosIds: rol === "INVERSIONISTA" || rol === "EMPRESA" ? [] : fondosIds,
           participeId: rol === "INVERSIONISTA" && participeId ? participeId : null,
+          originadorId: rol === "EMPRESA" && originadorId ? originadorId : null,
         }),
       });
 
@@ -170,6 +178,7 @@ export function UsuariosClient({ datosIniciales }: UsuariosClientProps) {
       setEmail("");
       setFondosIds([]);
       setParticipeId("");
+      setOriginadorId("");
       setMensajeGlobal(
         `Invitación creada para ${payload.invitacion.nombre}. Copia el enlace de un solo uso y compártelo por un canal seguro.`,
       );
@@ -337,8 +346,13 @@ export function UsuariosClient({ datosIniciales }: UsuariosClientProps) {
                   setRol(nuevoRol);
                   if (nuevoRol === "INVERSIONISTA") {
                     setFondosIds([]);
+                    setOriginadorId("");
+                  } else if (nuevoRol === "EMPRESA") {
+                    setFondosIds([]);
+                    setParticipeId("");
                   } else {
                     setParticipeId("");
+                    setOriginadorId("");
                   }
                 }}
               >
@@ -371,9 +385,37 @@ export function UsuariosClient({ datosIniciales }: UsuariosClientProps) {
                 </select>
               </LbField>
             ) : null}
+
+            {rol === "EMPRESA" ? (
+              <LbField
+                id="inv-originador"
+                label="Originador"
+                hint="Cada empresa originadora se vincula exclusivamente por Originador.usuarioId."
+                required
+              >
+                <select
+                  id="inv-originador"
+                  className="lb-usr-select"
+                  value={originadorId}
+                  onChange={(evento) => setOriginadorId(evento.target.value)}
+                  required
+                >
+                  <option value="">Selecciona un originador</option>
+                  {datosIniciales.originadores.map((originador) => {
+                    const ocupado = Boolean(originador.usuarioId);
+                    return (
+                      <option key={originador.id} value={originador.id} disabled={ocupado}>
+                        {originador.razonSocial} · RUC {originador.ruc}
+                        {ocupado ? " · ya tiene usuario" : ""}
+                      </option>
+                    );
+                  })}
+                </select>
+              </LbField>
+            ) : null}
           </div>
 
-          {rol !== "INVERSIONISTA" ? (
+          {rol !== "INVERSIONISTA" && rol !== "EMPRESA" ? (
             <fieldset className="lb-usr-fieldset">
               <legend className="lb-usr-legend">
                 Fondos asignados {rol === "ADMIN" ? "(opcional para Administración)" : ""}
@@ -526,6 +568,12 @@ export function UsuariosClient({ datosIniciales }: UsuariosClientProps) {
                             {guardandoUsuarioId === usuario.id ? "Guardando..." : "Guardar vínculo"}
                           </LbButton>
                         </div>
+                      ) : usuario.rol === "EMPRESA" ? (
+                        <span className="lb-usr-subtext">
+                          {usuario.originador
+                            ? `${usuario.originador.razonSocial} (RUC ${usuario.originador.ruc})`
+                            : "Sin originador vinculado"}
+                        </span>
                       ) : usuario.rol === "ADMIN" && usuario.fondos.length === 0 ? (
                         <span className="lb-usr-muted">Acceso a todos los fondos</span>
                       ) : usuario.fondos.length === 0 ? (
@@ -598,6 +646,10 @@ export function UsuariosClient({ datosIniciales }: UsuariosClientProps) {
                     {invitacion.rol === "INVERSIONISTA" ? (
                       <span className="lb-usr-subtext">
                         {invitacion.participeNombre ?? "Partícipe pendiente"}
+                      </span>
+                    ) : invitacion.rol === "EMPRESA" ? (
+                      <span className="lb-usr-subtext">
+                        {invitacion.originadorNombre ?? "Originador pendiente"}
                       </span>
                     ) : invitacion.fondosEtiquetas.length > 0 ? (
                       <span className="lb-usr-subtext">

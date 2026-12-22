@@ -8,6 +8,7 @@ import {
   type EventoAuditoriaNuevo,
   type FondoResumenUsuario,
   type InvitacionRegistroDb,
+  type OriginadorResumenUsuario,
   type ParticipeResumenUsuario,
   type RepositorioUsuarios,
   type RepositorioUsuariosTx,
@@ -40,6 +41,28 @@ function crearEntornoMemoria() {
         nombre: "Lucía Paredes",
         correo: "lucia@ejemplo.pe",
         documentoEnmascarado: "DNI ····5678",
+        usuarioId: null,
+      },
+    ],
+  ]);
+  const originadores = new Map<string, OriginadorResumenUsuario>([
+    [
+      "orig-1",
+      {
+        id: "orig-1",
+        razonSocial: "Constructora Ejemplo SAC",
+        ruc: "20601234561",
+        contactoNombre: "Martín Ríos",
+        usuarioId: null,
+      },
+    ],
+    [
+      "orig-2",
+      {
+        id: "orig-2",
+        razonSocial: "Logística Sur SAC",
+        ruc: "20609876542",
+        contactoNombre: "Ana Torres",
         usuarioId: null,
       },
     ],
@@ -108,6 +131,17 @@ function crearEntornoMemoria() {
         participes.set(participeId, { ...p, usuarioId });
       }
     },
+    async buscarOriginadorPorId(id) {
+      return originadores.get(id) ?? null;
+    },
+    async vincularOriginadorSiDisponible(originadorId, usuarioId) {
+      const orig = originadores.get(originadorId);
+      if (!orig || orig.usuarioId !== null) {
+        return false;
+      }
+      originadores.set(originadorId, { ...orig, usuarioId });
+      return true;
+    },
     async buscarInvitacionPorId(id) {
       return invitaciones.get(id) ?? null;
     },
@@ -121,6 +155,19 @@ function crearEntornoMemoria() {
       for (const inv of invitaciones.values()) {
         if (
           inv.participeId === participeId &&
+          !inv.usadaEn &&
+          !inv.revocadaEn &&
+          inv.expiraEn.getTime() > ahora.getTime()
+        ) {
+          return inv;
+        }
+      }
+      return null;
+    },
+    async buscarInvitacionPendientePorOriginador(originadorId, ahora) {
+      for (const inv of invitaciones.values()) {
+        if (
+          inv.originadorId === originadorId &&
           !inv.usadaEn &&
           !inv.revocadaEn &&
           inv.expiraEn.getTime() > ahora.getTime()
@@ -183,6 +230,7 @@ function crearEntornoMemoria() {
           .filter((a) => a.usuarioId === u.id)
           .map(({ fondoId, rol }) => ({ fondoId, rol })),
         participe: Array.from(participes.values()).find((p) => p.usuarioId === u.id) ?? null,
+        originador: Array.from(originadores.values()).find((o) => o.usuarioId === u.id) ?? null,
       }));
     },
     async listarInvitaciones() {
@@ -193,6 +241,9 @@ function crearEntornoMemoria() {
     },
     async listarParticipes() {
       return Array.from(participes.values());
+    },
+    async listarOriginadores() {
+      return Array.from(originadores.values());
     },
     async buscarInvitacionPorTokenHash(tokenHash) {
       return tx.buscarInvitacionPorTokenHash(tokenHash);
@@ -221,6 +272,7 @@ function crearEntornoMemoria() {
     passwords,
     asignaciones,
     participes,
+    originadores,
     invitaciones,
     auditoria,
     adminActor,
@@ -440,5 +492,90 @@ describe("servicio de usuarios, primer admin e invitaciones del piloto", () => {
     expect(env.participes.get("prt-1")?.usuarioId).toBeNull();
     expect(env.participes.get("prt-2")?.usuarioId).toBe(u1.usuarioId);
     expect(env.auditoria.map((e) => e.action)).toContain("PARTICIPE_DESVINCULADO");
+  });
+
+  it("exige originador al invitar rol EMPRESA, vincula Originador.usuarioId al activar y rechaza colisión con 409", async () => {
+    const env = crearEntornoMemoria();
+
+    // Rechaza invitación EMPRESA sin originadorId
+    await expect(
+      env.servicio.invitarUsuario({
+        actor: env.adminActor,
+        email: "sinorig@norte.pe",
+        nombre: "Martín Ríos",
+        rol: "EMPRESA",
+        baseUrl: "https://app.lockbridge.pe",
+      }),
+    ).rejects.toMatchObject({ status: 400, codigo: "ORIGINADOR_REQUERIDO" });
+
+    // Invitación válida con originadorId (ignora fondosIds)
+    const { enlaceActivacion } = await env.servicio.invitarUsuario({
+      actor: env.adminActor,
+      email: "martin@norte.pe",
+      nombre: "Martín Ríos",
+      rol: "EMPRESA",
+      fondosIds: ["fnd-1"],
+      originadorId: "orig-1",
+      baseUrl: "https://app.lockbridge.pe",
+    });
+
+    const token = new URL(enlaceActivacion).searchParams.get("token") ?? "";
+
+    // Impide reservar el mismo originador en otra invitación pendiente
+    await expect(
+      env.servicio.invitarUsuario({
+        actor: env.adminActor,
+        email: "otro@norte.pe",
+        nombre: "Otro Contacto",
+        rol: "EMPRESA",
+        originadorId: "orig-1",
+        baseUrl: "https://app.lockbridge.pe",
+      }),
+    ).rejects.toMatchObject({ status: 409, codigo: "ORIGINADOR_RESERVADO" });
+
+    // Activación vincula Originador.usuarioId atómicamente y registra auditoría
+    const activacion = await env.servicio.activarInvitacion({
+      token,
+      password: "ClaveEmpresaSegura1",
+    });
+
+    expect(activacion.rol).toBe("EMPRESA");
+    expect(activacion.requiereSegundoFactor).toBe(false);
+    expect(activacion.originadorVinculadoId).toBe("orig-1");
+    expect(env.originadores.get("orig-1")?.usuarioId).toBe(activacion.usuarioId);
+    expect(env.asignaciones).toHaveLength(0);
+    expect(env.auditoria.map((e) => e.action)).toContain("ORIGINADOR_VINCULADO");
+
+    // Impide invitar un segundo usuario al originador ya vinculado
+    await expect(
+      env.servicio.invitarUsuario({
+        actor: env.adminActor,
+        email: "segundo@norte.pe",
+        nombre: "Segundo Contacto",
+        rol: "EMPRESA",
+        originadorId: "orig-1",
+        baseUrl: "https://app.lockbridge.pe",
+      }),
+    ).rejects.toMatchObject({ status: 409, codigo: "ORIGINADOR_YA_VINCULADO" });
+
+    // Carrera en activación: si el originador se vincula antes de activar, devuelve 409
+    const invCarrera = await env.servicio.invitarUsuario({
+      actor: env.adminActor,
+      email: "sofia@sur.pe",
+      nombre: "Sofía Vega",
+      rol: "EMPRESA",
+      originadorId: "orig-2",
+      baseUrl: "https://app.lockbridge.pe",
+    });
+    const tokenCarrera = new URL(invCarrera.enlaceActivacion).searchParams.get("token") ?? "";
+    const orig2 = env.originadores.get("orig-2")!;
+    env.originadores.set("orig-2", { ...orig2, usuarioId: "usr-otro" });
+
+    await expect(
+      env.servicio.activarInvitacion({
+        token: tokenCarrera,
+        password: "ClaveEmpresaSegura2",
+      }),
+    ).rejects.toMatchObject({ status: 409, codigo: "ORIGINADOR_YA_VINCULADO" });
   });
 });
