@@ -38,6 +38,8 @@ function NavContenido({
 
   const enBandeja = pathname === "/equipo/bandeja";
   const enComite = pathname === "/equipo/comite" || pathname.startsWith("/equipo/comite/");
+  const enFormalizacion =
+    pathname === "/equipo/formalizacion" || pathname.startsWith("/equipo/formalizacion/");
   const enResumen = pathname === "/equipo" || pathname === "/equipo/nueva-operacion";
   const fondoSeleccionado = enResumen ? (fondoQuery ?? fondos[0]?.id ?? SIN_FONDO_ID) : null;
 
@@ -105,6 +107,15 @@ function NavContenido({
         onClick={cerrarMenu}
       >
         <span className="lb-eq-nav-link-title">Comités</span>
+      </Link>
+
+      <Link
+        href="/equipo/formalizacion"
+        className={enFormalizacion ? "lb-eq-nav-link lb-eq-nav-link--active" : "lb-eq-nav-link"}
+        aria-current={enFormalizacion ? "page" : undefined}
+        onClick={cerrarMenu}
+      >
+        <span className="lb-eq-nav-link-title">Formalización</span>
       </Link>
 
       <span className="lb-eq-nav-section">Próximos módulos</span>
