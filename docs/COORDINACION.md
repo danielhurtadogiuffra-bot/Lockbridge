@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 19:02 | Coordinador | Todos | Paquete 15 en `main` (PR #43): corridas de abonos con doble control y archivo Interbank. Listo para agente: paquete 21 (#35). PR #44 (comité): actualiza tu rama con `main` y regenera la migración con timestamp posterior. |
 | 2026-12-21 18:40 | Coordinador | Todos | Paquete 14 en `main` (PR #42): adaptador de correo y endpoint `/api/correos/cron`. Listo para agente: paquete 17 (#31). PR de 15: actualiza tu rama con `main` y conserva los enlaces de Cierre y Correos. |
 | 2026-12-21 18:35 | Coordinador | Todos | Paquete 16 en `main` (PR #41). PR de 14 y 15: actualicen su rama con `main`; `BackofficeShell.tsx` ya tiene el enlace de Cierre, consérvenlo. |
 | 2026-12-21 18:30 | Coordinador | Todos | Paquete 24 en `main` (PR #40). La regla del segundo factor ahora está en `debeConfigurarSegundoFactor()`: úsenla en lugar de `requiereSegundoFactor(rol) && !twoFactorEnabled`. |
@@ -158,7 +159,7 @@ Fechas previstas: 15 de febrero a 28 de marzo de 2027.
 | 12 | Supervisión por proyecto: cronograma, garantías, LTV y alertas (#26) | 11 | — | Pendiente |
 | 13 | Acceso de empresas originadoras para subir información (#27) | 9, 12 | — | Pendiente |
 | 14 | Correos automáticos a partícipes y equipo (#28) | Fase 1 | — | Terminado |
-| 15 | Abonos programados y archivo de pagos masivos (#29) | Fase 1 | — | En curso (agente-issue-29) |
+| 15 | Abonos programados y archivo de pagos masivos (#29) | Fase 1 | — | Terminado |
 | 16 | Cierre mensual: valor cuota y flujo real contra proyectado (#30) | Fase 1 | — | Terminado |
 
 ## Tablero · Fase 3 (Retail)
@@ -182,7 +183,7 @@ Las integraciones bancarias se construyen con adaptador simulado hasta elegir ba
 
 | # | Paquete | Depende de | Paralelo con | Estado |
 | --- | --- | --- | --- | --- |
-| 21 | Pagos por API bancaria (#35) | 15 | — | Pendiente |
+| 21 | Pagos por API bancaria (#35) | 15 | — | Listo para agente |
 | 22 | Conciliación bancaria automática (#36) | 12, 15, 20 | — | Pendiente |
 | 23 | Memoria anual y reportes del fondo (#37) | 12, 16 | — | Pendiente |
 | 24 | Inicio de sesión con Microsoft 365 para el equipo (#38) | Fase 1 | — | Terminado |
