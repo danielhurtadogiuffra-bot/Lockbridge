@@ -1,0 +1,308 @@
+/* Estilos de rutas públicas de registro y verificación de correo.
+ * Solo consume variables semánticas definidas en src/styles/tokens.css.
+ */
+
+.lb-pub-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+.lb-pub-header {
+  background: var(--color-navy);
+  padding: var(--space-4) var(--space-8);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  border-bottom: 3px solid var(--color-accent);
+}
+
+.lb-pub-brand {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.lb-pub-header-logo {
+  height: 36px;
+  width: auto;
+  display: block;
+}
+
+.lb-pub-header-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.lb-pub-header-link {
+  color: var(--color-ink-inverse-2);
+  font-size: var(--text-body-sm-size);
+  line-height: var(--text-body-sm-line-height);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+}
+
+.lb-pub-header-link:hover {
+  color: var(--color-ink-inverse);
+  text-decoration: underline;
+}
+
+.lb-pub-header-link:focus-visible,
+.lb-pub-brand:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.lb-pub-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.lb-pub-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.lb-pub-aside {
+  background: var(--color-navy);
+  color: var(--color-ink-inverse);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  border-bottom: 5px solid var(--color-accent);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.lb-pub-eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--text-eyebrow-size);
+  line-height: var(--text-eyebrow-line-height);
+  letter-spacing: var(--text-eyebrow-tracking);
+  font-weight: var(--text-eyebrow-weight);
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.lb-pub-eyebrow--muted {
+  color: var(--color-accent-ink);
+}
+
+.lb-pub-aside-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-title-2-size);
+  line-height: 1.35;
+  color: var(--color-ink-inverse);
+}
+
+.lb-pub-aside-text {
+  margin: 0;
+  font-size: var(--text-body-size);
+  line-height: 1.6;
+  color: var(--color-ink-inverse-2);
+}
+
+.lb-pub-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.lb-pub-step {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  font-size: var(--text-body-sm-size);
+  line-height: 1.5;
+  color: var(--color-ink-inverse-2);
+}
+
+.lb-pub-step-num {
+  flex: 0 0 26px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-caption-size);
+  font-weight: 600;
+}
+
+.lb-pub-step strong {
+  color: var(--color-ink-inverse);
+  display: block;
+}
+
+.lb-pub-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.lb-pub-card--centered {
+  max-width: 560px;
+  width: 100%;
+  margin: var(--space-6) auto;
+  box-shadow: var(--shadow-raised);
+}
+
+.lb-pub-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.lb-pub-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-title-2-size);
+  line-height: var(--text-title-2-line-height);
+  color: var(--color-ink);
+}
+
+.lb-pub-subtitle {
+  margin: 0;
+  font-size: var(--text-body-size);
+  line-height: 1.55;
+  color: var(--color-ink-muted);
+}
+
+.lb-pub-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.lb-pub-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.lb-pub-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: var(--text-body-sm-size);
+  line-height: 1.5;
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+
+.lb-pub-check input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--color-action);
+}
+
+.lb-pub-check input:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.lb-pub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.lb-pub-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-top: 1px solid var(--color-line);
+  padding-top: var(--space-4);
+  font-size: var(--text-body-sm-size);
+  color: var(--color-ink-muted);
+}
+
+.lb-pub-link {
+  color: var(--color-link);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--radius-xs);
+}
+
+.lb-pub-link:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
+}
+
+.lb-pub-sim-link {
+  word-break: break-all;
+}
+
+.lb-pub-note {
+  margin: 0;
+  font-size: var(--text-caption-size);
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+@media (max-width: 900px) {
+  .lb-pub-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .lb-pub-header {
+    padding: var(--space-4) var(--space-4);
+  }
+
+  .lb-pub-header-logo {
+    height: 30px;
+  }
+
+  .lb-pub-main {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .lb-pub-aside,
+  .lb-pub-card {
+    padding: var(--space-5);
+  }
+
+  .lb-pub-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lb-pub-title {
+    font-size: 19px;
+    line-height: 26px;
+  }
+}
