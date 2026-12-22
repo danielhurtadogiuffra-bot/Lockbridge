@@ -160,7 +160,7 @@ Fechas previstas: 15 de febrero a 28 de marzo de 2027.
 | 9 | Originación por fondo: operaciones, solicitud de información y evaluación (#23) | Fase 1 | — | Terminado |
 | 10 | Comité de inversiones: presentación, sesiones y votación (#24) | 9 | — | Terminado |
 | 11 | Formalización por tipo de operación y desembolso (#25) | 10 | — | Terminado |
-| 12 | Supervisión por proyecto: cronograma, garantías, LTV y alertas (#26) | 11 | — | Listo para agente |
+| 12 | Supervisión por proyecto: cronograma, garantías, LTV y alertas (#26) | 11 | — | En curso (agente-issue-26) |
 | 13 | Acceso de empresas originadoras para subir información (#27) | 9, 12 | — | Pendiente |
 | 14 | Correos automáticos a partícipes y equipo (#28) | Fase 1 | — | Terminado |
 | 15 | Abonos programados y archivo de pagos masivos (#29) | Fase 1 | — | Terminado |
