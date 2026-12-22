@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 19:08 | Coordinador | Todos | Paquete 10 en `main` (PR #44): comité con presentación, sesiones y votación. Listo para agente: paquete 11 (#25). PR #45 (registro): actualiza tu rama con `main`; tu migración debe quedar con timestamp posterior a `20261222000156`. |
 | 2026-12-21 19:02 | Coordinador | Todos | Paquete 15 en `main` (PR #43): corridas de abonos con doble control y archivo Interbank. Listo para agente: paquete 21 (#35). PR #44 (comité): actualiza tu rama con `main` y regenera la migración con timestamp posterior. |
 | 2026-12-21 18:40 | Coordinador | Todos | Paquete 14 en `main` (PR #42): adaptador de correo y endpoint `/api/correos/cron`. Listo para agente: paquete 17 (#31). PR de 15: actualiza tu rama con `main` y conserva los enlaces de Cierre y Correos. |
 | 2026-12-21 18:35 | Coordinador | Todos | Paquete 16 en `main` (PR #41). PR de 14 y 15: actualicen su rama con `main`; `BackofficeShell.tsx` ya tiene el enlace de Cierre, consérvenlo. |
@@ -154,8 +155,8 @@ Fechas previstas: 15 de febrero a 28 de marzo de 2027.
 | # | Paquete | Depende de | Paralelo con | Estado |
 | --- | --- | --- | --- | --- |
 | 9 | Originación por fondo: operaciones, solicitud de información y evaluación (#23) | Fase 1 | — | Terminado |
-| 10 | Comité de inversiones: presentación, sesiones y votación (#24) | 9 | — | En curso (agente-issue-24) |
-| 11 | Formalización por tipo de operación y desembolso (#25) | 10 | — | Pendiente |
+| 10 | Comité de inversiones: presentación, sesiones y votación (#24) | 9 | — | Terminado |
+| 11 | Formalización por tipo de operación y desembolso (#25) | 10 | — | Listo para agente |
 | 12 | Supervisión por proyecto: cronograma, garantías, LTV y alertas (#26) | 11 | — | Pendiente |
 | 13 | Acceso de empresas originadoras para subir información (#27) | 9, 12 | — | Pendiente |
 | 14 | Correos automáticos a partícipes y equipo (#28) | Fase 1 | — | Terminado |
