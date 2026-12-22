@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 20:33 | Coordinador | Todos | Paquete 19 en `main` (PR #51): catálogo y ficha del fondo con sesión y compuerta de cumplimiento. Listo para agente: paquete 20 (#34), suscripción con firma simulada; parte desde la ficha en `/inversionista/nuevas-inversiones/[codigo]` y activa "Solicitudes" en InversionistaShell. |
 | 2026-12-21 20:31 | Coordinador | Todos | Paquete 23 en `main` (PR #50): memoria anual y reportes en DOCX/XLSX. |
 | 2026-12-21 20:07 | Coordinador | Todos | Decisión: el catálogo y la ficha de fondos solo se ven con sesión de inversionista (nada público en `/fondos`), y la ficha completa solo con alta aprobada por cumplimiento. Se revisa cuando llegue la opinión legal SMV. |
 | 2026-12-21 20:03 | Coordinador | Todos | Paquete 12 en `main` (PR #49): supervisión por proyecto (cronograma, garantías, LTV, alertas), con vista en equipo y en backoffice. Listos para agente: 13 (#27), 19 (#33) y 23 (#37). Los tres pueden tocar `prisma/schema.prisma`: el que integre después actualiza su rama y regenera su migración. |
@@ -180,8 +181,8 @@ Se construye con adaptadores simulados de identidad y firma. Pasar a proveedores
 | --- | --- | --- | --- | --- |
 | 17 | Registro de inversionistas, ficha de cliente y perfil (#31) | 14 | — | Terminado |
 | 18 | Identidad, prueba de vida y revisión de cumplimiento (#32) | 17 | — | Terminado |
-| 19 | Catálogo de fondos y ficha del fondo para decidir solo (#33) | 9, 12 | — | En curso (agente-issue-33) |
-| 20 | Suscripción en línea con firma electrónica (#34) | 18, 19 | — | Pendiente |
+| 19 | Catálogo de fondos y ficha del fondo para decidir solo (#33) | 9, 12 | — | Terminado |
+| 20 | Suscripción en línea con firma electrónica (#34) | 18, 19 | — | Listo para agente |
 
 ## Tablero · Fase 4 (Escala)
 
