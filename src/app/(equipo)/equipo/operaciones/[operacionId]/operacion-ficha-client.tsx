@@ -35,6 +35,7 @@ import type {
   OriginadorDTO,
   UsuarioEquipoOptionDTO,
 } from "@/server/originacion/types";
+import { ComiteOperacionTab } from "../../comite/ComiteOperacionTab";
 
 interface FondoOption {
   id: string;
@@ -975,6 +976,22 @@ export function OperacionFichaClient({
             content: contenidoSolicitud,
           },
           { id: "evaluacion", label: "Evaluación", content: contenidoEvaluacion },
+          {
+            id: "comite",
+            label: "Comité",
+            content: (
+              <ComiteOperacionTab
+                operacionId={op.id}
+                onEtapaActualizada={() => {
+                  setFicha((prev) => ({
+                    ...prev,
+                    operacion: { ...prev.operacion, etapa: "FORMALIZACION" },
+                  }));
+                  router.refresh();
+                }}
+              />
+            ),
+          },
           { id: "bitacora", label: "Bitácora", content: contenidoBitacora },
         ]}
       />

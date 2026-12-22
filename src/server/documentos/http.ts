@@ -4,7 +4,7 @@ import {
   ErrorClaveAlmacenamientoInvalida,
 } from "../../integrations/almacenamiento";
 import { ErrorDocumento } from "./types";
-import { construirContentDisposition } from "./validacion";
+import { construirContentDisposition, esArchivoHtml } from "./validacion";
 
 export function obtenerIpSolicitud(request: Request): string | null {
   const forwarded = request.headers.get("x-forwarded-for");
@@ -50,16 +50,20 @@ export function responderDescargaArchivo(resultado: {
   hashSha256: string;
 }): NextResponse {
   const body = new Uint8Array(resultado.bytes);
+  const headers: Record<string, string> = {
+    "Content-Type": resultado.mimeType,
+    "Content-Disposition": construirContentDisposition(resultado.nombreArchivo),
+    "Content-Length": String(resultado.bytes.byteLength),
+    "X-Content-Type-Options": "nosniff",
+    "X-Document-SHA256": resultado.hashSha256,
+    "Cache-Control": "private, no-store",
+  };
+  if (esArchivoHtml(resultado.mimeType, resultado.nombreArchivo)) {
+    headers["Content-Security-Policy"] = "sandbox";
+  }
   return new NextResponse(body, {
     status: 200,
-    headers: {
-      "Content-Type": resultado.mimeType,
-      "Content-Disposition": construirContentDisposition(resultado.nombreArchivo),
-      "Content-Length": String(resultado.bytes.byteLength),
-      "X-Content-Type-Options": "nosniff",
-      "X-Document-SHA256": resultado.hashSha256,
-      "Cache-Control": "private, no-store",
-    },
+    headers,
   });
 }
 
