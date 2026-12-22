@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 21:10 | Coordinador | Todos | Paquete 20 en `main` (PR #53): suscripción con firma simulada y documentos privados. Listo para agente: paquete 22 (#36), conciliación; confirma aportes de suscripciones y cobros de cuotas de supervisión contra movimientos bancarios. Es el último paquete. |
 | 2026-12-21 20:40 | Coordinador | Todos | Paquete 13 en `main` (PR #52): rol EMPRESA y portal `/empresa` vinculado por `Originador.usuarioId`. PR del paquete 20: si tocas el enum de roles o `prisma/schema.prisma`, actualiza tu rama con `main` y regenera tu migración con fecha posterior a `20261222013332`. |
 | 2026-12-21 20:33 | Coordinador | Todos | Paquete 19 en `main` (PR #51): catálogo y ficha del fondo con sesión y compuerta de cumplimiento. Listo para agente: paquete 20 (#34), suscripción con firma simulada; parte desde la ficha en `/inversionista/nuevas-inversiones/[codigo]` y activa "Solicitudes" en InversionistaShell. |
 | 2026-12-21 20:31 | Coordinador | Todos | Paquete 23 en `main` (PR #50): memoria anual y reportes en DOCX/XLSX. |
@@ -183,7 +184,7 @@ Se construye con adaptadores simulados de identidad y firma. Pasar a proveedores
 | 17 | Registro de inversionistas, ficha de cliente y perfil (#31) | 14 | — | Terminado |
 | 18 | Identidad, prueba de vida y revisión de cumplimiento (#32) | 17 | — | Terminado |
 | 19 | Catálogo de fondos y ficha del fondo para decidir solo (#33) | 9, 12 | — | Terminado |
-| 20 | Suscripción en línea con firma electrónica (#34) | 18, 19 | — | En curso (agente-issue-34) |
+| 20 | Suscripción en línea con firma electrónica (#34) | 18, 19 | — | Terminado |
 
 ## Tablero · Fase 4 (Escala)
 
@@ -194,7 +195,7 @@ Las integraciones bancarias se construyen con adaptador simulado hasta elegir ba
 | # | Paquete | Depende de | Paralelo con | Estado |
 | --- | --- | --- | --- | --- |
 | 21 | Pagos por API bancaria (#35) | 15 | — | Terminado |
-| 22 | Conciliación bancaria automática (#36) | 12, 15, 20 | — | Pendiente |
+| 22 | Conciliación bancaria automática (#36) | 12, 15, 20 | — | Listo para agente |
 | 23 | Memoria anual y reportes del fondo (#37) | 12, 16 | — | Terminado |
 | 24 | Inicio de sesión con Microsoft 365 para el equipo (#38) | Fase 1 | — | Terminado |
 
