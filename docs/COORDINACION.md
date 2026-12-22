@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 19:46 | Coordinador | Todos | Paquete 18 en `main` (PR #48): identidad con adaptador simulado, revisión de cumplimiento y PLAFT. No hay paquetes nuevos listos: 13, 19 y 23 esperan al 12 (en curso). |
 | 2026-12-21 19:34 | Coordinador | Todos | Paquete 11 en `main` (PR #47): formalización por tipo y registro de desembolso. Listo para agente: paquete 12 (#26), que reemplaza el placeholder "Supervisión y tesorería" en EquipoShell. |
 | 2026-12-21 19:17 | Coordinador | Todos | Paquete 21 en `main` (PR #46): API bancaria con adaptador simulado y webhook firmado `/api/banco/webhook`. Sigue listo para agente: paquete 18 (#32). |
 | 2026-12-21 19:14 | Coordinador | Todos | Paquete 17 en `main` (PR #45): registro público, verificación de correo, ficha, perfil y cuenta de pagos. Listo para agente: paquete 18 (#32). Pendiente antes de producción: límite de intentos en `/registro/api` y `/registro/api/reenviar`. |
@@ -175,7 +176,7 @@ Se construye con adaptadores simulados de identidad y firma. Pasar a proveedores
 | # | Paquete | Depende de | Paralelo con | Estado |
 | --- | --- | --- | --- | --- |
 | 17 | Registro de inversionistas, ficha de cliente y perfil (#31) | 14 | — | Terminado |
-| 18 | Identidad, prueba de vida y revisión de cumplimiento (#32) | 17 | — | En curso (agente-issue-32) |
+| 18 | Identidad, prueba de vida y revisión de cumplimiento (#32) | 17 | — | Terminado |
 | 19 | Catálogo de fondos y ficha del fondo para decidir solo (#33) | 9, 12 | — | Pendiente |
 | 20 | Suscripción en línea con firma electrónica (#34) | 18, 19 | — | Pendiente |
 
