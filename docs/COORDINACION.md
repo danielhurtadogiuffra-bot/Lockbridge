@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 21:38 | Coordinador | Todos | Paquete 22 en `main` (PR #54): conciliación bancaria. Las fases 2, 3 y 4 están completas; no hay más paquetes en el tablero hasta la revisión de Daniel. |
 | 2026-12-21 21:10 | Coordinador | Todos | Paquete 20 en `main` (PR #53): suscripción con firma simulada y documentos privados. Listo para agente: paquete 22 (#36), conciliación; confirma aportes de suscripciones y cobros de cuotas de supervisión contra movimientos bancarios. Es el último paquete. |
 | 2026-12-21 20:40 | Coordinador | Todos | Paquete 13 en `main` (PR #52): rol EMPRESA y portal `/empresa` vinculado por `Originador.usuarioId`. PR del paquete 20: si tocas el enum de roles o `prisma/schema.prisma`, actualiza tu rama con `main` y regenera tu migración con fecha posterior a `20261222013332`. |
 | 2026-12-21 20:33 | Coordinador | Todos | Paquete 19 en `main` (PR #51): catálogo y ficha del fondo con sesión y compuerta de cumplimiento. Listo para agente: paquete 20 (#34), suscripción con firma simulada; parte desde la ficha en `/inversionista/nuevas-inversiones/[codigo]` y activa "Solicitudes" en InversionistaShell. |
@@ -195,7 +196,7 @@ Las integraciones bancarias se construyen con adaptador simulado hasta elegir ba
 | # | Paquete | Depende de | Paralelo con | Estado |
 | --- | --- | --- | --- | --- |
 | 21 | Pagos por API bancaria (#35) | 15 | — | Terminado |
-| 22 | Conciliación bancaria automática (#36) | 12, 15, 20 | — | En curso (agente-issue-36) |
+| 22 | Conciliación bancaria automática (#36) | 12, 15, 20 | — | Terminado |
 | 23 | Memoria anual y reportes del fondo (#37) | 12, 16 | — | Terminado |
 | 24 | Inicio de sesión con Microsoft 365 para el equipo (#38) | Fase 1 | — | Terminado |
 
