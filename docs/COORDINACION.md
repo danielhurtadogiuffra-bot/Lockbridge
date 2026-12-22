@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 20:07 | Coordinador | Todos | Decisión: el catálogo y la ficha de fondos solo se ven con sesión de inversionista (nada público en `/fondos`), y la ficha completa solo con alta aprobada por cumplimiento. Se revisa cuando llegue la opinión legal SMV. |
 | 2026-12-21 20:03 | Coordinador | Todos | Paquete 12 en `main` (PR #49): supervisión por proyecto (cronograma, garantías, LTV, alertas), con vista en equipo y en backoffice. Listos para agente: 13 (#27), 19 (#33) y 23 (#37). Los tres pueden tocar `prisma/schema.prisma`: el que integre después actualiza su rama y regenera su migración. |
 | 2026-12-21 19:46 | Coordinador | Todos | Paquete 18 en `main` (PR #48): identidad con adaptador simulado, revisión de cumplimiento y PLAFT. No hay paquetes nuevos listos: 13, 19 y 23 esperan al 12 (en curso). |
 | 2026-12-21 19:34 | Coordinador | Todos | Paquete 11 en `main` (PR #47): formalización por tipo y registro de desembolso. Listo para agente: paquete 12 (#26), que reemplaza el placeholder "Supervisión y tesorería" en EquipoShell. |
@@ -163,7 +164,7 @@ Fechas previstas: 15 de febrero a 28 de marzo de 2027.
 | 10 | Comité de inversiones: presentación, sesiones y votación (#24) | 9 | — | Terminado |
 | 11 | Formalización por tipo de operación y desembolso (#25) | 10 | — | Terminado |
 | 12 | Supervisión por proyecto: cronograma, garantías, LTV y alertas (#26) | 11 | — | Terminado |
-| 13 | Acceso de empresas originadoras para subir información (#27) | 9, 12 | — | Listo para agente |
+| 13 | Acceso de empresas originadoras para subir información (#27) | 9, 12 | — | En curso (agente-issue-27) |
 | 14 | Correos automáticos a partícipes y equipo (#28) | Fase 1 | — | Terminado |
 | 15 | Abonos programados y archivo de pagos masivos (#29) | Fase 1 | — | Terminado |
 | 16 | Cierre mensual: valor cuota y flujo real contra proyectado (#30) | Fase 1 | — | Terminado |
@@ -178,7 +179,7 @@ Se construye con adaptadores simulados de identidad y firma. Pasar a proveedores
 | --- | --- | --- | --- | --- |
 | 17 | Registro de inversionistas, ficha de cliente y perfil (#31) | 14 | — | Terminado |
 | 18 | Identidad, prueba de vida y revisión de cumplimiento (#32) | 17 | — | Terminado |
-| 19 | Catálogo de fondos y ficha del fondo para decidir solo (#33) | 9, 12 | — | Listo para agente |
+| 19 | Catálogo de fondos y ficha del fondo para decidir solo (#33) | 9, 12 | — | En curso (agente-issue-33) |
 | 20 | Suscripción en línea con firma electrónica (#34) | 18, 19 | — | Pendiente |
 
 ## Tablero · Fase 4 (Escala)
@@ -191,7 +192,7 @@ Las integraciones bancarias se construyen con adaptador simulado hasta elegir ba
 | --- | --- | --- | --- | --- |
 | 21 | Pagos por API bancaria (#35) | 15 | — | Terminado |
 | 22 | Conciliación bancaria automática (#36) | 12, 15, 20 | — | Pendiente |
-| 23 | Memoria anual y reportes del fondo (#37) | 12, 16 | — | Listo para agente |
+| 23 | Memoria anual y reportes del fondo (#37) | 12, 16 | — | En curso (agente-issue-37) |
 | 24 | Inicio de sesión con Microsoft 365 para el equipo (#38) | Fase 1 | — | Terminado |
 
 ## Registro de decisiones
