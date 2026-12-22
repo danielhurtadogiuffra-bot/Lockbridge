@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import type { AlmacenamientoArchivos } from "../../integrations/almacenamiento";
-import type { FormatoPagosMasivos } from "../../integrations/banco";
+import type { ApiBancaria, FormatoPagosMasivos } from "../../integrations/banco";
+import type { RepositorioApiBancaria } from "./api-bancaria";
 import type {
   EstadoCorridaPagosCodigo,
   EstadoItemCorridaCodigo,
@@ -281,6 +282,9 @@ export interface DependenciasAbonos {
   repositorio: RepositorioAbonos;
   almacenamiento: AlmacenamientoArchivos;
   formatoPagos: FormatoPagosMasivos;
+  apiBancaria?: ApiBancaria;
+  repositorioApiBancaria?: RepositorioApiBancaria;
+  esFondoApiActivo?: (codigoFondo: string) => boolean;
   ahora?: () => Date;
 }
 
