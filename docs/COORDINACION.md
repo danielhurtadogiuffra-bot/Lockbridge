@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-22 08:25 | Coordinador | Todos | Nuevo paquete 25 (#55): límite de intentos en registro, verificación e ingreso. Listo para agente. Especificación en `docs/paquetes/25-limite-intentos.md`. |
 | 2026-12-21 21:38 | Coordinador | Todos | Paquete 22 en `main` (PR #54): conciliación bancaria. Las fases 2, 3 y 4 están completas; no hay más paquetes en el tablero hasta la revisión de Daniel. |
 | 2026-12-21 21:10 | Coordinador | Todos | Paquete 20 en `main` (PR #53): suscripción con firma simulada y documentos privados. Listo para agente: paquete 22 (#36), conciliación; confirma aportes de suscripciones y cobros de cuotas de supervisión contra movimientos bancarios. Es el último paquete. |
 | 2026-12-21 20:40 | Coordinador | Todos | Paquete 13 en `main` (PR #52): rol EMPRESA y portal `/empresa` vinculado por `Originador.usuarioId`. PR del paquete 20: si tocas el enum de roles o `prisma/schema.prisma`, actualiza tu rama con `main` y regenera tu migración con fecha posterior a `20261222013332`. |
@@ -199,6 +200,7 @@ Las integraciones bancarias se construyen con adaptador simulado hasta elegir ba
 | 22 | Conciliación bancaria automática (#36) | 12, 15, 20 | — | Terminado |
 | 23 | Memoria anual y reportes del fondo (#37) | 12, 16 | — | Terminado |
 | 24 | Inicio de sesión con Microsoft 365 para el equipo (#38) | Fase 1 | — | Terminado |
+| 25 | Límite de intentos en registro, verificación e ingreso (#55) | 17, 18 | — | Listo para agente |
 
 ## Registro de decisiones
 
@@ -211,3 +213,4 @@ Las integraciones bancarias se construyen con adaptador simulado hasta elegir ba
 | 2026-12-21 | Hosting en Railway: un servicio desde `main` con `Dockerfile`, PostgreSQL de Railway y volumen en `/data` para documentos. Secretos solo en variables de Railway. |
 | 2026-12-21 | Segundo factor apagado durante el piloto; al salir a producción el equipo entrará con Microsoft 365 (paquete 24). |
 | 2026-12-21 | Fases 2 a 4 se construyen completas con adaptadores simulados; proveedores reales y apertura retail dependen de contratos y opinión legal. |
+| 2026-12-22 | Daniel aprobó: el catálogo y la ficha de fondos solo se ven con sesión de inversionista (nada público en `/fondos`) y la ficha completa solo con alta aprobada por cumplimiento. Se revisa con la opinión legal SMV. |
