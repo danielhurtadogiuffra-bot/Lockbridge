@@ -140,7 +140,7 @@ function mapearSolicitudPrisma(row: SolicitudPrismaRaw): SolicitudConRelacionesD
   };
 }
 
-function crearOpsTx(cliente: ClientePrisma): RepositorioSuscripcionTx {
+export function crearOpsSuscripcionTx(cliente: ClientePrisma): RepositorioSuscripcionTx {
   return {
     async crearSolicitud(datos) {
       const creada = await cliente.solicitudSuscripcion.create({
@@ -387,7 +387,7 @@ const SELECT_FONDO_DISPONIBLE = {
 export function crearRepositorioSuscripcionPrisma(
   cliente: PrismaClient = prisma,
 ): RepositorioSuscripcion {
-  const baseTx = crearOpsTx(cliente);
+  const baseTx = crearOpsSuscripcionTx(cliente);
 
   return {
     ...baseTx,
@@ -518,7 +518,7 @@ export function crearRepositorioSuscripcionPrisma(
     },
 
     async enTransaccion(fn) {
-      return cliente.$transaction(async (tx) => fn(crearOpsTx(tx)));
+      return cliente.$transaction(async (tx) => fn(crearOpsSuscripcionTx(tx)));
     },
   };
 }

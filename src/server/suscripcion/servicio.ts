@@ -37,6 +37,7 @@ import type {
   FirmaDocumentoDb,
   FondoDisponibleDb,
   RepositorioSuscripcion,
+  RepositorioSuscripcionTx,
   ResultadoDescargaDocumentoSuscripcion,
   ResumenPortalSuscripcionDTO,
   SolicitudConRelacionesDb,
@@ -241,6 +242,145 @@ function mapearFondoDisponible(fondo: FondoDisponibleDb): FondoDisponibleDTO {
         }
       : null,
     ultimoValorCuota: fondo.ultimoValorCuota ? fondo.ultimoValorCuota.toFixed(8) : null,
+  };
+}
+
+export interface ResultadoConfirmacionAporteTx {
+  solicitudId: string;
+  fondoId: string;
+  participeId: string;
+  suscripcionId: string;
+  aporteId: string;
+  moneda: "PEN" | "USD";
+  monto: Prisma.Decimal;
+  valorCuotaUsado: Prisma.Decimal;
+  cuotasEmitidas: Prisma.Decimal;
+}
+
+/**
+ * Ejecuta la confirmación de una solicitud de suscripción (emisión de Suscripcion y Aporte +
+ * registro de auditoría) reutilizando el cliente transaccional del llamador.
+ */
+export async function confirmarAporteEnTransaccion(
+  tx: RepositorioSuscripcionTx,
+  actorCrudo: ActorSuscripcion | null | undefined,
+  solicitudId: string,
+  entrada: {
+    fechaAporte: unknown;
+    valorCuotaUsado?: unknown;
+    observacion?: string | null;
+    ipAddress?: string | null;
+    momento?: Date;
+  },
+): Promise<ResultadoConfirmacionAporteTx> {
+  const actor = exigirOperadorBackoffice(actorCrudo);
+  const fechaAporte = validarFechaAporte(entrada.fechaAporte);
+  const observacionLimpia = entrada.observacion?.trim() || null;
+
+  const solicitud = await tx.buscarSolicitudPorId(solicitudId);
+  if (!solicitud) {
+    throw new ErrorSuscripcion(
+      "No se encontró la solicitud de suscripción indicada.",
+      "SOLICITUD_NO_ENCONTRADA",
+      404,
+    );
+  }
+
+  if (!puede(actor, "fondo:administrar", solicitud.fondoId)) {
+    throw new ErrorSuscripcion(
+      "No tienes permiso para confirmar aportes en este fondo.",
+      "SIN_PERMISO",
+      403,
+    );
+  }
+
+  if (!puedeTransicionarEstadoSolicitud(solicitud.estado, "CONFIRMADA")) {
+    throw new ErrorSuscripcion(
+      "Solo se pueden confirmar solicitudes en estado Pendiente de aporte.",
+      "ESTADO_INVALIDO",
+      409,
+    );
+  }
+
+  const tiposFirmados = new Set(solicitud.documentosFirmados.map((d) => d.tipo));
+  const faltanDocumentos = TIPOS_DOCUMENTO_SUSCRIPCION.some((tipo) => !tiposFirmados.has(tipo));
+  if (faltanDocumentos) {
+    throw new ErrorSuscripcion(
+      "La solicitud debe contar con los tres documentos firmados antes de confirmar el aporte.",
+      "DOCUMENTOS_INCOMPLETOS",
+      409,
+    );
+  }
+
+  const tieneValorExplicito =
+    entrada.valorCuotaUsado !== undefined &&
+    entrada.valorCuotaUsado !== null &&
+    String(entrada.valorCuotaUsado).trim() !== "";
+  const valorExplicito = tieneValorExplicito
+    ? validarValorCuotaSuscripcion(entrada.valorCuotaUsado)
+    : null;
+
+  const ultimoValor = valorExplicito ? null : await tx.buscarUltimoValorCuota(solicitud.fondoId);
+  const valorCuotaUsado = (valorExplicito ?? ultimoValor ?? VALOR_CUOTA_INICIAL).toDecimalPlaces(
+    8,
+    Prisma.Decimal.ROUND_HALF_UP,
+  );
+  const cuotasEmitidas = calcularCuotasEmitidas(solicitud.monto, valorCuotaUsado);
+  const momento = entrada.momento ?? new Date();
+
+  const resultado = await tx.confirmarAporteAtomico({
+    solicitudId: solicitud.id,
+    participeId: solicitud.participeId,
+    fondoId: solicitud.fondoId,
+    moneda: solicitud.moneda,
+    monto: solicitud.monto,
+    fechaAporte,
+    valorCuotaUsado,
+    cuotasEmitidas,
+    confirmadoPorId: actor.id,
+    confirmadoPorCorreo: actor.email ?? "",
+    confirmadoEn: momento,
+    observacionBackoffice: observacionLimpia,
+  });
+
+  if (!resultado) {
+    throw new ErrorSuscripcion(
+      "La solicitud ya fue confirmada o cambió de estado en otra operación.",
+      "CONFLICTO_CONCURRENCIA",
+      409,
+    );
+  }
+
+  await tx.registrarAuditoria({
+    actorId: actor.id,
+    actorEmail: actor.email ?? null,
+    action: "SUSCRIPCION_APORTE_CONFIRMADO",
+    entityType: "solicitud_suscripcion",
+    entityId: solicitud.id,
+    metadata: {
+      fondoId: solicitud.fondoId,
+      participeId: solicitud.participeId,
+      suscripcionId: resultado.suscripcionId,
+      aporteId: resultado.aporteId,
+      moneda: solicitud.moneda,
+      monto: solicitud.monto.toFixed(2),
+      valorCuotaUsado: valorCuotaUsado.toFixed(8),
+      cuotasEmitidas: cuotasEmitidas.toFixed(8),
+      fechaAporte: fechaAporte.toISOString(),
+    },
+    ipAddress: entrada.ipAddress ?? null,
+  });
+
+  return {
+    solicitudId: solicitud.id,
+    fondoId: solicitud.fondoId,
+    participeId: solicitud.participeId,
+    suscripcionId: resultado.suscripcionId,
+    aporteId: resultado.aporteId,
+    moneda: solicitud.moneda,
+    monto: solicitud.monto,
+    valorCuotaUsado,
+    cuotasEmitidas,
   };
 }
 
@@ -787,7 +927,7 @@ export function crearServicioSuscripcion(deps: DependenciasServicioSuscripcion) 
     },
   ): Promise<SolicitudSuscripcionDTO> {
     const actor = exigirOperadorBackoffice(actorCrudo);
-    const fechaAporte = validarFechaAporte(entrada.fechaAporte);
+    validarFechaAporte(entrada.fechaAporte);
     const observacionLimpia = entrada.observacion?.trim() || null;
 
     const solicitud = await deps.repositorio.buscarSolicitudPorId(solicitudId);
@@ -829,64 +969,19 @@ export function crearServicioSuscripcion(deps: DependenciasServicioSuscripcion) 
       entrada.valorCuotaUsado !== undefined &&
       entrada.valorCuotaUsado !== null &&
       String(entrada.valorCuotaUsado).trim() !== "";
-    const valorExplicito = tieneValorExplicito
-      ? validarValorCuotaSuscripcion(entrada.valorCuotaUsado)
-      : null;
+    if (tieneValorExplicito) {
+      validarValorCuotaSuscripcion(entrada.valorCuotaUsado);
+    }
 
     const momento = ahora();
 
     await deps.repositorio.enTransaccion(async (tx) => {
-      const ultimoValor = valorExplicito
-        ? null
-        : await tx.buscarUltimoValorCuota(solicitud.fondoId);
-      const valorCuotaUsado = (
-        valorExplicito ??
-        ultimoValor ??
-        VALOR_CUOTA_INICIAL
-      ).toDecimalPlaces(8, Prisma.Decimal.ROUND_HALF_UP);
-      const cuotasEmitidas = calcularCuotasEmitidas(solicitud.monto, valorCuotaUsado);
-
-      const resultado = await tx.confirmarAporteAtomico({
-        solicitudId: solicitud.id,
-        participeId: solicitud.participeId,
-        fondoId: solicitud.fondoId,
-        moneda: solicitud.moneda,
-        monto: solicitud.monto,
-        fechaAporte,
-        valorCuotaUsado,
-        cuotasEmitidas,
-        confirmadoPorId: actor.id,
-        confirmadoPorCorreo: actor.email ?? "",
-        confirmadoEn: momento,
-        observacionBackoffice: observacionLimpia,
-      });
-
-      if (!resultado) {
-        throw new ErrorSuscripcion(
-          "La solicitud ya fue confirmada o cambió de estado en otra operación.",
-          "CONFLICTO_CONCURRENCIA",
-          409,
-        );
-      }
-
-      await tx.registrarAuditoria({
-        actorId: actor.id,
-        actorEmail: actor.email ?? null,
-        action: "SUSCRIPCION_APORTE_CONFIRMADO",
-        entityType: "solicitud_suscripcion",
-        entityId: solicitud.id,
-        metadata: {
-          fondoId: solicitud.fondoId,
-          participeId: solicitud.participeId,
-          suscripcionId: resultado.suscripcionId,
-          aporteId: resultado.aporteId,
-          moneda: solicitud.moneda,
-          monto: solicitud.monto.toFixed(2),
-          valorCuotaUsado: valorCuotaUsado.toFixed(8),
-          cuotasEmitidas: cuotasEmitidas.toFixed(8),
-          fechaAporte: fechaAporte.toISOString(),
-        },
+      await confirmarAporteEnTransaccion(tx, actor, solicitud.id, {
+        fechaAporte: entrada.fechaAporte,
+        valorCuotaUsado: entrada.valorCuotaUsado,
+        observacion: observacionLimpia,
         ipAddress: entrada.ipAddress ?? null,
+        momento,
       });
     });
 

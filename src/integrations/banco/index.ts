@@ -26,6 +26,22 @@ export {
   type SolicitudEnvioCorridaApi,
 } from "./api-types";
 export {
+  calcularClaveDeduplicacionMovimiento,
+  ErrorLectorExtracto,
+  FORMATO_EXTRACTO_INTERBANK,
+  leerExtractoInterbank,
+  MAX_FILAS_EXTRACTO,
+  MAX_TAMANO_EXTRACTO_BYTES,
+  normalizarReferenciaDeduplicacion,
+  parsearFilasCsv,
+  parsearMontoExtracto,
+  type EntradaLecturaExtracto,
+  type ErrorFilaExtracto,
+  type FormatoArchivoExtracto,
+  type MovimientoExtractoLeido,
+  type ResultadoLecturaExtracto,
+} from "./extracto-interbank";
+export {
   CODIGO_FORMATO_INTERBANK_CSV,
   COLUMNAS_INTERBANK_CSV,
   FormatoInterbankCsv,
