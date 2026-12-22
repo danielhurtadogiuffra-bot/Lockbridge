@@ -419,6 +419,9 @@ export function MisDatosRegistroClient({ datosIniciales }: MisDatosRegistroClien
           <a href="#seccion-cuenta" className="lb-md-jump-link">
             Cuenta de pagos
           </a>
+          <Link href="/inversionista/identidad" className="lb-md-jump-link">
+            Validar identidad
+          </Link>
           <a href="#seccion-preferencias" className="lb-md-jump-link">
             Preferencias de correo
           </a>

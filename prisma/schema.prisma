@@ -306,8 +306,10 @@ model User {
   votosComite          VotoComite[]
   corridasPreparadas   CorridaPagos[]       @relation("CorridaPreparadaPor")
   corridasAprobadas    CorridaPagos[]       @relation("CorridaAprobadaPor")
-  fichaCliente         FichaCliente?
-  perfilInversionista  PerfilInversionista?
+  fichaCliente            FichaCliente?
+  perfilInversionista     PerfilInversionista?
+  verificacionesIdentidad VerificacionIdentidad[]
+  revisionesCumplimiento  RevisionCumplimiento[]
 
   @@map("user")
 }
@@ -985,7 +987,9 @@ model FichaCliente {
   createdAt               DateTime              @default(now()) @map("created_at")
   updatedAt               DateTime              @updatedAt @map("updated_at")
 
-  usuario User @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  usuario                 User                    @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  verificacionesIdentidad VerificacionIdentidad[]
+  revisionesCumplimiento  RevisionCumplimiento[]
 
   @@index([estadoAlta])
   @@index([vigenteHasta])
@@ -1008,5 +1012,121 @@ model PerfilInversionista {
 
   @@index([resultado])
   @@map("perfiles_inversionista")
+}
+
+// === Identidad y cumplimiento PLAFT ===
+
+enum ProveedorIdentidadTipo {
+  SIMULADO
+  DIDIT
+  VERIDAS
+  AUTENTIKAR
+  SOVOS
+}
+
+enum ResultadoIdentidad {
+  PENDIENTE
+  VERIFICADA
+  OBSERVADA
+  RECHAZADA
+}
+
+enum TipoEvidenciaIdentidad {
+  DNI_ANVERSO
+  DNI_REVERSO
+  SELFIE_PRUEBA_VIDA
+}
+
+enum NivelRiesgoPlaft {
+  BAJO
+  MEDIO
+  ALTO
+}
+
+enum DecisionCumplimiento {
+  PENDIENTE
+  OBSERVADO
+  APROBADO
+  RECHAZADO
+}
+
+enum ResultadoListasControl {
+  SIN_COINCIDENCIAS
+  COINCIDENCIA_EN_REVISION
+  COINCIDENCIA_CONFIRMADA
+}
+
+model VerificacionIdentidad {
+  id                  String                 @id @default(cuid())
+  usuarioId           String                 @map("usuario_id")
+  fichaClienteId      String?                @map("ficha_cliente_id")
+  proveedor           ProveedorIdentidadTipo
+  referenciaExterna   String                 @map("referencia_externa")
+  resultado           ResultadoIdentidad     @default(PENDIENTE)
+  puntajeCoincidencia Decimal?               @map("puntaje_coincidencia") @db.Decimal(5, 2)
+  documentoVigente    Boolean?               @map("documento_vigente")
+  fechaValidacion     DateTime?              @map("fecha_validacion")
+  detalleInterno      Json?                  @map("detalle_interno")
+  createdAt           DateTime               @default(now()) @map("created_at")
+  updatedAt           DateTime               @updatedAt @map("updated_at")
+
+  usuario      User                   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  fichaCliente FichaCliente?          @relation(fields: [fichaClienteId], references: [id], onDelete: SetNull)
+  evidencias   EvidenciaIdentidad[]
+  revisiones   RevisionCumplimiento[]
+
+  @@index([usuarioId, createdAt])
+  @@index([fichaClienteId])
+  @@index([resultado])
+  @@map("verificaciones_identidad")
+}
+
+model EvidenciaIdentidad {
+  id             String                 @id @default(cuid())
+  verificacionId String                 @map("verificacion_id")
+  tipo           TipoEvidenciaIdentidad
+  nombreArchivo  String                 @map("nombre_archivo")
+  mimeType       String                 @map("mime_type")
+  tamanoBytes    Int                    @map("tamano_bytes")
+  ruta           String
+  hashSha256     String                 @map("hash_sha256")
+  createdAt      DateTime               @default(now()) @map("created_at")
+
+  verificacion VerificacionIdentidad @relation(fields: [verificacionId], references: [id], onDelete: Cascade)
+
+  @@unique([verificacionId, tipo])
+  @@index([verificacionId])
+  @@map("evidencias_identidad")
+}
+
+model RevisionCumplimiento {
+  id                     String                 @id @default(cuid())
+  usuarioId              String                 @map("usuario_id")
+  fichaClienteId         String                 @map("ficha_cliente_id")
+  verificacionId         String?                @map("verificacion_id")
+  listasControlResultado ResultadoListasControl @default(SIN_COINCIDENCIAS) @map("listas_control_resultado")
+  listasControlDetalle   String?                @map("listas_control_detalle")
+  esPepVerificado        Boolean                @default(false) @map("es_pep_verificado")
+  pepDetalleInterno      String?                @map("pep_detalle_interno")
+  nivelRiesgo            NivelRiesgoPlaft       @default(BAJO) @map("nivel_riesgo")
+  decision               DecisionCumplimiento   @default(PENDIENTE)
+  observacionPublica     String?                @map("observacion_publica")
+  notasInternas          String?                @map("notas_internas")
+  revisorId              String?                @map("revisor_id")
+  revisorCorreo          String?                @map("revisor_correo")
+  revisadoEn             DateTime?              @map("revisado_en")
+  participeCreadoId      String?                @map("participe_creado_id")
+  createdAt              DateTime               @default(now()) @map("created_at")
+  updatedAt              DateTime               @updatedAt @map("updated_at")
+
+  usuario      User                   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  fichaCliente FichaCliente           @relation(fields: [fichaClienteId], references: [id], onDelete: Cascade)
+  verificacion VerificacionIdentidad? @relation(fields: [verificacionId], references: [id], onDelete: SetNull)
+
+  @@index([decision, createdAt])
+  @@index([usuarioId])
+  @@index([fichaClienteId])
+  @@index([verificacionId])
+  @@map("revisiones_cumplimiento")
 }
 
