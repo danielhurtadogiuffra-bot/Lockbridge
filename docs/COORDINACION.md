@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 19:14 | Coordinador | Todos | Paquete 17 en `main` (PR #45): registro público, verificación de correo, ficha, perfil y cuenta de pagos. Listo para agente: paquete 18 (#32). Pendiente antes de producción: límite de intentos en `/registro/api` y `/registro/api/reenviar`. |
 | 2026-12-21 19:08 | Coordinador | Todos | Paquete 10 en `main` (PR #44): comité con presentación, sesiones y votación. Listo para agente: paquete 11 (#25). PR #45 (registro): actualiza tu rama con `main`; tu migración debe quedar con timestamp posterior a `20261222000156`. |
 | 2026-12-21 19:02 | Coordinador | Todos | Paquete 15 en `main` (PR #43): corridas de abonos con doble control y archivo Interbank. Listo para agente: paquete 21 (#35). PR #44 (comité): actualiza tu rama con `main` y regenera la migración con timestamp posterior. |
 | 2026-12-21 18:40 | Coordinador | Todos | Paquete 14 en `main` (PR #42): adaptador de correo y endpoint `/api/correos/cron`. Listo para agente: paquete 17 (#31). PR de 15: actualiza tu rama con `main` y conserva los enlaces de Cierre y Correos. |
@@ -171,8 +172,8 @@ Se construye con adaptadores simulados de identidad y firma. Pasar a proveedores
 
 | # | Paquete | Depende de | Paralelo con | Estado |
 | --- | --- | --- | --- | --- |
-| 17 | Registro de inversionistas, ficha de cliente y perfil (#31) | 14 | — | En curso (agente-issue-31) |
-| 18 | Identidad, prueba de vida y revisión de cumplimiento (#32) | 17 | — | Pendiente |
+| 17 | Registro de inversionistas, ficha de cliente y perfil (#31) | 14 | — | Terminado |
+| 18 | Identidad, prueba de vida y revisión de cumplimiento (#32) | 17 | — | Listo para agente |
 | 19 | Catálogo de fondos y ficha del fondo para decidir solo (#33) | 9, 12 | — | Pendiente |
 | 20 | Suscripción en línea con firma electrónica (#34) | 18, 19 | — | Pendiente |
 
