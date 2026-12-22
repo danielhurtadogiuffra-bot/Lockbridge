@@ -3,6 +3,8 @@ import { Prisma } from "@prisma/client";
 import { obtenerAlmacenamientoArchivos } from "../../integrations/almacenamiento";
 import {
   ErrorFormatoPagosMasivos,
+  esFondoActivoApiBancaria,
+  obtenerApiBancaria,
   obtenerFormatoPagosMasivosPorDefecto,
 } from "../../integrations/banco";
 import {
@@ -22,6 +24,14 @@ import {
   validarTasaRetencionIr,
 } from "../../lib/abonos";
 import { puede, type UsuarioAcceso } from "../../lib/acceso";
+import {
+  construirClaveIdempotenciaItem,
+  construirSolicitudEnvioCorridaApi,
+  crearEventoAuditoriaEnvioApiFallido,
+  crearMetadataEnvioApi,
+  extraerEstadoEnviosApiDeAuditoria,
+  repositorioApiBancaria,
+} from "./api-bancaria";
 import { RepositorioAbonosPrisma } from "./repositorio-prisma";
 import type {
   CorridaPagosDetalleDTO,
@@ -453,14 +463,102 @@ export function crearServicioAbonos(deps: DependenciasAbonos) {
         );
       }
 
+      const esFondoApiActivo = deps.esFondoApiActivo ?? esFondoActivoApiBancaria;
+      const usarApiBancaria = itemsBanco.length > 0 && esFondoApiActivo(corrida.fondo.codigo);
+
       let archivoClave: string | null = null;
       let archivoNombre: string | null = null;
       let archivoMimeType: string | null = null;
       let archivoHashSha256: string | null = null;
       let archivoTamanoBytes: number | null = null;
       let totalNetoBanco = CERO;
+      let bancoFormato = deps.formatoPagos.codigoFormato;
+      let eventoEnvioApiPosterior: {
+        action: "CORRIDA_ENVIADA_API_BANCARIA" | "CORRIDA_ENVIO_API_REINTENTO_OMITIDO";
+        metadata: Prisma.InputJsonValue;
+      } | null = null;
 
-      if (itemsBanco.length > 0) {
+      if (usarApiBancaria) {
+        const api = deps.apiBancaria ?? obtenerApiBancaria();
+        const repoApi = deps.repositorioApiBancaria ?? repositorioApiBancaria;
+        bancoFormato = `API_${api.proveedor.toUpperCase()}`;
+        totalNetoBanco = itemsBanco.reduce((acc, item) => acc.add(item.netoAPagar), CERO);
+
+        const eventosPrevios = await repoApi.obtenerEventosEnvioApi(corrida.id);
+        const estadoPrevio = extraerEstadoEnviosApiDeAuditoria(eventosPrevios);
+        const itemsPendientes = itemsBanco.filter(
+          (item) =>
+            !estadoPrevio.clavesEnviadas.has(construirClaveIdempotenciaItem(corrida.id, item.id)),
+        );
+
+        if (itemsPendientes.length === 0) {
+          bancoFormato = `API_${(estadoPrevio.ultimoProveedor ?? api.proveedor).toUpperCase()}`;
+          eventoEnvioApiPosterior = {
+            action: "CORRIDA_ENVIO_API_REINTENTO_OMITIDO",
+            metadata: {
+              corridaId: corrida.id,
+              fondoId: corrida.fondoId,
+              fondoCodigo: corrida.fondo.codigo,
+              proveedor: estadoPrevio.ultimoProveedor ?? api.proveedor,
+              idLoteBanco: estadoPrevio.ultimoIdLoteBanco,
+              cantidadOmitidas: itemsBanco.length,
+              motivo: "instrucciones_ya_enviadas",
+            },
+          };
+        } else {
+          const solicitud = construirSolicitudEnvioCorridaApi(corrida, itemsPendientes);
+          const envio = await api.enviarCorrida(solicitud);
+          if (!envio.ok) {
+            await deps.repositorio.registrarAuditoria(
+              crearEventoAuditoriaEnvioApiFallido({
+                actorId: actor.id,
+                actorEmail: actor.email ?? null,
+                corridaId: corrida.id,
+                fondoId: corrida.fondoId,
+                fondoCodigo: corrida.fondo.codigo,
+                proveedor: envio.proveedor,
+                codigoError: envio.codigoError,
+                error: envio.error,
+                ipAddress: ipAddress ?? null,
+              }),
+            );
+            const statusHttp =
+              envio.codigoError === "PROVEEDOR_NO_CONFIGURADO" ||
+              envio.codigoError === "INTEGRACION_PENDIENTE"
+                ? 503
+                : envio.codigoError === "MONEDA_INVALIDA" ||
+                    envio.codigoError === "MONEDA_MIXTA" ||
+                    envio.codigoError === "CUENTA_MONEDA_DISTINTA" ||
+                    envio.codigoError === "CUENTA_INCOMPLETA" ||
+                    envio.codigoError === "MONTO_INVALIDO" ||
+                    envio.codigoError === "MONTO_TOTAL_NO_COINCIDE" ||
+                    envio.codigoError === "LOTE_VACIO"
+                  ? 400
+                  : 502;
+            throw new ErrorAbonos(envio.error, envio.codigoError, statusHttp);
+          }
+
+          bancoFormato = `API_${envio.proveedor.toUpperCase()}`;
+          eventoEnvioApiPosterior = {
+            action: envio.duplicado
+              ? "CORRIDA_ENVIO_API_REINTENTO_OMITIDO"
+              : "CORRIDA_ENVIADA_API_BANCARIA",
+            metadata: crearMetadataEnvioApi({
+              corridaId: corrida.id,
+              fondoId: corrida.fondoId,
+              fondoCodigo: corrida.fondo.codigo,
+              proveedor: envio.proveedor,
+              idLoteBanco: envio.idLoteBanco,
+              estadoBanco: envio.estado,
+              duplicado: envio.duplicado,
+              moneda: corrida.moneda,
+              totalNetoBanco: solicitud.montoTotalNeto,
+              solicitud,
+              instrucciones: envio.instrucciones,
+            }),
+          };
+        }
+      } else if (itemsBanco.length > 0) {
         let archivoGenerado;
         try {
           archivoGenerado = deps.formatoPagos.generar({
@@ -513,7 +611,7 @@ export function crearServicioAbonos(deps: DependenciasAbonos) {
       }
 
       const ahora = obtenerAhora();
-      return deps.repositorio.aprobarCorrida(
+      const aprobada = await deps.repositorio.aprobarCorrida(
         {
           corridaId: corrida.id,
           aprobadoPorId: actor.id,
@@ -521,7 +619,7 @@ export function crearServicioAbonos(deps: DependenciasAbonos) {
           aprobadoEn: ahora,
           cantidadBanco: itemsBanco.length,
           cantidadManuales: itemsManuales.length,
-          bancoFormato: deps.formatoPagos.codigoFormato,
+          bancoFormato,
           archivoClave,
           archivoNombre,
           archivoMimeType,
@@ -543,12 +641,28 @@ export function crearServicioAbonos(deps: DependenciasAbonos) {
             cantidadBanco: itemsBanco.length,
             cantidadManuales: itemsManuales.length,
             totalNetoBanco: totalNetoBanco.toFixed(2),
+            bancoFormato,
+            canalPago: usarApiBancaria ? "API_BANCARIA" : "ARCHIVO_MASIVO",
             archivoNombre,
             archivoHashSha256,
           },
           ipAddress: ipAddress ?? null,
         },
       );
+
+      if (eventoEnvioApiPosterior) {
+        await deps.repositorio.registrarAuditoria({
+          actorId: actor.id,
+          actorEmail: actor.email ?? null,
+          action: eventoEnvioApiPosterior.action,
+          entityType: "corrida_pagos",
+          entityId: corrida.id,
+          metadata: eventoEnvioApiPosterior.metadata,
+          ipAddress: ipAddress ?? null,
+        });
+      }
+
+      return aprobada;
     },
 
     async anularCorrida(
@@ -980,6 +1094,185 @@ export function crearServicioAbonos(deps: DependenciasAbonos) {
         },
       );
     },
+
+    async enviarCorridaPorApi(
+      usuario: UsuarioAcceso | null | undefined,
+      corridaId: string,
+      ipAddress?: string | null,
+    ) {
+      const actor = exigirGestorBackoffice(usuario);
+      const corrida = await deps.repositorio.obtenerCorrida(corridaId);
+      if (!corrida) {
+        throw new ErrorAbonos("No se encontró la corrida de pagos.", "CORRIDA_NO_ENCONTRADA", 404);
+      }
+      exigirGestionFondo(actor, corrida.fondoId);
+
+      const esFondoApiActivo = deps.esFondoApiActivo ?? esFondoActivoApiBancaria;
+      if (!esFondoApiActivo(corrida.fondo.codigo)) {
+        throw new ErrorAbonos(
+          "Este fondo no tiene habilitado el envío por API bancaria. Continúa usando el archivo masivo.",
+          "API_BANCARIA_NO_ACTIVA",
+          400,
+        );
+      }
+
+      if (corrida.estado !== "ENVIADO_BANCO" && corrida.estado !== "PAGADA_PARCIAL") {
+        throw new ErrorAbonos(
+          "La corrida debe estar aprobada y enviada al banco para reintentar el envío por API.",
+          "ESTADO_CORRIDA_INVALIDO",
+          400,
+        );
+      }
+
+      if (
+        !corrida.aprobadoPorId ||
+        !cumpleDobleControl(corrida.preparadoPorId, corrida.aprobadoPorId)
+      ) {
+        throw new ErrorAbonos(
+          "Por doble control, la corrida debe estar aprobada por un usuario distinto al que la preparó.",
+          "DOBLE_CONTROL_REQUERIDO",
+          403,
+        );
+      }
+
+      const itemsBanco = corrida.items.filter((item) => item.estado === "ENVIADO_BANCO");
+      if (itemsBanco.length === 0) {
+        throw new ErrorAbonos(
+          "No hay instrucciones pendientes de envío bancario en esta corrida.",
+          "SIN_INSTRUCCIONES_BANCO",
+          400,
+        );
+      }
+
+      const api = deps.apiBancaria ?? obtenerApiBancaria();
+      const repoApi = deps.repositorioApiBancaria ?? repositorioApiBancaria;
+      const eventosPrevios = await repoApi.obtenerEventosEnvioApi(corrida.id);
+      const estadoPrevio = extraerEstadoEnviosApiDeAuditoria(eventosPrevios);
+
+      const itemsPendientes = itemsBanco.filter(
+        (item) =>
+          !estadoPrevio.clavesEnviadas.has(construirClaveIdempotenciaItem(corrida.id, item.id)),
+      );
+
+      if (itemsPendientes.length === 0) {
+        await deps.repositorio.registrarAuditoria({
+          actorId: actor.id,
+          actorEmail: actor.email ?? null,
+          action: "CORRIDA_ENVIO_API_REINTENTO_OMITIDO",
+          entityType: "corrida_pagos",
+          entityId: corrida.id,
+          metadata: {
+            corridaId: corrida.id,
+            fondoId: corrida.fondoId,
+            fondoCodigo: corrida.fondo.codigo,
+            proveedor: estadoPrevio.ultimoProveedor ?? api.proveedor,
+            idLoteBanco: estadoPrevio.ultimoIdLoteBanco,
+            cantidadOmitidas: itemsBanco.length,
+            motivo: "instrucciones_ya_enviadas",
+          },
+          ipAddress: ipAddress ?? null,
+        });
+        return {
+          corrida,
+          enviado: false,
+          omitidoPorIdempotencia: true,
+          proveedor: estadoPrevio.ultimoProveedor ?? api.proveedor,
+          idLoteBanco: estadoPrevio.ultimoIdLoteBanco,
+          cantidadInstruccionesEnviadas: 0,
+          cantidadOmitidas: itemsBanco.length,
+        };
+      }
+
+      const solicitud = construirSolicitudEnvioCorridaApi(corrida, itemsPendientes);
+      const envio = await api.enviarCorrida(solicitud);
+      if (!envio.ok) {
+        await deps.repositorio.registrarAuditoria(
+          crearEventoAuditoriaEnvioApiFallido({
+            actorId: actor.id,
+            actorEmail: actor.email ?? null,
+            corridaId: corrida.id,
+            fondoId: corrida.fondoId,
+            fondoCodigo: corrida.fondo.codigo,
+            proveedor: envio.proveedor,
+            codigoError: envio.codigoError,
+            error: envio.error,
+            ipAddress: ipAddress ?? null,
+          }),
+        );
+        const statusHttp =
+          envio.codigoError === "PROVEEDOR_NO_CONFIGURADO" ||
+          envio.codigoError === "INTEGRACION_PENDIENTE"
+            ? 503
+            : 502;
+        throw new ErrorAbonos(envio.error, envio.codigoError, statusHttp);
+      }
+
+      await deps.repositorio.registrarAuditoria({
+        actorId: actor.id,
+        actorEmail: actor.email ?? null,
+        action: envio.duplicado
+          ? "CORRIDA_ENVIO_API_REINTENTO_OMITIDO"
+          : "CORRIDA_ENVIADA_API_BANCARIA",
+        entityType: "corrida_pagos",
+        entityId: corrida.id,
+        metadata: crearMetadataEnvioApi({
+          corridaId: corrida.id,
+          fondoId: corrida.fondoId,
+          fondoCodigo: corrida.fondo.codigo,
+          proveedor: envio.proveedor,
+          idLoteBanco: envio.idLoteBanco,
+          estadoBanco: envio.estado,
+          duplicado: envio.duplicado,
+          moneda: corrida.moneda,
+          totalNetoBanco: solicitud.montoTotalNeto,
+          solicitud,
+          instrucciones: envio.instrucciones,
+        }),
+        ipAddress: ipAddress ?? null,
+      });
+
+      return {
+        corrida,
+        enviado: !envio.duplicado,
+        omitidoPorIdempotencia: envio.duplicado,
+        proveedor: envio.proveedor,
+        idLoteBanco: envio.idLoteBanco,
+        cantidadInstruccionesEnviadas: envio.duplicado ? 0 : envio.instrucciones.length,
+        cantidadOmitidas: itemsBanco.length - (envio.duplicado ? 0 : envio.instrucciones.length),
+      };
+    },
+
+    async consultarEstadoCorridaBanco(
+      usuario: UsuarioAcceso | null | undefined,
+      corridaId: string,
+      idLoteBanco?: string | null,
+    ) {
+      const actor = exigirGestorBackoffice(usuario);
+      const corrida = await deps.repositorio.obtenerCorrida(corridaId);
+      if (!corrida) {
+        throw new ErrorAbonos("No se encontró la corrida de pagos.", "CORRIDA_NO_ENCONTRADA", 404);
+      }
+      exigirGestionFondo(actor, corrida.fondoId);
+
+      const repoApi = deps.repositorioApiBancaria ?? repositorioApiBancaria;
+      let lote = idLoteBanco?.trim() ?? "";
+      if (!lote) {
+        const eventosPrevios = await repoApi.obtenerEventosEnvioApi(corrida.id);
+        const estadoPrevio = extraerEstadoEnviosApiDeAuditoria(eventosPrevios);
+        lote = estadoPrevio.ultimoIdLoteBanco ?? "";
+      }
+
+      if (!lote) {
+        throw new ErrorAbonos(
+          "Esta corrida aún no registra un lote enviado por API bancaria.",
+          "LOTE_BANCO_NO_DISPONIBLE",
+          404,
+        );
+      }
+
+      const api = deps.apiBancaria ?? obtenerApiBancaria();
+      return api.consultarEstado({ corridaId: corrida.id, idLoteBanco: lote });
+    },
   };
 }
 
@@ -987,4 +1280,6 @@ export const servicioAbonos = crearServicioAbonos({
   repositorio: new RepositorioAbonosPrisma(),
   almacenamiento: obtenerAlmacenamientoArchivos(),
   formatoPagos: obtenerFormatoPagosMasivosPorDefecto(),
+  apiBancaria: obtenerApiBancaria(),
+  repositorioApiBancaria,
 });
