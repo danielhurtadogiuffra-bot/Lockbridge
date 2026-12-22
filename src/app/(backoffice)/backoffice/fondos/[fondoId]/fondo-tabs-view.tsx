@@ -34,6 +34,8 @@ import type {
   TipoOperacionCodigo,
   TipoPersonaCodigo,
 } from "@/lib/fondos";
+import type { FichaPublicaBackofficeDTO } from "@/server/catalogo/types";
+import { FichaPublicaEditor } from "./ficha-publica-editor";
 
 export interface FondoVistaSerializada {
   id: string;
@@ -133,9 +135,10 @@ export interface FondoVistaSerializada {
 
 export interface FondoTabsViewProps {
   fondo: FondoVistaSerializada;
+  fichaPublicaInicial?: FichaPublicaBackofficeDTO | null;
 }
 
-export function FondoTabsView({ fondo }: FondoTabsViewProps) {
+export function FondoTabsView({ fondo, fichaPublicaInicial }: FondoTabsViewProps) {
   const pestanas: LbTabItem[] = [
     {
       id: "resumen",
@@ -606,6 +609,14 @@ export function FondoTabsView({ fondo }: FondoTabsViewProps) {
       ),
     },
   ];
+
+  if (fichaPublicaInicial) {
+    pestanas.push({
+      id: "ficha-publica",
+      label: "Ficha pública",
+      content: <FichaPublicaEditor fichaInicial={fichaPublicaInicial} />,
+    });
+  }
 
   return (
     <LbTabs items={pestanas} defaultTabId="resumen" ariaLabel={`Secciones de ${fondo.nombre}`} />
