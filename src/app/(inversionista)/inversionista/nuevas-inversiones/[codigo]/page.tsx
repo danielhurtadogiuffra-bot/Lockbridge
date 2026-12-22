@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { LbBadge } from "@/components/ui";
+import { LbBadge, LbButton } from "@/components/ui";
 import { debeConfigurarSegundoFactor, puede } from "@/lib/acceso";
 import {
   AVISO_RENTABILIDAD_HISTORICA,
@@ -181,6 +181,16 @@ export default async function FichaFondoInversionistaPage({ params }: FichaFondo
         </div>
         <h1 className="lb-cat-hero-title">{fondo.nombre}</h1>
         {fondo.resumenCorto ? <p className="lb-cat-hero-summary">{fondo.resumenCorto}</p> : null}
+        {fondo.estado === "EN_CAPTACION" || fondo.estado === "ACTIVO" ? (
+          <div className="lb-cat-gate-actions">
+            <LbButton
+              variant="accent"
+              href={`/inversionista/suscribir?fondo=${encodeURIComponent(fondo.codigo)}`}
+            >
+              Suscribir en este fondo
+            </LbButton>
+          </div>
+        ) : null}
       </section>
 
       <section className="lb-cat-kpi-grid" aria-label="Indicadores principales del fondo">
