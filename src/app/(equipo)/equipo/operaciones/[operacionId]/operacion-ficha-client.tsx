@@ -36,6 +36,7 @@ import type {
   UsuarioEquipoOptionDTO,
 } from "@/server/originacion/types";
 import { ComiteOperacionTab } from "../../comite/ComiteOperacionTab";
+import { FormalizacionOperacionTab } from "../../formalizacion/FormalizacionOperacionTab";
 
 interface FondoOption {
   id: string;
@@ -986,6 +987,27 @@ export function OperacionFichaClient({
                   setFicha((prev) => ({
                     ...prev,
                     operacion: { ...prev.operacion, etapa: "FORMALIZACION" },
+                  }));
+                  router.refresh();
+                }}
+              />
+            ),
+          },
+          {
+            id: "formalizacion",
+            label: "Formalización",
+            content: (
+              <FormalizacionOperacionTab
+                operacionId={op.id}
+                onEtapaActualizada={() => {
+                  setFicha((prev) => ({
+                    ...prev,
+                    operacion: {
+                      ...prev.operacion,
+                      etapa: "DESEMBOLSADO",
+                      estado: "VIGENTE",
+                      proximaAccion: "En supervisión",
+                    },
                   }));
                   router.refresh();
                 }}
