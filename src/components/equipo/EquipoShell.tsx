@@ -37,6 +37,7 @@ function NavContenido({
   const fondoQuery = searchParams.get("fondo");
 
   const enBandeja = pathname === "/equipo/bandeja";
+  const enComite = pathname === "/equipo/comite" || pathname.startsWith("/equipo/comite/");
   const enResumen = pathname === "/equipo" || pathname === "/equipo/nueva-operacion";
   const fondoSeleccionado = enResumen ? (fondoQuery ?? fondos[0]?.id ?? SIN_FONDO_ID) : null;
 
@@ -97,11 +98,16 @@ function NavContenido({
         </span>
       </Link>
 
+      <Link
+        href="/equipo/comite"
+        className={enComite ? "lb-eq-nav-link lb-eq-nav-link--active" : "lb-eq-nav-link"}
+        aria-current={enComite ? "page" : undefined}
+        onClick={cerrarMenu}
+      >
+        <span className="lb-eq-nav-link-title">Comités</span>
+      </Link>
+
       <span className="lb-eq-nav-section">Próximos módulos</span>
-      <span className="lb-eq-nav-link--disabled" aria-disabled="true">
-        <span>Comités</span>
-        <span className="lb-eq-soon">Próximamente</span>
-      </span>
       <span className="lb-eq-nav-link--disabled" aria-disabled="true">
         <span>Supervisión y tesorería</span>
         <span className="lb-eq-soon">Próximamente</span>
