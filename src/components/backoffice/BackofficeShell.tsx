@@ -39,6 +39,7 @@ const HERRAMIENTAS_NAV: readonly HerramientaNavItem[] = [
   { href: "/backoffice/documentos", label: "Documentos" },
   { href: "/backoffice/cierre", label: "Cierre mensual" },
   { href: "/backoffice/abonos", label: "Abonos" },
+  { href: "/backoffice/conciliacion", label: "Conciliación" },
   { href: "/backoffice/suscripciones", label: "Suscripciones" },
   { href: "/backoffice/cumplimiento", label: "Cumplimiento" },
   { href: "/backoffice/supervision", label: "Supervisión" },

@@ -15,8 +15,13 @@ export {
   obtenerIpSolicitudSuscripcion,
   responderErrorSuscripcion,
 } from "./http";
-export { crearRepositorioSuscripcionPrisma } from "./repositorio-prisma";
-export { crearServicioSuscripcion, type DependenciasServicioSuscripcion } from "./servicio";
+export { crearOpsSuscripcionTx, crearRepositorioSuscripcionPrisma } from "./repositorio-prisma";
+export {
+  confirmarAporteEnTransaccion,
+  crearServicioSuscripcion,
+  type DependenciasServicioSuscripcion,
+  type ResultadoConfirmacionAporteTx,
+} from "./servicio";
 export type {
   ActorSuscripcion,
   BandejaSuscripcionesBackofficeDTO,

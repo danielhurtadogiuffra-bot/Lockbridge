@@ -273,22 +273,53 @@ model Abono {
   @@map("abonos")
 }
 
-model MovimientoBancario {
-  id          String   @id @default(cuid())
-  cuentaId    String   @map("cuenta_id")
-  fecha       DateTime
-  descripcion String
-  monto       Decimal  @db.Decimal(18, 2)
-  moneda      Moneda
-  aporteId    String?  @unique @map("aporte_id")
-  abonoId     String?  @unique @map("abono_id")
-  createdAt   DateTime @default(now()) @map("created_at")
+enum EstadoConciliacionMovimiento {
+  PENDIENTE
+  CONCILIADO
+  GASTO_BANCARIO
+}
 
-  cuenta CuentaBancariaFondo @relation(fields: [cuentaId], references: [id], onDelete: Restrict)
-  aporte Aporte?             @relation(fields: [aporteId], references: [id], onDelete: SetNull)
-  abono  Abono?              @relation(fields: [abonoId], references: [id], onDelete: SetNull)
+enum NivelConfianzaConciliacion {
+  ALTA
+  MEDIA
+  BAJA
+}
+
+enum TipoVinculoConciliacion {
+  APORTE
+  SOLICITUD_SUSCRIPCION
+  ABONO
+  CUOTA_PROYECTO
+  GASTO_BANCARIO
+}
+
+model MovimientoBancario {
+  id                  String                       @id @default(cuid())
+  cuentaId            String                       @map("cuenta_id")
+  fecha               DateTime
+  descripcion         String
+  monto               Decimal                      @db.Decimal(18, 2)
+  moneda              Moneda
+  referenciaBanco     String?                      @map("referencia_banco")
+  claveDeduplicacion  String?                      @unique @map("clave_deduplicacion")
+  aporteId            String?                      @unique @map("aporte_id")
+  abonoId             String?                      @unique @map("abono_id")
+  cuotaProyectoId     String?                      @unique @map("cuota_proyecto_id")
+  estadoConciliacion  EstadoConciliacionMovimiento @default(PENDIENTE) @map("estado_conciliacion")
+  categoriaGasto      String?                      @map("categoria_gasto")
+  notaConciliacion    String?                      @map("nota_conciliacion")
+  conciliadoPorId     String?                      @map("conciliado_por_id")
+  conciliadoPorCorreo String?                      @map("conciliado_por_correo")
+  conciliadoEn        DateTime?                    @map("conciliado_en")
+  createdAt           DateTime                     @default(now()) @map("created_at")
+
+  cuenta        CuentaBancariaFondo @relation(fields: [cuentaId], references: [id], onDelete: Restrict)
+  aporte        Aporte?             @relation(fields: [aporteId], references: [id], onDelete: SetNull)
+  abono         Abono?              @relation(fields: [abonoId], references: [id], onDelete: SetNull)
+  cuotaProyecto CuotaProyecto?      @relation(fields: [cuotaProyectoId], references: [id], onDelete: SetNull)
 
   @@index([cuentaId, fecha])
+  @@index([cuentaId, estadoConciliacion])
   @@map("movimientos_bancarios")
 }
 
@@ -1314,7 +1345,8 @@ model CuotaProyecto {
   createdAt           DateTime            @default(now()) @map("created_at")
   updatedAt           DateTime            @updatedAt @map("updated_at")
 
-  operacion Operacion @relation(fields: [operacionId], references: [id], onDelete: Cascade)
+  operacion          Operacion           @relation(fields: [operacionId], references: [id], onDelete: Cascade)
+  movimientoBancario MovimientoBancario?
 
   @@unique([operacionId, numero])
   @@index([operacionId, fechaVencimiento])
