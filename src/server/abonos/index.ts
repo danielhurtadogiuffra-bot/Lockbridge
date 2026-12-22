@@ -1,4 +1,21 @@
 export {
+  construirClaveIdempotenciaCorrida,
+  construirClaveIdempotenciaItem,
+  construirSolicitudEnvioCorridaApi,
+  crearServicioConfirmacionBanco,
+  extraerEstadoEnviosApiDeAuditoria,
+  notificarConfirmacionAbonoPorCorreo,
+  repositorioApiBancaria,
+  RepositorioApiBancariaPrisma,
+  servicioConfirmacionBanco,
+  type DatosNotificacionPagoConfirmado,
+  type EventoAuditoriaResumen,
+  type NotificadorPagoConfirmado,
+  type RepositorioApiBancaria,
+  type ResultadoProcesarConfirmacionDb,
+  type ResultadoWebhookBancoHttp,
+} from "./api-bancaria";
+export {
   obtenerIpSolicitud,
   responderArchivoCorrida,
   responderErrorAbonos,

@@ -94,6 +94,47 @@ Programación en Railway:
 3. Incluye el encabezado `Authorization: Bearer <CRON_SECRET>`. El endpoint solo acepta `POST`, valida el token en tiempo constante (`crypto.timingSafeEqual`), responde `401` sin detalles cuando falta o no coincide, y nunca registra el secreto en los logs.
 4. El endpoint es idempotente: utiliza `clave_idempotencia` única en `envios_correo` para evitar reenvíos del mismo periodo si se ejecuta más de una vez.
 
+## Pagos por API bancaria
+
+Cuando un fondo está habilitado para pagos por API, la corrida aprobada con doble control se envía mediante el adaptador `src/integrations/banco/` en lugar de generar el archivo masivo del paquete 15. Si el fondo no figura en `BANCO_API_FONDOS_ACTIVOS`, el flujo continúa operando con el archivo masivo CSV.
+
+Sin configuración adicional de proveedor, la plataforma utiliza `ApiBancariaSimulada` (no realiza llamadas HTTP externas). Los adaptadores de BBVA (API Pay / Dispersión) e Interbank permanecen como esqueletos documentados hasta definir el banco y cargar sus credenciales en variables de entorno.
+
+Variables del servicio de la app:
+
+| Variable | Valor |
+| --- | --- |
+| `BANCO_API_PROVEEDOR` | `simulado` por defecto. Admite `simulado`, `bbva` o `interbank`. |
+| `BANCO_API_FONDOS_ACTIVOS` | Códigos de fondo separados por comas (por ejemplo `FND-AND-01,FND-PAC-02`), o `*` para todos. Vacío o ausente mantiene el flujo de archivo masivo para todos los fondos. |
+| `BANCO_WEBHOOK_SECRET` | Secreto aleatorio de 32 o más caracteres (`openssl rand -base64 32`) usado para validar la firma HMAC-SHA256 de las confirmaciones del banco. Nunca subirlo al repositorio. |
+
+### Contrato del webhook de confirmaciones
+
+- **Ruta:** `POST /api/banco/webhook` (cualquier otro método HTTP responde `405` con encabezado `Allow: POST`).
+- **Encabezados obligatorios:**
+  - `X-Banco-Timestamp`: marca de tiempo Unix en segundos (entero). Se rechazan solicitudes fuera de una ventana anti-replay de ±5 minutos (`300` segundos).
+  - `X-Banco-Firma`: firma hexadecimal HMAC-SHA256 (admite prefijo opcional `sha256=`).
+- **Mensaje canónico firmado:** `${timestamp}.${rawBody}` (timestamp seguido de un punto literal y el cuerpo crudo exacto en UTF-8). La firma se compara en tiempo constante con `crypto.timingSafeEqual`.
+- **Límite de tamaño:** máximo 64 KB (`413` si lo excede).
+- **Respuestas:** `503` si `BANCO_WEBHOOK_SECRET` no está configurado, `401` sin detalles ante firma o timestamp inválido/vencido, `400` ante JSON o campos inválidos, `404`/`409` si la corrida o el ítem no existen, no cumplen doble control, no están enviados al banco o difieren en moneda/monto, y `200` al procesar o recibir un `eventoId` duplicado.
+- **Reglas operativas:** la confirmación es idempotente por `eventoId`, nunca crea pagos ni modifica montos, marca el ítem y su abono como `PAGADO`, registra cada evento en `AuditLog` y dispara el correo `CONFIRMACION_ABONO` mediante `src/server/correo` (con la misma clave de idempotencia del cron diario). Si falla el envío del correo, el pago confirmado no se revierte y el fallo queda registrado en `AuditLog`.
+
+Ejemplo de cuerpo JSON (datos ficticios):
+
+```json
+{
+  "eventoId": "evt-banco-0001",
+  "corridaId": "cor-ejemplo",
+  "itemId": "itm-ejemplo",
+  "estado": "PAGADO",
+  "moneda": "PEN",
+  "monto": "1710.00",
+  "fechaPagada": "2026-12-31",
+  "referenciaBanco": "OP-990011",
+  "proveedor": "simulado"
+}
+```
+
 ## Reglas
 
 - **Nunca** ejecutar `pnpm db:seed` ni `pnpm db:seed:acceso` en producción: crean datos y usuarios ficticios con contraseñas de desarrollo.
