@@ -15,6 +15,7 @@ import { LbBadge, LbSectionHeader } from "@/components/ui";
 import { puede } from "@/lib/acceso";
 import { calcularAportado, valorActualSuscripcion } from "@/lib/fondos";
 import { obtenerUsuarioActual } from "@/server/auth/session";
+import { obtenerFichaPublicaBackoffice } from "@/server/catalogo";
 import { listarMovimientosBancarios, obtenerDetalleFondo, prisma } from "@/server/fondos";
 import { FondoTabsView, type FondoVistaSerializada } from "./fondo-tabs-view";
 
@@ -302,6 +303,10 @@ export default async function FondoDetallePage({ params }: FondoDetallePageProps
     },
   };
 
+  const fichaPublicaInicial = puede(usuario, "fondo:administrar", fondoId)
+    ? await obtenerFichaPublicaBackoffice(usuario, fondoId)
+    : null;
+
   return (
     <div className="lb-bo-stack">
       <nav aria-label="Ruta de navegación" className="lb-bo-breadcrumb">
@@ -323,7 +328,7 @@ export default async function FondoDetallePage({ params }: FondoDetallePageProps
         }
       />
 
-      <FondoTabsView fondo={vistaSerializada} />
+      <FondoTabsView fondo={vistaSerializada} fichaPublicaInicial={fichaPublicaInicial} />
     </div>
   );
 }
