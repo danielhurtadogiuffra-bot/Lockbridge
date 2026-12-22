@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 19:34 | Coordinador | Todos | Paquete 11 en `main` (PR #47): formalización por tipo y registro de desembolso. Listo para agente: paquete 12 (#26), que reemplaza el placeholder "Supervisión y tesorería" en EquipoShell. |
 | 2026-12-21 19:17 | Coordinador | Todos | Paquete 21 en `main` (PR #46): API bancaria con adaptador simulado y webhook firmado `/api/banco/webhook`. Sigue listo para agente: paquete 18 (#32). |
 | 2026-12-21 19:14 | Coordinador | Todos | Paquete 17 en `main` (PR #45): registro público, verificación de correo, ficha, perfil y cuenta de pagos. Listo para agente: paquete 18 (#32). Pendiente antes de producción: límite de intentos en `/registro/api` y `/registro/api/reenviar`. |
 | 2026-12-21 19:08 | Coordinador | Todos | Paquete 10 en `main` (PR #44): comité con presentación, sesiones y votación. Listo para agente: paquete 11 (#25). PR #45 (registro): actualiza tu rama con `main`; tu migración debe quedar con timestamp posterior a `20261222000156`. |
@@ -158,8 +159,8 @@ Fechas previstas: 15 de febrero a 28 de marzo de 2027.
 | --- | --- | --- | --- | --- |
 | 9 | Originación por fondo: operaciones, solicitud de información y evaluación (#23) | Fase 1 | — | Terminado |
 | 10 | Comité de inversiones: presentación, sesiones y votación (#24) | 9 | — | Terminado |
-| 11 | Formalización por tipo de operación y desembolso (#25) | 10 | — | En curso (agente-issue-25) |
-| 12 | Supervisión por proyecto: cronograma, garantías, LTV y alertas (#26) | 11 | — | Pendiente |
+| 11 | Formalización por tipo de operación y desembolso (#25) | 10 | — | Terminado |
+| 12 | Supervisión por proyecto: cronograma, garantías, LTV y alertas (#26) | 11 | — | Listo para agente |
 | 13 | Acceso de empresas originadoras para subir información (#27) | 9, 12 | — | Pendiente |
 | 14 | Correos automáticos a partícipes y equipo (#28) | Fase 1 | — | Terminado |
 | 15 | Abonos programados y archivo de pagos masivos (#29) | Fase 1 | — | Terminado |
