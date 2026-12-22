@@ -1,0 +1,52 @@
+import { NextResponse } from "next/server";
+import { obtenerUsuarioDesdeHeaders } from "@/server/auth/session";
+import {
+  obtenerIpSolicitud,
+  responderErrorAbonos,
+  serializarCorridaDetalle,
+  servicioAbonos,
+} from "@/server/abonos";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+interface RouteContext {
+  params: Promise<{ corridaId: string; itemId: string }>;
+}
+
+export async function POST(request: Request, context: RouteContext) {
+  try {
+    const usuario = await obtenerUsuarioDesdeHeaders(request.headers);
+    const { corridaId, itemId } = await context.params;
+    let body: unknown = {};
+    try {
+      const text = await request.text();
+      if (text.trim()) {
+        body = JSON.parse(text);
+      }
+    } catch {
+      return NextResponse.json(
+        { error: "El cuerpo de la solicitud debe ser JSON válido." },
+        { status: 400 },
+      );
+    }
+
+    const datos = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    const corrida = await servicioAbonos.marcarItemPagado(
+      usuario,
+      {
+        corridaId,
+        itemId,
+        fechaPagada: typeof datos.fechaPagada === "string" ? datos.fechaPagada : null,
+      },
+      obtenerIpSolicitud(request),
+    );
+
+    return NextResponse.json(
+      { corrida: serializarCorridaDetalle(corrida) },
+      { status: 200, headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    return responderErrorAbonos(error);
+  }
+}

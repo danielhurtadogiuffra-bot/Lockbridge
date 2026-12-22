@@ -98,6 +98,7 @@ model Fondo {
   sesionesComite    SesionComite[]
   cierresMensuales  CierreMensual[]
   flujosMensuales   FlujoMensual[]
+  corridasPagos     CorridaPagos[]
 
   @@map("fondos")
 }
@@ -167,13 +168,18 @@ model Participe {
   nombre               String
   documentoEnmascarado String      @map("documento_enmascarado")
   correo               String      @unique
-  usuarioId            String?     @unique @map("usuario_id")
-  createdAt            DateTime    @default(now()) @map("created_at")
-  updatedAt            DateTime    @updatedAt @map("updated_at")
+  usuarioId            String?             @unique @map("usuario_id")
+  bancoAbono           String?             @map("banco_abono")
+  tipoCuentaAbono      TipoCuentaBancaria? @map("tipo_cuenta_abono")
+  monedaCuentaAbono    Moneda?             @map("moneda_cuenta_abono")
+  numeroCuentaAbono    String?             @map("numero_cuenta_abono")
+  createdAt            DateTime            @default(now()) @map("created_at")
+  updatedAt            DateTime            @updatedAt @map("updated_at")
 
   suscripciones     Suscripcion[]
   enviosCorreo      EnvioCorreo[]
   preferenciaCorreo PreferenciaCorreo?
+  itemsCorrida      ItemCorridaPagos[]
 
   @@map("participes")
 }
@@ -245,6 +251,7 @@ model Abono {
 
   suscripcion        Suscripcion         @relation(fields: [suscripcionId], references: [id], onDelete: Restrict)
   movimientoBancario MovimientoBancario?
+  itemsCorrida       ItemCorridaPagos[]
 
   @@index([suscripcionId])
   @@index([estado, fechaProgramada])
@@ -297,6 +304,8 @@ model User {
   asignaciones         AsignacionFondo[]
   operacionesAsignadas Operacion[]       @relation("OperacionResponsable")
   votosComite          VotoComite[]
+  corridasPreparadas   CorridaPagos[]    @relation("CorridaPreparadaPor")
+  corridasAprobadas    CorridaPagos[]    @relation("CorridaAprobadaPor")
 
   @@map("user")
 }
@@ -677,6 +686,103 @@ model ActaComite {
   @@unique([sesionId, operacionId, presentacionId])
   @@index([operacionId, esVigente])
   @@map("actas_comite")
+}
+
+// === Abonos y pagos masivos ===
+
+enum TipoCuentaBancaria {
+  CORRIENTE
+  AHORROS
+  CCI
+}
+
+enum EstadoCorridaPagos {
+  POR_APROBAR
+  ENVIADO_BANCO
+  PAGADA_PARCIAL
+  PAGADA
+  ANULADA
+}
+
+enum EstadoItemCorrida {
+  PENDIENTE
+  ENVIADO_BANCO
+  PAGADO
+  MANUAL
+}
+
+model CorridaPagos {
+  id                 String             @id @default(cuid())
+  fondoId            String             @map("fondo_id")
+  fechaPago          DateTime           @map("fecha_pago")
+  concepto           String
+  moneda             Moneda
+  tasaRetencionIr    Decimal            @map("tasa_retencion_ir") @db.Decimal(5, 2)
+  estado             EstadoCorridaPagos @default(POR_APROBAR)
+  totalBruto         Decimal            @map("total_bruto") @db.Decimal(18, 2)
+  totalRetencionIr   Decimal            @map("total_retencion_ir") @db.Decimal(18, 2)
+  totalNeto          Decimal            @map("total_neto") @db.Decimal(18, 2)
+  cantidadItems      Int                @map("cantidad_items")
+  cantidadBanco      Int                @default(0) @map("cantidad_banco")
+  cantidadManuales   Int                @default(0) @map("cantidad_manuales")
+  bancoFormato       String             @default("INTERBANK_CSV") @map("banco_formato")
+  preparadoPorId     String             @map("preparado_por_id")
+  preparadoPorCorreo String             @map("preparado_por_correo")
+  aprobadoPorId      String?            @map("aprobado_por_id")
+  aprobadoPorCorreo  String?            @map("aprobado_por_correo")
+  aprobadoEn         DateTime?          @map("aprobado_en")
+  archivoClave       String?            @map("archivo_clave")
+  archivoNombre      String?            @map("archivo_nombre")
+  archivoMimeType    String?            @map("archivo_mime_type")
+  archivoHashSha256  String?            @map("archivo_hash_sha256")
+  archivoTamanoBytes Int?               @map("archivo_tamano_bytes")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  fondo        Fondo              @relation(fields: [fondoId], references: [id], onDelete: Restrict)
+  preparadoPor User               @relation("CorridaPreparadaPor", fields: [preparadoPorId], references: [id], onDelete: Restrict)
+  aprobadoPor  User?              @relation("CorridaAprobadaPor", fields: [aprobadoPorId], references: [id], onDelete: Restrict)
+  items        ItemCorridaPagos[]
+
+  @@index([fondoId, fechaPago])
+  @@index([estado])
+  @@map("corridas_pagos")
+}
+
+model ItemCorridaPagos {
+  id                       String              @id @default(cuid())
+  corridaId                String              @map("corrida_id")
+  abonoId                  String              @map("abono_id")
+  participeId              String              @map("participe_id")
+  moneda                   Moneda
+  aporte                   Decimal             @db.Decimal(18, 2)
+  rendimientoBruto         Decimal             @map("rendimiento_bruto") @db.Decimal(18, 2)
+  retencionIr              Decimal             @map("retencion_ir") @db.Decimal(18, 2)
+  netoAPagar               Decimal             @map("neto_a_pagar") @db.Decimal(18, 2)
+  bancoDestino             String?             @map("banco_destino")
+  tipoCuentaDestino        TipoCuentaBancaria? @map("tipo_cuenta_destino")
+  monedaCuentaDestino      Moneda?             @map("moneda_cuenta_destino")
+  cuentaDestinoNumero      String?             @map("cuenta_destino_numero")
+  cuentaDestinoEnmascarada String?             @map("cuenta_destino_enmascarada")
+  estado                   EstadoItemCorrida   @default(PENDIENTE)
+  motivoManual             String?             @map("motivo_manual")
+  marcadoManualPorId       String?             @map("marcado_manual_por_id")
+  marcadoManualEn          DateTime?           @map("marcado_manual_en")
+  fechaPagada              DateTime?           @map("fecha_pagada")
+  pagadoPorId              String?             @map("pagado_por_id")
+  pagadoEn                 DateTime?           @map("pagado_en")
+  createdAt                DateTime            @default(now()) @map("created_at")
+  updatedAt                DateTime            @updatedAt @map("updated_at")
+
+  corrida   CorridaPagos @relation(fields: [corridaId], references: [id], onDelete: Cascade)
+  abono     Abono        @relation(fields: [abonoId], references: [id], onDelete: Restrict)
+  participe Participe    @relation(fields: [participeId], references: [id], onDelete: Restrict)
+
+  @@unique([corridaId, abonoId])
+  @@index([abonoId])
+  @@index([participeId])
+  @@index([corridaId, estado])
+  @@map("items_corrida_pagos")
 }
 
 // === Cierre mensual ===
