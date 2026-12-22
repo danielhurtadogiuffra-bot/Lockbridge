@@ -195,7 +195,7 @@ Las integraciones bancarias se construyen con adaptador simulado hasta elegir ba
 | # | Paquete | Depende de | Paralelo con | Estado |
 | --- | --- | --- | --- | --- |
 | 21 | Pagos por API bancaria (#35) | 15 | — | Terminado |
-| 22 | Conciliación bancaria automática (#36) | 12, 15, 20 | — | Listo para agente |
+| 22 | Conciliación bancaria automática (#36) | 12, 15, 20 | — | En curso (agente-issue-36) |
 | 23 | Memoria anual y reportes del fondo (#37) | 12, 16 | — | Terminado |
 | 24 | Inicio de sesión con Microsoft 365 para el equipo (#38) | Fase 1 | — | Terminado |
 
