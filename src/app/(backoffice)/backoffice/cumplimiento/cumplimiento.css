@@ -137,8 +137,11 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  flex: 1 1 200px;
   min-width: 0;
+}
+
+.lb-cm-card-head > .lb-cm-card-head-copy {
+  flex: 1 1 200px;
 }
 
 .lb-cm-card-title {

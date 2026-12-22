@@ -317,7 +317,11 @@ test.describe("Identidad, prueba de vida y revisión de cumplimiento (#32)", () 
       await expect(
         pageAdmin.getByRole("heading", { level: 1, name: "Cumplimiento" }),
       ).toBeVisible();
-      await expect(pageAdmin.getByText("Elena Rojas Castillo")).toBeVisible();
+      await expect(pageAdmin.locator(".lb-cm-table-desktop")).toBeVisible();
+      await expect(pageAdmin.locator(".lb-cm-cards-mobile")).toBeHidden();
+      await expect(
+        pageAdmin.locator(".lb-cm-table-desktop").getByText("Elena Rojas Castillo"),
+      ).toBeVisible();
 
       await verificarSinDesbordeHorizontal(pageAdmin);
       if (guardarCapturas) {
@@ -328,6 +332,11 @@ test.describe("Identidad, prueba de vida y revisión de cumplimiento (#32)", () 
       }
 
       await pageAdmin.setViewportSize({ width: 390, height: 844 });
+      await expect(pageAdmin.locator(".lb-cm-table-desktop")).toBeHidden();
+      await expect(pageAdmin.locator(".lb-cm-cards-mobile")).toBeVisible();
+      await expect(
+        pageAdmin.locator(".lb-cm-cards-mobile").getByText("Elena Rojas Castillo"),
+      ).toBeVisible();
       await verificarSinDesbordeHorizontal(pageAdmin);
       if (guardarCapturas) {
         await pageAdmin.screenshot({
@@ -337,7 +346,9 @@ test.describe("Identidad, prueba de vida y revisión de cumplimiento (#32)", () 
       }
 
       await pageAdmin.setViewportSize({ width: 1280, height: 800 });
+      await expect(pageAdmin.locator(".lb-cm-table-desktop")).toBeVisible();
       await pageAdmin
+        .locator(".lb-cm-table-desktop")
         .getByRole("link", { name: /Revisar expediente de Elena Rojas Castillo/i })
         .click();
       await expect(pageAdmin).toHaveURL(/\/backoffice\/cumplimiento\//);
