@@ -13,7 +13,7 @@ export type OrigenFondos =
 
 export type PerfilResultado = "CONSERVADOR" | "MODERADO" | "DINAMICO";
 
-export type TipoCuentaBancaria = "AHORROS" | "CORRIENTE";
+export type TipoCuentaBancaria = "AHORROS" | "CORRIENTE" | "CCI";
 
 export type MonedaCuenta = "PEN" | "USD";
 

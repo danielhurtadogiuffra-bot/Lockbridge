@@ -10,9 +10,6 @@ CREATE TYPE "OrigenFondos" AS ENUM ('INGRESOS_TRABAJO', 'VENTA_INMUEBLE', 'HEREN
 -- CreateEnum
 CREATE TYPE "PerfilResultado" AS ENUM ('CONSERVADOR', 'MODERADO', 'DINAMICO');
 
--- CreateEnum
-CREATE TYPE "TipoCuentaBancaria" AS ENUM ('AHORROS', 'CORRIENTE');
-
 -- CreateTable
 CREATE TABLE "fichas_cliente" (
     "id" TEXT NOT NULL,
