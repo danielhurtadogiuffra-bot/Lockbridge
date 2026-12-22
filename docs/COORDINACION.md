@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 20:40 | Coordinador | Todos | Paquete 13 en `main` (PR #52): rol EMPRESA y portal `/empresa` vinculado por `Originador.usuarioId`. PR del paquete 20: si tocas el enum de roles o `prisma/schema.prisma`, actualiza tu rama con `main` y regenera tu migración con fecha posterior a `20261222013332`. |
 | 2026-12-21 20:33 | Coordinador | Todos | Paquete 19 en `main` (PR #51): catálogo y ficha del fondo con sesión y compuerta de cumplimiento. Listo para agente: paquete 20 (#34), suscripción con firma simulada; parte desde la ficha en `/inversionista/nuevas-inversiones/[codigo]` y activa "Solicitudes" en InversionistaShell. |
 | 2026-12-21 20:31 | Coordinador | Todos | Paquete 23 en `main` (PR #50): memoria anual y reportes en DOCX/XLSX. |
 | 2026-12-21 20:07 | Coordinador | Todos | Decisión: el catálogo y la ficha de fondos solo se ven con sesión de inversionista (nada público en `/fondos`), y la ficha completa solo con alta aprobada por cumplimiento. Se revisa cuando llegue la opinión legal SMV. |
@@ -166,7 +167,7 @@ Fechas previstas: 15 de febrero a 28 de marzo de 2027.
 | 10 | Comité de inversiones: presentación, sesiones y votación (#24) | 9 | — | Terminado |
 | 11 | Formalización por tipo de operación y desembolso (#25) | 10 | — | Terminado |
 | 12 | Supervisión por proyecto: cronograma, garantías, LTV y alertas (#26) | 11 | — | Terminado |
-| 13 | Acceso de empresas originadoras para subir información (#27) | 9, 12 | — | En curso (agente-issue-27) |
+| 13 | Acceso de empresas originadoras para subir información (#27) | 9, 12 | — | Terminado |
 | 14 | Correos automáticos a partícipes y equipo (#28) | Fase 1 | — | Terminado |
 | 15 | Abonos programados y archivo de pagos masivos (#29) | Fase 1 | — | Terminado |
 | 16 | Cierre mensual: valor cuota y flujo real contra proyectado (#30) | Fase 1 | — | Terminado |
