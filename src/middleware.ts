@@ -108,6 +108,7 @@ export const config = {
     "/inversionista/:path*",
     "/equipo/:path*",
     "/backoffice/:path*",
+    "/empresa/:path*",
     "/segundo-factor",
     "/segundo-factor/:path*",
   ],

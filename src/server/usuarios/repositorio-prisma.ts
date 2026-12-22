@@ -3,6 +3,7 @@ import type {
   EventoAuditoriaNuevo,
   FondoResumenUsuario,
   InvitacionRegistroDb,
+  OriginadorResumenUsuario,
   ParticipeResumenUsuario,
   RepositorioUsuarios,
   RepositorioUsuariosTx,
@@ -167,6 +168,32 @@ function crearTxAdapter(tx: Prisma.TransactionClient): RepositorioUsuariosTx {
       });
     },
 
+    async buscarOriginadorPorId(id) {
+      return tx.originador.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          razonSocial: true,
+          ruc: true,
+          contactoNombre: true,
+          usuarioId: true,
+        },
+      });
+    },
+
+    async vincularOriginadorSiDisponible(originadorId, usuarioId) {
+      const resultado = await tx.originador.updateMany({
+        where: {
+          id: originadorId,
+          usuarioId: null,
+        },
+        data: {
+          usuarioId,
+        },
+      });
+      return resultado.count === 1;
+    },
+
     async buscarInvitacionPorId(id) {
       return tx.invitacionUsuario.findUnique({ where: { id } });
     },
@@ -179,6 +206,17 @@ function crearTxAdapter(tx: Prisma.TransactionClient): RepositorioUsuariosTx {
       return tx.invitacionUsuario.findFirst({
         where: {
           participeId,
+          usadaEn: null,
+          revocadaEn: null,
+          expiraEn: { gt: ahora },
+        },
+      });
+    },
+
+    async buscarInvitacionPendientePorOriginador(originadorId, ahora) {
+      return tx.invitacionUsuario.findFirst({
+        where: {
+          originadorId,
           usadaEn: null,
           revocadaEn: null,
           expiraEn: { gt: ahora },
@@ -207,6 +245,7 @@ function crearTxAdapter(tx: Prisma.TransactionClient): RepositorioUsuariosTx {
           rol: input.rol,
           fondosIds: input.fondosIds,
           participeId: input.participeId,
+          originadorId: input.originadorId,
           tokenHash: input.tokenHash,
           expiraEn: input.expiraEn,
           invitadoPorId: input.invitadoPorId,
@@ -255,7 +294,7 @@ export function crearRepositorioUsuariosPrisma(prisma: PrismaClient): Repositori
     },
 
     async listarUsuariosConRelaciones() {
-      const [usuarios, participes] = await Promise.all([
+      const [usuarios, participes, originadores] = await Promise.all([
         prisma.user.findMany({
           orderBy: { createdAt: "desc" },
           include: {
@@ -277,6 +316,16 @@ export function crearRepositorioUsuariosPrisma(prisma: PrismaClient): Repositori
             usuarioId: true,
           },
         }),
+        prisma.originador.findMany({
+          where: { usuarioId: { not: null } },
+          select: {
+            id: true,
+            razonSocial: true,
+            ruc: true,
+            contactoNombre: true,
+            usuarioId: true,
+          },
+        }),
       ]);
 
       const participePorUsuarioId = new Map<string, ParticipeResumenUsuario>();
@@ -286,10 +335,18 @@ export function crearRepositorioUsuariosPrisma(prisma: PrismaClient): Repositori
         }
       }
 
+      const originadorPorUsuarioId = new Map<string, OriginadorResumenUsuario>();
+      for (const originador of originadores) {
+        if (originador.usuarioId) {
+          originadorPorUsuarioId.set(originador.usuarioId, originador);
+        }
+      }
+
       return usuarios.map((usuario) => ({
         ...mapearUsuario(usuario),
         asignaciones: usuario.asignaciones,
         participe: participePorUsuarioId.get(usuario.id) ?? null,
+        originador: originadorPorUsuarioId.get(usuario.id) ?? null,
       }));
     },
 
@@ -319,6 +376,19 @@ export function crearRepositorioUsuariosPrisma(prisma: PrismaClient): Repositori
           nombre: true,
           correo: true,
           documentoEnmascarado: true,
+          usuarioId: true,
+        },
+      });
+    },
+
+    async listarOriginadores(): Promise<OriginadorResumenUsuario[]> {
+      return prisma.originador.findMany({
+        orderBy: { razonSocial: "asc" },
+        select: {
+          id: true,
+          razonSocial: true,
+          ruc: true,
+          contactoNombre: true,
           usuarioId: true,
         },
       });

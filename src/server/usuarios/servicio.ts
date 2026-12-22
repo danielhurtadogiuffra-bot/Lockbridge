@@ -21,6 +21,7 @@ import type {
   InvitacionRegistroDb,
   InvitarUsuarioEntrada,
   InvitarUsuarioResultado,
+  OriginadorResumenUsuario,
   PanelUsuariosRespuesta,
   ParticipeResumenUsuario,
   RepositorioUsuarios,
@@ -90,6 +91,7 @@ function mapearInvitacionPanel(
   invitacion: InvitacionRegistroDb,
   fondosPorId: ReadonlyMap<string, FondoResumenUsuario>,
   participesPorId: ReadonlyMap<string, ParticipeResumenUsuario>,
+  originadoresPorId: ReadonlyMap<string, OriginadorResumenUsuario>,
   ahora: Date,
 ): InvitacionPanelItem {
   const fondosEtiquetas = invitacion.fondosIds.map((id) => {
@@ -98,6 +100,9 @@ function mapearInvitacionPanel(
   });
   const participe = invitacion.participeId
     ? (participesPorId.get(invitacion.participeId) ?? null)
+    : null;
+  const originador = invitacion.originadorId
+    ? (originadoresPorId.get(invitacion.originadorId) ?? null)
     : null;
 
   return {
@@ -109,6 +114,8 @@ function mapearInvitacionPanel(
     fondosEtiquetas,
     participeId: invitacion.participeId,
     participeNombre: participe ? participe.nombre : null,
+    originadorId: invitacion.originadorId,
+    originadorNombre: originador ? `${originador.razonSocial} (RUC ${originador.ruc})` : null,
     expiraEn: invitacion.expiraEn.toISOString(),
     usadaEn: invitacion.usadaEn ? invitacion.usadaEn.toISOString() : null,
     revocadaEn: invitacion.revocadaEn ? invitacion.revocadaEn.toISOString() : null,
@@ -179,15 +186,20 @@ export function crearServicioUsuarios(deps: DependenciasServicioUsuarios) {
     exigirAdminActivo(actor);
     const momento = ahora();
 
-    const [usuariosDb, invitacionesDb, fondosDisponibles, participes] = await Promise.all([
-      deps.repositorio.listarUsuariosConRelaciones(),
-      deps.repositorio.listarInvitaciones(),
-      deps.repositorio.listarFondos(),
-      deps.repositorio.listarParticipes(),
-    ]);
+    const [usuariosDb, invitacionesDb, fondosDisponibles, participes, originadores] =
+      await Promise.all([
+        deps.repositorio.listarUsuariosConRelaciones(),
+        deps.repositorio.listarInvitaciones(),
+        deps.repositorio.listarFondos(),
+        deps.repositorio.listarParticipes(),
+        deps.repositorio.listarOriginadores(),
+      ]);
 
     const fondosPorId = new Map(fondosDisponibles.map((fondo) => [fondo.id, fondo]));
     const participesPorId = new Map(participes.map((participe) => [participe.id, participe]));
+    const originadoresPorId = new Map(
+      originadores.map((originador) => [originador.id, originador]),
+    );
 
     const usuarios: UsuarioPanelItem[] = usuariosDb.map((usuario) => {
       const fondosAsignados: FondoResumenUsuario[] = [];
@@ -218,11 +230,18 @@ export function crearServicioUsuarios(deps: DependenciasServicioUsuarios) {
               documentoEnmascarado: usuario.participe.documentoEnmascarado,
             }
           : null,
+        originador: usuario.originador
+          ? {
+              id: usuario.originador.id,
+              razonSocial: usuario.originador.razonSocial,
+              ruc: usuario.originador.ruc,
+            }
+          : null,
       };
     });
 
     const invitaciones = invitacionesDb.map((invitacion) =>
-      mapearInvitacionPanel(invitacion, fondosPorId, participesPorId, momento),
+      mapearInvitacionPanel(invitacion, fondosPorId, participesPorId, originadoresPorId, momento),
     );
 
     return {
@@ -230,6 +249,7 @@ export function crearServicioUsuarios(deps: DependenciasServicioUsuarios) {
       invitaciones,
       fondosDisponibles,
       participes,
+      originadores,
     };
   }
 
@@ -238,13 +258,31 @@ export function crearServicioUsuarios(deps: DependenciasServicioUsuarios) {
     const email = validarCorreo(entrada.email);
     const nombre = validarNombre(entrada.nombre);
     const rol = validarRolUsuario(entrada.rol);
-    const fondosIds = rol === "INVERSIONISTA" ? [] : normalizarFondosIds(entrada.fondosIds);
+    const fondosIds =
+      rol === "INVERSIONISTA" || rol === "EMPRESA" ? [] : normalizarFondosIds(entrada.fondosIds);
     const participeId = rol === "INVERSIONISTA" ? normalizarOpcionalId(entrada.participeId) : null;
+    const originadorId = rol === "EMPRESA" ? normalizarOpcionalId(entrada.originadorId) : null;
 
     if (rol !== "INVERSIONISTA" && entrada.participeId) {
       throw new ErrorUsuarioDominio(
         "Solo los usuarios con rol Inversionista pueden vincularse a un partícipe.",
         "PARTICIPE_ROL_INVALIDO",
+        400,
+      );
+    }
+
+    if (rol !== "EMPRESA" && entrada.originadorId) {
+      throw new ErrorUsuarioDominio(
+        "Solo los usuarios con rol Empresa originadora pueden vincularse a un originador.",
+        "ORIGINADOR_ROL_INVALIDO",
+        400,
+      );
+    }
+
+    if (rol === "EMPRESA" && !originadorId) {
+      throw new ErrorUsuarioDominio(
+        "Selecciona el originador al que pertenecerá este usuario.",
+        "ORIGINADOR_REQUERIDO",
         400,
       );
     }
@@ -306,6 +344,37 @@ export function crearServicioUsuarios(deps: DependenciasServicioUsuarios) {
         }
       }
 
+      let originador: OriginadorResumenUsuario | null = null;
+      if (originadorId) {
+        originador = await tx.buscarOriginadorPorId(originadorId);
+        if (!originador) {
+          throw new ErrorUsuarioDominio(
+            "El originador seleccionado no existe.",
+            "ORIGINADOR_NO_ENCONTRADO",
+            404,
+          );
+        }
+        if (originador.usuarioId) {
+          throw new ErrorUsuarioDominio(
+            "Ese originador ya está vinculado a otra cuenta de usuario.",
+            "ORIGINADOR_YA_VINCULADO",
+            409,
+          );
+        }
+
+        const invitacionConOriginador = await tx.buscarInvitacionPendientePorOriginador(
+          originadorId,
+          momento,
+        );
+        if (invitacionConOriginador && invitacionConOriginador.email !== email) {
+          throw new ErrorUsuarioDominio(
+            "Ese originador ya está reservado en otra invitación pendiente.",
+            "ORIGINADOR_RESERVADO",
+            409,
+          );
+        }
+      }
+
       const revocadasPrevias = await tx.revocarInvitacionesPendientesPorEmail(email, momento);
 
       const invitacion = await tx.crearInvitacion({
@@ -315,6 +384,7 @@ export function crearServicioUsuarios(deps: DependenciasServicioUsuarios) {
         rol,
         fondosIds,
         participeId,
+        originadorId,
         tokenHash,
         expiraEn,
         invitadoPorId: actor.id,
@@ -332,18 +402,22 @@ export function crearServicioUsuarios(deps: DependenciasServicioUsuarios) {
           rol,
           fondosIds,
           participeId,
+          originadorId,
           expiraEn: expiraEn.toISOString(),
           reenvioRevocoPrevias: revocadasPrevias,
         },
         ipAddress: entrada.ipAddress ?? null,
       });
 
-      return { invitacion, fondosValidos, participe };
+      return { invitacion, fondosValidos, participe, originador };
     });
 
     const fondosPorId = new Map(resultado.fondosValidos.map((fondo) => [fondo.id, fondo]));
     const participesPorId = new Map(
       resultado.participe ? [[resultado.participe.id, resultado.participe]] : [],
+    );
+    const originadoresPorId = new Map(
+      resultado.originador ? [[resultado.originador.id, resultado.originador]] : [],
     );
 
     const enlaceActivacion = construirEnlaceActivacion(entrada.baseUrl, token);
@@ -381,6 +455,7 @@ export function crearServicioUsuarios(deps: DependenciasServicioUsuarios) {
         resultado.invitacion,
         fondosPorId,
         participesPorId,
+        originadoresPorId,
         momento,
       ),
       enlaceActivacion,
@@ -523,6 +598,31 @@ export function crearServicioUsuarios(deps: DependenciasServicioUsuarios) {
         }
       }
 
+      if (invitacion.rol === "EMPRESA") {
+        if (!invitacion.originadorId) {
+          throw new ErrorUsuarioDominio(
+            "Esta invitación no tiene un originador asignado.",
+            "ORIGINADOR_REQUERIDO",
+            409,
+          );
+        }
+        const originador = await tx.buscarOriginadorPorId(invitacion.originadorId);
+        if (!originador) {
+          throw new ErrorUsuarioDominio(
+            "El originador asignado a esta invitación ya no existe.",
+            "ORIGINADOR_NO_ENCONTRADO",
+            409,
+          );
+        }
+        if (originador.usuarioId) {
+          throw new ErrorUsuarioDominio(
+            "El originador asignado a esta invitación ya fue vinculado a otra cuenta.",
+            "ORIGINADOR_YA_VINCULADO",
+            409,
+          );
+        }
+      }
+
       const usuario = await tx.crearUsuarioConCredencial({
         id: `usr-${generarId()}`,
         email: invitacion.email,
@@ -534,7 +634,11 @@ export function crearServicioUsuarios(deps: DependenciasServicioUsuarios) {
         passwordHash,
       });
 
-      if (invitacion.fondosIds.length > 0 && invitacion.rol !== "INVERSIONISTA") {
+      if (
+        invitacion.fondosIds.length > 0 &&
+        invitacion.rol !== "INVERSIONISTA" &&
+        invitacion.rol !== "EMPRESA"
+      ) {
         await tx.crearAsignacionesFondo({
           usuarioId: usuario.id,
           fondosIds: invitacion.fondosIds,
@@ -546,6 +650,22 @@ export function crearServicioUsuarios(deps: DependenciasServicioUsuarios) {
       if (invitacion.participeId && invitacion.rol === "INVERSIONISTA") {
         await tx.actualizarUsuarioIdParticipe(invitacion.participeId, usuario.id);
         participeVinculadoId = invitacion.participeId;
+      }
+
+      let originadorVinculadoId: string | null = null;
+      if (invitacion.originadorId && invitacion.rol === "EMPRESA") {
+        const vinculado = await tx.vincularOriginadorSiDisponible(
+          invitacion.originadorId,
+          usuario.id,
+        );
+        if (!vinculado) {
+          throw new ErrorUsuarioDominio(
+            "El originador asignado a esta invitación ya fue vinculado a otra cuenta.",
+            "ORIGINADOR_YA_VINCULADO",
+            409,
+          );
+        }
+        originadorVinculadoId = invitacion.originadorId;
       }
 
       await tx.marcarInvitacionUsada({
@@ -565,6 +685,7 @@ export function crearServicioUsuarios(deps: DependenciasServicioUsuarios) {
           rol: usuario.rol,
           fondosIds: invitacion.fondosIds,
           participeId: participeVinculadoId,
+          originadorId: originadorVinculadoId,
         },
         ipAddress: entrada.ipAddress ?? null,
       });
@@ -584,6 +705,21 @@ export function crearServicioUsuarios(deps: DependenciasServicioUsuarios) {
         });
       }
 
+      if (originadorVinculadoId) {
+        await tx.registrarAuditoria({
+          actorId: usuario.id,
+          actorEmail: usuario.email,
+          action: "ORIGINADOR_VINCULADO",
+          entityType: "originador",
+          entityId: originadorVinculadoId,
+          metadata: {
+            usuarioId: usuario.id,
+            origen: "activacion_invitacion",
+          },
+          ipAddress: entrada.ipAddress ?? null,
+        });
+      }
+
       return {
         usuarioId: usuario.id,
         email: usuario.email,
@@ -591,6 +727,7 @@ export function crearServicioUsuarios(deps: DependenciasServicioUsuarios) {
         rol: usuario.rol,
         requiereSegundoFactor: requiereSegundoFactor(usuario.rol),
         participeVinculadoId,
+        originadorVinculadoId,
       };
     });
   }

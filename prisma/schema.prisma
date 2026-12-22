@@ -297,6 +297,7 @@ enum RolUsuario {
   INVERSIONES
   COMITE
   INVERSIONISTA
+  EMPRESA
 }
 
 model User {
@@ -322,6 +323,7 @@ model User {
   perfilInversionista     PerfilInversionista?
   verificacionesIdentidad VerificacionIdentidad[]
   revisionesCumplimiento  RevisionCumplimiento[]
+  originador              Originador?
 
   @@map("user")
 }
@@ -410,6 +412,7 @@ model InvitacionUsuario {
   rol               RolUsuario
   fondosIds         String[]   @default([]) @map("fondos_ids")
   participeId       String?    @map("participe_id")
+  originadorId      String?    @map("originador_id")
   tokenHash         String     @unique @map("token_hash")
   expiraEn          DateTime   @map("expira_en")
   usadaEn           DateTime?  @map("usada_en")
@@ -524,9 +527,11 @@ model Originador {
   contactoNombre   String   @map("contacto_nombre")
   contactoCorreo   String   @map("contacto_correo")
   contactoTelefono String?  @map("contacto_telefono")
+  usuarioId        String?  @unique @map("usuario_id")
   createdAt        DateTime @default(now()) @map("created_at")
   updatedAt        DateTime @updatedAt @map("updated_at")
 
+  usuario     User?       @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
   operaciones Operacion[]
 
   @@map("originadores")

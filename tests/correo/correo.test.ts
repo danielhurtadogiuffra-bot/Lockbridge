@@ -710,6 +710,12 @@ describe("integración con servicio de usuarios", () => {
         return null;
       },
       async actualizarUsuarioIdParticipe() {},
+      async buscarOriginadorPorId() {
+        return null;
+      },
+      async vincularOriginadorSiDisponible() {
+        return false;
+      },
       async buscarInvitacionPorId(id) {
         return invitaciones.get(id) ?? null;
       },
@@ -717,6 +723,9 @@ describe("integración con servicio de usuarios", () => {
         return null;
       },
       async buscarInvitacionPendientePorParticipe() {
+        return null;
+      },
+      async buscarInvitacionPendientePorOriginador() {
         return null;
       },
       async revocarInvitacionesPendientesPorEmail() {
@@ -751,6 +760,9 @@ describe("integración con servicio de usuarios", () => {
         return [];
       },
       async listarParticipes() {
+        return [];
+      },
+      async listarOriginadores() {
         return [];
       },
       async buscarInvitacionPorTokenHash() {
