@@ -114,6 +114,7 @@ model CuentaBancariaFondo {
 
   fondo       Fondo                @relation(fields: [fondoId], references: [id], onDelete: Restrict)
   movimientos MovimientoBancario[]
+  desembolsos Desembolso[]
 
   @@index([fondoId])
   @@map("cuentas_bancarias_fondo")
@@ -145,15 +146,18 @@ model Operacion {
   createdAt       DateTime        @default(now()) @map("created_at")
   updatedAt       DateTime        @updatedAt @map("updated_at")
 
-  fondo                Fondo?                  @relation(fields: [fondoId], references: [id], onDelete: Restrict)
-  originador           Originador?             @relation(fields: [originadorId], references: [id], onDelete: SetNull)
-  responsable          User?                   @relation("OperacionResponsable", fields: [responsableId], references: [id], onDelete: SetNull)
-  itemsSolicitud       ItemSolicitud[]
-  archivosEvaluacion   ArchivoEvaluacion[]
-  presentacionesComite PresentacionComite[]
-  sesionesAgenda       SesionComiteOperacion[]
-  votosComite          VotoComite[]
-  actasComite          ActaComite[]
+  fondo                   Fondo?                   @relation(fields: [fondoId], references: [id], onDelete: Restrict)
+  originador              Originador?              @relation(fields: [originadorId], references: [id], onDelete: SetNull)
+  responsable             User?                    @relation("OperacionResponsable", fields: [responsableId], references: [id], onDelete: SetNull)
+  itemsSolicitud          ItemSolicitud[]
+  archivosEvaluacion      ArchivoEvaluacion[]
+  presentacionesComite    PresentacionComite[]
+  sesionesAgenda          SesionComiteOperacion[]
+  votosComite             VotoComite[]
+  actasComite             ActaComite[]
+  itemsFormalizacion      ItemFormalizacion[]
+  expedienteFormalizacion ExpedienteFormalizacion?
+  desembolso              Desembolso?
 
   @@index([fondoId])
   @@index([originadorId])
@@ -163,11 +167,11 @@ model Operacion {
 }
 
 model Participe {
-  id                   String      @id @default(cuid())
-  tipoPersona          TipoPersona @map("tipo_persona")
+  id                   String              @id @default(cuid())
+  tipoPersona          TipoPersona         @map("tipo_persona")
   nombre               String
-  documentoEnmascarado String      @map("documento_enmascarado")
-  correo               String      @unique
+  documentoEnmascarado String              @map("documento_enmascarado")
+  correo               String              @unique
   usuarioId            String?             @unique @map("usuario_id")
   bancoAbono           String?             @map("banco_abono")
   tipoCuentaAbono      TipoCuentaBancaria? @map("tipo_cuenta_abono")
@@ -288,16 +292,16 @@ enum RolUsuario {
 }
 
 model User {
-  id               String            @id
-  name             String
-  email            String            @unique
-  emailVerified    Boolean           @default(false)
-  image            String?
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
-  rol                 RolUsuario        @default(INVERSIONISTA)
-  twoFactorEnabled    Boolean?          @default(false)
-  requiereCambioClave Boolean           @default(false) @map("requiere_cambio_clave")
+  id                   String               @id
+  name                 String
+  email                String               @unique
+  emailVerified        Boolean              @default(false)
+  image                String?
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+  rol                  RolUsuario           @default(INVERSIONISTA)
+  twoFactorEnabled     Boolean?             @default(false)
+  requiereCambioClave  Boolean              @default(false) @map("requiere_cambio_clave")
   sessions             Session[]
   accounts             Account[]
   twoFactors           TwoFactor[]
@@ -445,6 +449,7 @@ model Documento {
   archivosEvaluacion   ArchivoEvaluacion[]
   presentacionesComite PresentacionComite[]
   actasComite          ActaComite[]
+  itemsFormalizacion   ItemFormalizacion[]
 
   @@unique([fondoId, codigoDocumento, version])
   @@index([fondoId, esActual])
@@ -690,6 +695,88 @@ model ActaComite {
   @@unique([sesionId, operacionId, presentacionId])
   @@index([operacionId, esVigente])
   @@map("actas_comite")
+}
+
+// === Formalización y desembolso ===
+
+enum ViaFormalizacion {
+  NOTARIAL
+  NOTARIAL_SUNARP
+  FIRMA_ELECTRONICA
+  CARGA_PLATAFORMA
+  PLATAFORMA
+  SUNAT_BANCO
+  REGISTRO_TITULIZADORA
+}
+
+enum EstadoItemFormalizacion {
+  BORRADOR
+  PENDIENTE
+  EN_FIRMA
+  FIRMADO
+  NO_APLICA
+}
+
+model ItemFormalizacion {
+  id                   String                  @id @default(cuid())
+  operacionId          String                  @map("operacion_id")
+  orden                Int                     @default(0)
+  nombre               String
+  firmantes            String
+  via                  ViaFormalizacion
+  esOpcional           Boolean                 @default(false) @map("es_opcional")
+  estado               EstadoItemFormalizacion @default(PENDIENTE)
+  documentoId          String?                 @map("documento_id")
+  notas                String?
+  actualizadoPorId     String?                 @map("actualizado_por_id")
+  actualizadoPorCorreo String?                 @map("actualizado_por_correo")
+  createdAt            DateTime                @default(now()) @map("created_at")
+  updatedAt            DateTime                @updatedAt @map("updated_at")
+
+  operacion Operacion  @relation(fields: [operacionId], references: [id], onDelete: Cascade)
+  documento Documento? @relation(fields: [documentoId], references: [id], onDelete: SetNull)
+
+  @@index([operacionId, orden])
+  @@index([estado])
+  @@map("items_formalizacion")
+}
+
+model ExpedienteFormalizacion {
+  id                   String    @id @default(cuid())
+  operacionId          String    @unique @map("operacion_id")
+  notariaNombre        String?   @map("notaria_nombre")
+  citaNotariaFecha     DateTime? @map("cita_notaria_fecha")
+  citaNotariaFirmantes String?   @map("cita_notaria_firmantes")
+  citaNotariaNotas     String?   @map("cita_notaria_notas")
+  actualizadoPorId     String?   @map("actualizado_por_id")
+  actualizadoPorCorreo String?   @map("actualizado_por_correo")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  operacion Operacion @relation(fields: [operacionId], references: [id], onDelete: Cascade)
+
+  @@map("expedientes_formalizacion")
+}
+
+model Desembolso {
+  id                  String   @id @default(cuid())
+  operacionId         String   @unique @map("operacion_id")
+  cuentaFondoId       String   @map("cuenta_fondo_id")
+  fecha               DateTime
+  monto               Decimal  @db.Decimal(18, 2)
+  moneda              Moneda
+  referenciaBancaria  String?  @map("referencia_bancaria")
+  notas               String?
+  registradoPorId     String   @map("registrado_por_id")
+  registradoPorCorreo String   @map("registrado_por_correo")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  operacion   Operacion           @relation(fields: [operacionId], references: [id], onDelete: Restrict)
+  cuentaFondo CuentaBancariaFondo @relation(fields: [cuentaFondoId], references: [id], onDelete: Restrict)
+
+  @@index([cuentaFondoId])
+  @@index([fecha])
+  @@map("desembolsos")
 }
 
 // === Abonos y pagos masivos ===
@@ -1129,4 +1216,3 @@ model RevisionCumplimiento {
   @@index([verificacionId])
   @@map("revisiones_cumplimiento")
 }
-

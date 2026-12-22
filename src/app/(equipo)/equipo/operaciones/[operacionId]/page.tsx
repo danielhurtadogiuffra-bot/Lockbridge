@@ -8,7 +8,14 @@ import { OperacionFichaClient } from "./operacion-ficha-client";
 
 export const dynamic = "force-dynamic";
 
-const PESTANAS_VALIDAS = new Set(["resumen", "informacion", "evaluacion", "comite", "bitacora"]);
+const PESTANAS_VALIDAS = new Set([
+  "resumen",
+  "informacion",
+  "evaluacion",
+  "comite",
+  "formalizacion",
+  "bitacora",
+]);
 
 export default async function OperacionFichaPage({
   params,
