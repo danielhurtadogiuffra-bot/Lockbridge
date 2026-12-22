@@ -1,0 +1,149 @@
+/* Estilos del editor de ficha pública en Backoffice.
+ * Solo consume variables definidas en src/styles/tokens.css.
+ */
+
+.lb-fp-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.lb-fp-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.lb-fp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.lb-fp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lb-fp-label {
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line-height);
+  font-weight: var(--text-label-weight);
+  color: var(--color-ink);
+}
+
+.lb-fp-input,
+.lb-fp-select,
+.lb-fp-textarea {
+  width: 100%;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body-size);
+  padding: 10px var(--space-3);
+}
+
+.lb-fp-input,
+.lb-fp-select {
+  min-height: var(--control-height);
+}
+
+.lb-fp-textarea {
+  min-height: 112px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.lb-fp-input:focus-visible,
+.lb-fp-select:focus-visible,
+.lb-fp-textarea:focus-visible,
+.lb-fp-checkbox:focus-visible,
+.lb-fp-link:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.lb-fp-toggle-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  padding: var(--space-4);
+}
+
+.lb-fp-checkbox {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--color-action);
+  cursor: pointer;
+}
+
+.lb-fp-toggle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lb-fp-toggle-title {
+  font-size: var(--text-body-size);
+  font-weight: 600;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.lb-fp-toggle-desc {
+  font-size: var(--text-caption-size);
+  color: var(--color-ink-muted);
+  line-height: 1.45;
+}
+
+.lb-fp-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.lb-fp-faq-card {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.lb-fp-faq-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lb-fp-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.lb-fp-meta {
+  margin: 0;
+  font-size: var(--text-caption-size);
+  color: var(--color-ink-muted);
+}
+
+@media (max-width: 768px) {
+  .lb-fp-grid {
+    grid-template-columns: 1fr;
+  }
+}

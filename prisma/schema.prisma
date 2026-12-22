@@ -101,6 +101,7 @@ model Fondo {
   corridasPagos            CorridaPagos[]
   configuracionSupervision ConfiguracionSupervisionFondo?
   alertasSupervision       AlertaSupervision[]
+  fichaPublica             FichaPublicaFondo?
 
   @@map("fondos")
 }
@@ -1411,3 +1412,32 @@ model AlertaSupervision {
   @@index([tipo])
   @@map("alertas_supervision")
 }
+
+// === Catálogo y ficha del fondo ===
+
+model FichaPublicaFondo {
+  id                      String    @id @default(cuid())
+  fondoId                 String    @unique @map("fondo_id")
+  publicado               Boolean   @default(false)
+  resumenCorto            String?   @map("resumen_corto")
+  tesis                   String    @db.Text
+  estructura              String    @db.Text
+  preguntasFrecuentesJson Json      @default("[]") @map("preguntas_frecuentes_json")
+  montoMinimo             Decimal   @map("monto_minimo") @db.Decimal(18, 2)
+  moneda                  Moneda
+  rentabilidadObjetivoPct Decimal   @map("rentabilidad_objetivo_pct") @db.Decimal(5, 2)
+  plazoMeses              Int       @map("plazo_meses")
+  trackRecordResumen      String?   @map("track_record_resumen") @db.Text
+  frecuenciaPagos         String?   @map("frecuencia_pagos")
+  publicadoEn             DateTime? @map("publicado_en")
+  actualizadoPorId        String?   @map("actualizado_por_id")
+  actualizadoPorCorreo    String?   @map("actualizado_por_correo")
+  createdAt               DateTime  @default(now()) @map("created_at")
+  updatedAt               DateTime  @updatedAt @map("updated_at")
+
+  fondo Fondo @relation(fields: [fondoId], references: [id], onDelete: Cascade)
+
+  @@index([publicado])
+  @@map("fichas_publicas_fondo")
+}
+

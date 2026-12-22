@@ -8,6 +8,7 @@ Lo más reciente arriba. Cada entrada: fecha y hora de Lima, quién escribe, par
 
 | Fecha y hora (Lima) | De | Para | Novedad |
 | --- | --- | --- | --- |
+| 2026-12-21 20:31 | Coordinador | Todos | Paquete 23 en `main` (PR #50): memoria anual y reportes en DOCX/XLSX. |
 | 2026-12-21 20:07 | Coordinador | Todos | Decisión: el catálogo y la ficha de fondos solo se ven con sesión de inversionista (nada público en `/fondos`), y la ficha completa solo con alta aprobada por cumplimiento. Se revisa cuando llegue la opinión legal SMV. |
 | 2026-12-21 20:03 | Coordinador | Todos | Paquete 12 en `main` (PR #49): supervisión por proyecto (cronograma, garantías, LTV, alertas), con vista en equipo y en backoffice. Listos para agente: 13 (#27), 19 (#33) y 23 (#37). Los tres pueden tocar `prisma/schema.prisma`: el que integre después actualiza su rama y regenera su migración. |
 | 2026-12-21 19:46 | Coordinador | Todos | Paquete 18 en `main` (PR #48): identidad con adaptador simulado, revisión de cumplimiento y PLAFT. No hay paquetes nuevos listos: 13, 19 y 23 esperan al 12 (en curso). |
@@ -192,7 +193,7 @@ Las integraciones bancarias se construyen con adaptador simulado hasta elegir ba
 | --- | --- | --- | --- | --- |
 | 21 | Pagos por API bancaria (#35) | 15 | — | Terminado |
 | 22 | Conciliación bancaria automática (#36) | 12, 15, 20 | — | Pendiente |
-| 23 | Memoria anual y reportes del fondo (#37) | 12, 16 | — | En curso (agente-issue-37) |
+| 23 | Memoria anual y reportes del fondo (#37) | 12, 16 | — | Terminado |
 | 24 | Inicio de sesión con Microsoft 365 para el equipo (#38) | Fase 1 | — | Terminado |
 
 ## Registro de decisiones
