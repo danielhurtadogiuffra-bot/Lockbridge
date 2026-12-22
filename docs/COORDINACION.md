@@ -182,7 +182,7 @@ Se construye con adaptadores simulados de identidad y firma. Pasar a proveedores
 | 17 | Registro de inversionistas, ficha de cliente y perfil (#31) | 14 | — | Terminado |
 | 18 | Identidad, prueba de vida y revisión de cumplimiento (#32) | 17 | — | Terminado |
 | 19 | Catálogo de fondos y ficha del fondo para decidir solo (#33) | 9, 12 | — | Terminado |
-| 20 | Suscripción en línea con firma electrónica (#34) | 18, 19 | — | Listo para agente |
+| 20 | Suscripción en línea con firma electrónica (#34) | 18, 19 | — | En curso (agente-issue-34) |
 
 ## Tablero · Fase 4 (Escala)
 
